@@ -1,0 +1,3 @@
+{
+  "extends": "@sloptify-tbd/config/tsconfig.base.json"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@sloptify-tbd/api",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "check-types": "tsc -b"
+  },
+  "dependencies": {
+    "@orpc/client": "catalog:",
+    "@orpc/openapi": "catalog:",
+    "@orpc/server": "catalog:",
+    "@orpc/zod": "catalog:",
+    "@sloptify-tbd/auth": "workspace:*",
+    "@sloptify-tbd/db": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@sloptify-tbd/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}
