@@ -1,0 +1,59 @@
+# Workflow
+
+How work moves from an idea to a merged PR. Specs and tickets live in GitHub Issues (`docs/agents/issue-tracker.md`).
+
+## Skill pipeline
+
+The official path for a feature:
+
+1. **`grilling`** or **`grill-with-docs`**: stress-test the idea until the decisions are settled. Use `grill-with-docs` when the work touches domain language, because it also updates `GLOSSARY.md` and ADRs.
+2. **`to-spec`**: turn the settled conversation into a spec issue.
+3. **`to-tickets`**: split the spec into tracer-bullet ticket issues with blocking edges.
+4. **`implement`** for a single ticket, or **`implement-spec`** to run a whole spec on an integration branch.
+5. **`code-review`**: review the branch against `AGENTS.md`, `docs/` and the originating spec.
+6. **`pr`**: write the PR body.
+
+Supporting skills, used when the situation fits:
+
+| Situation                                          | Skill             |
+| -------------------------------------------------- | ----------------- |
+| Something is broken, throwing or slow              | `diagnosing-bugs` |
+| Naming a domain concept or recording a decision    | `domain-modeling` |
+| A design question code can answer faster than talk | `prototype`       |
+| Library or API facts needed from primary sources   | `research`        |
+| Incoming issues need sorting                       | `triage`          |
+
+Stack skills cover their areas: `better-auth-*`, `shadcn`, `turborepo`, `next-*` and `vercel-*`. The other installed skills are available but not part of the standard path. `skills-lock.json` pins every skill's source and hash.
+
+## Branches
+
+- Branch from an up-to-date `main` and name it `<type>/<ticket-id>-<slug>`, e.g. `feat/42-playlist-crud`. Use `<type>/<slug>` when there is no ticket.
+- Keep branches short-lived. Every change reaches `main` through a PR, never a direct push.
+- PRs merge with **squash**, and the squash commit message follows the commit convention below.
+
+## Commits
+
+[Conventional Commits](https://www.conventionalcommits.org), in English. The scope is the workspace or area touched:
+
+```
+<type>(<scope>): <imperative summary>
+
+feat(api): add playlist procedures
+fix(web): redirect to login when session expires
+chore(repo): bump turbo
+docs(docs): document migration policy
+```
+
+- Types: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `build`, `ci`.
+- Scopes: `web`, `api`, `db`, `auth`, `ui`, `config`, `docs`, `repo`. Leave out the scope when a commit spans many workspaces.
+
+The pre-commit hook runs `lint-staged` (`oxlint`, then `oxfmt --write`) on staged files. If it rewrites files, re-stage them and commit again.
+
+## Before opening a PR
+
+- [ ] `bun run check` passes.
+- [ ] `bun run check-types` passes.
+- [ ] The change was exercised in the running app (`bun run dev`).
+- [ ] Schema changes ship with a generated migration (`docs/database.md`).
+- [ ] Docs updated in this PR if a convention, layout, script, env variable or gotcha changed (`AGENTS.md`, `docs/*`).
+- [ ] The PR body is written with the `pr` skill and links the ticket or spec it closes.
