@@ -2,7 +2,7 @@
 
 Standing context for every agent (Claude Code, Codex, Cursor, Hermes) working in this repo. `CLAUDE.md` is a symlink to this file, so edit only `AGENTS.md`.
 
-**The app** (working name: `sloptify-tbd`) is a Bun + Turborepo monorepo scaffolded from Better-T-Stack. Its product domain has not been defined yet. Treat `GLOSSARY.md` as the source of domain vocabulary once it is filled in. Both the name and the `@sloptify-tbd/*` package scope are placeholders that will be renamed (see `docs/known-gaps.md`).
+**The app** (working name: `sloptify-tbd`) is an AI agent that turns a campaign goal into brand-consistent visual assets, with a human approving each step. It is a Bun + Turborepo monorepo scaffolded from Better-T-Stack. `GLOSSARY.md` is the source of domain vocabulary once it is filled in. Both the name and the `@sloptify-tbd/*` package scope are placeholders that will be renamed (see `docs/known-gaps.md`).
 
 ## Workspace map
 
@@ -50,6 +50,7 @@ A change is **done** when `bun run check` and `bun run check-types` both pass an
 
 Read the doc that matches the area you are touching:
 
+- `docs/product-brief.md`: what the product does, competition rules and deadlines, and product, AI and infrastructure decisions. Read it before you build or change a product feature.
 - `docs/architecture.md`: workspace boundaries, dependency injection, request flow, TypeScript project references.
 - `docs/api.md`: adding a procedure or feature end to end, server-side data in pages, OpenAPI.
 - `docs/database.md`: schema, relations, migrations, local Postgres.

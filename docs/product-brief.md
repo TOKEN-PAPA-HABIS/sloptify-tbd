@@ -1,0 +1,538 @@
+# Product brief
+
+What we are building, for whom, under which competition rules, and the product and infrastructure decisions taken so far. Read this before you work on any product feature. Engineering conventions live in `AGENTS.md` and the other `docs/` files; where this brief and the repo disagree on stack or versions, the repo wins.
+
+Status labels:
+
+- **[DECIDED]**: agreed by the team or owner. Ask before changing it.
+- **[PROPOSED]**: a starting design. Refine it freely, but record what changed (ADR or this file).
+- **[OPEN]**: not decided yet.
+
+Domain terms here are working names. Once `GLOSSARY.md` defines a term, the glossary wins. Decisions marked "grill 2026-12-16" come from the owner's grilling session on the original handover; each one is to be recorded as an ADR in `docs/adr/`.
+
+## 1. Summary
+
+A web app with an **AI agent that turns one campaign goal** (e.g. "12.12 promo, 20% off all iced coffee, starting Friday") **into a set of brand-consistent visual assets in several sizes** (promo banners, Shopee/TikTok Shop listing images, studio product photos, feed/story content).
+
+The differentiator is **anti AI slop**:
+
+- The image model only produces **backgrounds and mood, with no text**. Text, prices and logos are rendered from layered templates, so no garbled lettering can appear.
+- Product pixels are never altered by AI. The product is cut out of the user's photo and composited onto a generated background.
+- Every asset follows an approved **brand kit**.
+- The agent runs **brand QC** (contrast, spelling, off-palette colours, stray text) and fixes failures itself before a human sees the result.
+
+A human holds **three approval gates**: the brand kit, the campaign plan (before any paid image generation), and each asset (before export or scheduling).
+
+Built for the **Software Development Competition, Tech League GDGoC IPB 2026/27**, theme _Agentic Era: Human-AI Collaboration in the Digital Economy_.
+
+## 2. Competition rules and deadlines
+
+### 2.1 Dates (WIB) [DECIDED by the organisers]
+
+| Event                                         | Date                      |
+| --------------------------------------------- | ------------------------- |
+| **Feature freeze (internal team target)**     | **1 January 2027**        |
+| Regular registration closes                   | 4 January 2027            |
+| **Submission deadline (locks automatically)** | **6 January 2027, 23:59** |
+| Top 5 finalists announced                     | 11 January 2027           |
+| Favourite-pick voting (poster on IG)          | 11 to 19 January 2027     |
+| Pitch deck deadline (finalists)               | 16 January 2027, 23:59    |
+| Final presentation + live demo (Zoom)         | 17 January 2027           |
+| Awarding (offline)                            | 30 January 2027           |
+
+After 6 January, **architecture, code and core features must not change**. Only maintenance (e.g. topping up API quota) is allowed. The live deployment must stay up **until at least 19 January 2027**.
+
+### 2.2 Mandatory technical requirements (these are scored)
+
+1. **Not just a chatbot** or prompt-response wrapper.
+2. **Real tool calling / action execution**: API calls, DB queries, file reads and writes.
+3. **Reasoning and task decomposition**: a high-level instruction is broken into sub-tasks.
+4. **Human-in-the-loop**: an approval gate before critical or permanent actions.
+5. A complete product (UI + backend), not a raw model or CLI.
+6. **Public repo** with a `README.md` holding nine sections: project header, key features, tech stack, system prerequisites, environment variables, getting started, usage example, **demo credentials**, license and acknowledgments.
+7. **Live deployment** reachable without friction (or via a demo account).
+8. Personal data must be synthetic.
+9. AI libraries and tools used must be declared.
+
+### 2.3 Scoring weights
+
+- **Preliminary:** AI agent implementation and human collaboration **25%** · functionality and technical quality (stability, end-to-end video, **repo/README/structure quality**) **20%** · problem and solution value (**sharpness of one primary customer**) **20%** · architecture and stack **15%** · UI/UX and poster **10%** · impact and roadmap **10%**.
+- **Final:** **live demo and agent execution 30%** · technical mastery and Q&A (_code ownership_) **25%** · functionality and stability (error handling) **20%** · presentation and pitch deck **15%** · UI/UX **10%**.
+
+Engineering implications:
+
+- **Demo stability beats feature count.**
+- Judges smoke-test the public URL themselves (odd input, empty goal, and so on).
+- Tool calls and human gates must be **visible** in the UI: the agent panel shows a step log.
+
+## 3. Team [DECIDED]
+
+Team **Token Papa Habis**, Cakrawala University.
+
+| Member                                | Role                                                  |
+| ------------------------------------- | ----------------------------------------------------- |
+| Bima Turangga Bayu Pratama (**lead**) | UI/UX design (Figma), coordination; agent and backend |
+| Ahmad Zacky                           | Repo setup, DB schema, deployment, storage            |
+| Nawaf Muhammad Fawaz                  | Rendering and QC; design-service price research       |
+| Anggara Ramdhan Pramudita             | Authentication (Better Auth), research and QA         |
+
+The proposal's four technical roles are: (1) agent and backend, (2) rendering and QC, (3) frontend and UI, (4) research, QA and paperwork.
+
+## 4. Product
+
+### 4.1 Problem [DECIDED]
+
+Online sellers who make their own content need regular promotional material in many sizes but have no designer. General-purpose AI generators produce generic output, forget brand identity between generations, and often render broken text ("AI slop").
+
+### 4.2 Primary customer [DECIDED, grill 2026-12-16]
+
+- **Pitch and proposal** name one sharp primary customer: _a small online seller who makes their own content without a designer_ (selling on Shopee, TikTok Shop and Instagram). Defined by need, not by sector. Expanding to other brands or agencies is roadmap.
+- **UI copy stays neutral**: it never says "UMKM" or similar, so the product reads as professional and is not limited to micro businesses (see 6.4).
+
+### 4.3 Differentiators (must show in the code)
+
+1. **Anti AI slop by design.** The image model only makes text-free backgrounds. Text, price and logo come from layered templates. For product photos, the real product is cut out of the user's photo and composited; its shape, label and colour are never changed by AI.
+2. **Starts from a goal, not a blank canvas** (unlike Canva Brand Kit / Magic Design, or Stocktree's product-photo focus).
+3. **Automatic QC** before a human sees the result, with up to 2 automatic fix attempts.
+4. **Stays editable.** Assets are stored as **layered documents (JSON)**, not flat PNGs.
+
+### 4.4 Product name [OPEN, decided last]
+
+The name is chosen last, with the whole team. Placeholders: **"BrandJaga"** (Figma and copy) and **`sloptify-tbd`** (repo and `@sloptify-tbd/*` scope). Keep the display name in one constant or config value. The rename is tracked in `docs/known-gaps.md`.
+
+## 5. MVP scope
+
+### 5.1 Five core features [DECIDED]
+
+| #   | Feature                           | What the agent does                                                                                                                                                   | Human role                                                     |
+| --- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| 1   | **Brand kit onboarding**          | Reads product photos and the brand description; proposes palette, font pair, photo style and tone of voice                                                            | Approve or edit the brand kit (**gate 1**)                     |
+| 2   | **Campaign planner**              | Breaks the goal into a list of assets (from the asset-type catalogue), sizes, and copy per asset                                                                      | Approve the plan before paid image generation (**gate 2**)     |
+| 3   | **Generate and compose**          | Generates backgrounds via the image model, then composes text, price, logo and product cut-out from layered templates                                                 | Automatic                                                      |
+| 4   | **Brand QC**                      | Checks WCAG contrast (min 4.5:1), minimum text size, copy spelling, off-palette colours, logo placement, stray text in the background (vision); fixes itself up to 2x | Sees a QC score per asset                                      |
+| 5   | **Canvas editor, review, export** | Shows assets side by side, a layered editor, re-runs QC after edits, exports, fills the content calendar                                                              | Approve or reject each asset with a revision note (**gate 3**) |
+
+### 5.2 Asset types
+
+| Asset type                                          | Sizes                | Input                         | Priority          |
+| --------------------------------------------------- | -------------------- | ----------------------------- | ----------------- |
+| Promo banner (Shopee, TikTok Shop, web)             | 1200x628, 1080x1080  | Campaign goal, brand kit      | **MVP, required** |
+| Main listing image (Shopee/TikTok Shop)             | 1080x1080, clean bg  | Real product photo            | **MVP, required** |
+| Studio product photo (new background, shadow, mood) | 1080x1080, 1080x1350 | Real product photo            | **MVP, required** |
+| Social content (IG feed/story, TikTok thumbnail)    | 1080x1350, 1080x1920 | Goal, brand kit               | **MVP, required** |
+| Secondary listing image (benefits, size chart)      | 1080x1080            | Product description and specs | If time allows    |
+| Menu (print and digital)                            | A4, 1080x1350        | Product catalogue and prices  | If time allows    |
+| Flyer / print poster                                | A4, A3 (300 dpi)     | Goal, brand kit               | If time allows    |
+
+"If time allows" types start only after the four required types and all three gates work end to end.
+
+### 5.3 Deliberately out of the MVP [DECIDED]
+
+- Logo generation from scratch (the most slop-prone). Users upload a logo, or get a simple text logo in the brand font.
+- Auto-posting to Instagram/TikTok. An internal content calendar plus export is enough.
+- Video.
+- Auto-layout, components and real-time collaboration in the canvas editor (roadmap).
+- Google Drive export (on hold, grill 2026-12-16; see 5.4).
+- Multiple brands per account (roadmap, see 8.2).
+
+### 5.4 Agent tools [names DECIDED in the proposal, schemas PROPOSED]
+
+| Tool                  | Purpose                                                                                                                  | Action type         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| `get_brand_kit`       | Read the brand kit version pinned to the campaign                                                                        | DB query            |
+| `get_products`        | Read the product catalogue and prices                                                                                    | DB query            |
+| `plan_campaign`       | Save the decomposed asset list and copy                                                                                  | DB write            |
+| `request_approval`    | **Stop the agent** and create an approval card in the UI                                                                 | Human gate          |
+| `generate_background` | Text-free background via the image provider (see 5.7)                                                                    | External API        |
+| `render_template`     | Compose background + product cut-out + text + price + logo into a layered document (JSON), then a PNG per size; store it | File write          |
+| `run_brand_qc`        | Contrast, text size, stray text (vision), spelling, off-palette colours                                                  | Local compute + API |
+| `export_assets`       | Build a PNG or ZIP of **approved** assets for download                                                                   | File write          |
+| `schedule_post`       | Add an asset to the internal content calendar                                                                            | DB write            |
+
+Every tool input is validated with **Zod**. Export and scheduling accept only approved assets, enforced in the tool code, not just in the prompt or UI.
+
+Export is **download only** (PNG per asset, or a ZIP of all approved assets in a campaign, built by the worker, stored in object storage and served by a presigned URL) [DECIDED, grill 2026-12-16]. Google Drive export is on hold: a service account cannot upload to a personal Gmail Drive, and per-user OAuth is too much setup for the MVP.
+
+### 5.5 Agent flow
+
+```
+[User] brand profile + upload photos/logo
+   -> [Agent] read photos & description -> propose brand kit
+   -> GATE 1 (approval kind: brand_kit): approve/edit brand kit
+[User] write campaign goal
+   -> [Agent] get_brand_kit, get_products -> plan_campaign (asset list + copy)
+   -> GATE 2 (approval kind: plan): approve/edit plan (before generation cost)
+   -> [Agent] generate_background (parallel) -> render_template -> run_brand_qc
+        -> QC failed? auto-fix (max 2x) -> QC again
+   -> GATE 3 (approval kind: asset): review each asset (approve / reject + note)
+        -> rejected? agent regenerates ONLY that asset, with the note as input
+   -> [Agent] export_assets + schedule_post (approved assets only)
+```
+
+The UI shows five campaign stages [DECIDED]: **Tujuan → Rencana → Desain → Cek → Ekspor** (goal → plan → design → review → export).
+
+### 5.6 Limits and degradation [DECIDED, grill 2026-12-16]
+
+- **Usage limits**, enforced in `packages/api` (numbers may be tuned):
+  - max **6 assets per campaign**
+  - max **5 campaigns per account per day**
+  - max **2 gate-3 revisions per asset**
+- **Quota exhausted**: when an AI provider rejects a request for quota or credit, the run stops in a resumable state and the UI shows the "quota exhausted" state from Figma. It never crashes.
+- **Demo safety net**: the demo account holds a campaign already filled up to gate 3, which needs no API calls.
+- **Cut order if late**:
+  1. the content calendar becomes a simple "scheduled" status on the asset;
+  2. the canvas editor shrinks to editing text and swapping the photo, with no free move or resize.
+
+  The three gates, QC with auto-fix, and the four required asset types are **never cut**.
+
+### 5.7 AI models and providers [DECIDED, grill 2026-12-16]
+
+Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_MODEL`), so dev and prod can use different models.
+
+| Role                      | Prod / demo                                                                                | Dev                    |
+| ------------------------- | ------------------------------------------------------------------------------------------ | ---------------------- |
+| Agent brain               | Claude Opus 5.5 (`claude-opus-5-5`)                                                        | A cheaper Claude model |
+| QC (spelling, stray text) | Claude Haiku 5.5 (`claude-haiku-5-5`)                                                      | Same                   |
+| Backgrounds               | Cloudflare Workers AI, `flux-2-klein-4b` (raise to `flux-2-klein-9b` for the demo account) | `stub` or Cloudflare   |
+
+- **Agent loop**: `@anthropic-ai/sdk` with a **hand-written tool-use loop** (no agent framework), so it can stop at gates and be explained to judges.
+- **Image provider**: one `ImageProvider` interface with three adapters, chosen by `IMAGE_PROVIDER`:
+  - `stub`: deterministic gradient or shapes from the brand palette, free and text-free, for offline dev;
+  - `cloudflare`: the default for dev and prod; the free tier is 10,000 Neurons/day (about 95 images/day with Klein 4B);
+  - `gemini` (`gemini-3.1-flash-image`): optional, only once billing is topped up.
+
+  Claude cannot generate images, which is why a separate provider exists.
+
+- **Studio product photos** use cut-out + generated background + composite, never AI image editing, because editing models can alter the product's label or logo. All four required asset types therefore need only text-to-image.
+- **Quality spike [OPEN]**: before gate 3 is implemented, generate about 5 "Kopi Senja" backgrounds with Klein 4B, Klein 9B and `flux-1-schnell` and compare them side by side to lock the default model.
+- **Credentials and budget**: Anthropic usage runs on the monthly API credits of the owner's Claude Max plan, claimed into one team Console organisation with `prod` and `dev` workspaces, each with its own spend limit and API key (e.g. $60 / $40). Subscription OAuth tokens are never used in the app.
+
+## 6. UI/UX design and copy rules
+
+Figma design: https://www.figma.com/design/rr5aN1acKgBhSBmRuJvJ8a/Token-Papa-Habis
+Click-through prototype (29 screens): https://www.figma.com/proto/rr5aN1acKgBhSBmRuJvJ8a/Token-Papa-Habis?node-id=124-6312&starting-point-node-id=124%3A6312
+
+With the Figma MCP, pull screens with `get_design_context` / `get_screenshot` and tokens with `get_variable_defs`. The design is a **reference to adapt** to `packages/ui` (shadcn `base-lyra` on Base UI), not to copy pixel for pixel.
+
+### 6.1 Screens
+
+Figma pages include User Flow & Agent, Sitemap, Foundations, Components, Screens 1 to 6, Prototype Demo and Dev Handoff. The hi-fi screens:
+
+1. **Sign-in & brand kit**: sign-in (default, invalid email, Google failed; English variant; mobile; light), onboarding / brand profile, gate 1 (ready to check, reading, unreadable font, approved, empty), brand kit page.
+2. **Home, planner (gate 2), campaigns**: the campaign table has a 5-bar Stage column (e.g. "4/5", green when done).
+3. **Generate & brand check**, including QC failed and quota exhausted; left panel Assets / Brand / Templates; toolbar: add format, swap photo, comment.
+4. **Review & editor (gate 3)**: edit text, reject with a note, revision, asset rows, collapsed left panel.
+5. **Export, calendar** (with publish failed and empty), **media**, **settings** (Preferences: display language and content language).
+6. **State catalogue** (toasts, banners, empty states), error pages (404, server down, offline), responsive (1 tablet + 4 mobile), light examples.
+
+Figma shows Google + magic-link sign-in; the code differs (see 7.3). Figma's organisation switcher is a **brand switcher** for the multi-brand roadmap (see 8.2).
+
+### 6.2 Routes [DECIDED, grill 2026-12-16]
+
+URL paths are English and carry **no locale prefix**: `/sign-in`, `/home`, `/campaigns`, `/campaigns/[id]` (workspace: planner, canvas, review, export), `/brand-kit` (onboarding + gate 1), `/calendar`, `/media`, `/settings`. The sitemap's eight areas map onto these plus the public pages.
+
+### 6.3 Layout [DECIDED]
+
+- **App sidebar** with five items: Home, Campaigns, Brand Kit, Content Calendar, Media. Settings and account sit at the bottom. A new user sees no campaign list.
+- **Home**:
+  - a goal box ("Mau buat konten apa?") with example chips;
+  - pending decisions;
+  - the campaign table;
+  - the activity log.
+
+  Dense Linear/Figma style: lists and tables, not grids of equal-weight cards.
+
+- **Campaign workspace, Figma-editor style**:
+  - a 56 px icon rail on the left (Assets, Agent, Brand, Templates);
+  - a 240 px left panel; its Agent tab holds the chat, agent steps and gate cards, and the panel can collapse;
+  - a centre **canvas with every artboard size side by side**; each artboard has a size label, a brand-check badge and Approve/Reject buttons;
+  - a compact stage stepper top centre;
+  - a 240 px right panel with Design / Layers / Export tabs plus Brand check;
+  - a floating bottom toolbar: select, move, text, image/logo, zoom, undo/redo, and "Minta revisi" for the selected artboard.
+
+  The agent panel is the single place to prompt the agent.
+
+- **Sign-in**: split screen.
+  - Left: branding gradient, a preview of the empty app, a headline and three short features.
+  - Right: the form, with a 🌐 language picker at the top right.
+- **Gate 1**: a plain review page.
+  - Left: logo, colours, fonts and tone, each with an Edit button.
+  - Right: feed/story previews.
+
+### 6.4 Design tokens [DECIDED]
+
+- **Mode**: **dark is the default**; light uses the same tokens (`next-themes` is already in the repo).
+- **Primary**: Dark Azure **`#00638E`**. Dark-mode accent/link `#8CB9CC`. Light soft background: Light Azure `#BFD8E3`.
+- **Neutrals**:
+  - Onyx `#000000`, `#141414`, `#1C1C1C` (dark backgrounds);
+  - Charcoal `#2B2B2B` (borders, inputs);
+  - Paper White `#FFFFFF`;
+  - the rest of the Figma UI palette (`#F5F5F5`, `#E6E6E6`, `#444444`, `#383838`, `#2C2C2C`, `#1E1E1E`).
+- **Branding gradient**: `#000000 → #004A6B → #00638E → #8CB9CC`.
+- **Agent gradient**:
+  - used **only on agent elements** (rail logo, agent avatar, agent status badge, agent buttons such as "Minta revisi" / "Setujui rencana");
+  - diagonal, with a light-blue gradient stroke and **no glow**;
+  - disabled agent buttons keep the gradient at lower opacity, not grey.
+- **Agent icon**: one solid, sharp-pointed star.
+- **Status banners**: calm tint with coloured text, not solid blocks. Buttons inside a banner use the banner's stroke colour.
+- **Type**: **Geist** + **Geist Mono**, Figma-UI scale:
+  - base text **11 px**;
+  - panel titles 11 semibold;
+  - small labels 9 px;
+  - page titles 20 to 24 px.
+- **Radius** 5 / 8 / 13.
+- **Sizing**:
+  - control heights 24 / 32 px;
+  - list rows 32 px;
+  - left-panel asset rows 28 px, with 10 px text and 12 px icons.
+- **Icons**: 14 px, 1.25 px stroke (empty-state illustrations up to ~21 px).
+- **Shadows**: three subtle levels plus a 0.5 px line, only on floating elements (dropdowns, dialogs, toasts, toolbar, the active gate card). Plain cards use borders.
+- **Tokens to code [PROPOSED]**: export the Figma variables (`get_variable_defs`) and map them to CSS variables in `packages/ui/src/styles/globals.css`. Components reference the variables, never raw hex.
+- The 11 px base may be hard to read in a 720p video. Keep the tokens and record at 110 to 125% browser zoom.
+
+### 6.5 Copy rules [DECIDED]
+
+- Professional but human, active voice, consistently addresses the user as **"Anda"**.
+- User-facing text avoids "UMKM", "usahamu", marketing jargon and internal terms ("Brand QC", "Gerbang 2/3", tool or function names). Use "Cek brand", "Perlu persetujuan", "Perlu dicek", "Profil brand".
+- Examples:
+  - sign-in headline "Konten baru tiap minggu, tampilan brand tetap sama.";
+  - "Mau buat konten apa?";
+  - "Anda boleh menutup halaman ini. Kami akan memberi tahu saat sudah siap.";
+  - "Server kami sedang bermasalah, tetapi data Anda tetap aman."
+- Agent chat header: "Agen BrandJaga" (the name follows the placeholder).
+- A brand's own tone (e.g. the demo brand's "pakai 'kamu'") is **brand kit content**, not app copy, so the "Anda" rule does not apply to it.
+- Every screen has empty, loading, error and success states.
+
+### 6.6 Internationalisation [DECIDED, grill 2026-12-16]
+
+- **ID/EN**, using **`next-intl` 4.x**.
+- The display locale is stored in a cookie and the user's preferences, with no URL prefix.
+- The language picker appears on **sign-in** and in **Settings > Preferences**.
+- Two separate settings:
+  - **display language** (UI);
+  - **content language**: the default caption language, overridable per campaign (`campaign.contentLanguage`).
+- Code identifiers are English. `GLOSSARY.md` maps each code term to its ID and EN UI copy, e.g. `approval` (kind `plan`) ↔ "Perlu persetujuan rencana".
+
+## 7. Technical stack
+
+### 7.1 In the repo [DECIDED]
+
+The repo is the source of truth for stack and versions: see `package.json`, `bun.lock` and `docs/architecture.md`. When the proposal lists versions, take them from `bun.lock` at submission time.
+
+### 7.2 To add for this product [DECIDED, grill 2026-12-16]
+
+| Need                 | Choice                                                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Job queue and worker | **pg-boss** in a separate **`apps/worker`** process (its own compose service, built from the monorepo), queueing in the existing Postgres                         |
+| Object storage       | **MinIO** locally and in prod, via `@aws-sdk/client-s3`; private buckets and presigned URLs                                                                       |
+| i18n                 | `next-intl` 4.x (6.6)                                                                                                                                             |
+| Test runner          | **`bun test`** for pure logic: QC rules (WCAG contrast is deterministic), the DesignDoc schema, the run state machine. React components are not tested in the MVP |
+| AI                   | `@anthropic-ai/sdk`, plus the image provider adapters (5.7)                                                                                                       |
+| Editor               | `konva` + `react-konva` [PROPOSED]                                                                                                                                |
+| Server PNG renderer  | Implementation detail, chosen by whoever builds `render_template` (8.4)                                                                                           |
+
+### 7.3 Authentication [DECIDED, grill 2026-12-16]
+
+- **Email + password** (already working) is the primary method, and it backs the judges' demo account.
+- **Google OAuth** is added if time allows.
+- **No magic link** in the MVP, because it needs an email provider and adds a failure point while judges try the app.
+- The sign-in screen in code follows this choice, not Figma.
+
+## 8. Architecture [PROPOSED unless marked]
+
+### 8.1 Folder layout
+
+Items marked ✚ do not exist yet. Repo convention holds: **apps own env and wiring; packages export factories**.
+
+```
+apps/
+  web/                    Next.js: pages, client components, wiring
+    src/app/
+      (auth)/sign-in/     ✚ replaces the template /login
+      (app)/home/         ✚
+      (app)/campaigns/    ✚ list + [id] workspace
+      (app)/brand-kit/    ✚ onboarding + gate 1
+      (app)/calendar/     ✚
+      (app)/media/        ✚
+      (app)/settings/     ✚ incl. language preferences
+    src/services.ts       wire storage, queue, agent ✚
+  worker/ ✚               consumes the job queue, runs the agent loop
+packages/
+  api/                    oRPC routers: brand, brandKit, product, campaign, asset,
+                          approval, agentRun, export, schedule, media ✚
+  db/                     Drizzle schema + migrations (domain tables ✚)
+  auth/                   Better Auth
+  ui/                     shadcn/Base UI + globals.css (Figma tokens ✚)
+  agent/ ✚                createAgent(deps): tool-use loop, Zod tool definitions,
+                          prompts, run state machine, QC retry policy
+  design-doc/ ✚           Zod "DesignDoc" (layered document), per-format templates,
+                          server PNG renderer (shared by editor and export)
+  storage/ ✚              createStorage(config): S3-compatible client, presigned URLs
+  jobs/ ✚                 createQueue(config): job definitions + payload types (pg-boss)
+docker-compose.yml        add minio + worker ✚
+```
+
+Dependencies stay one-way:
+
+- `apps/web → api → {db, auth, jobs, storage}`
+- `apps/worker → {agent, jobs, db, storage}`
+- `agent → {db, design-doc, storage}`
+- `design-doc` depends on nothing internal.
+
+Record any graph change in `docs/architecture.md` and an ADR.
+
+### 8.2 Data model
+
+Tables from the original handover, adjusted by the decisions below. camelCase in TS, snake_case in SQL. These are starting designs for the migration, not final columns.
+
+| Table        | Key columns                                                                                                                                                                                                                                                           |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brand`      | id, ownerUserId, name, description, category, createdAt                                                                                                                                                                                                               |
+| `brand_kit`  | id, brandId, version, status (`draft`/`awaiting_approval`/`approved`), palette (jsonb role → hex), fonts (jsonb heading/body), logoMediaId, photoStyle, toneOfVoice, approvedAt                                                                                       |
+| `media`      | id, brandId, kind (`product_photo`/`logo`/`background`/`render`/`upload`), storageKey, mime, width, height, cutoutKey                                                                                                                                                 |
+| `product`    | id, brandId, name, price, description, specs (jsonb), photoMediaId                                                                                                                                                                                                    |
+| `campaign`   | id, brandId, **brandKitId** (pinned version), goal, stage (`goal`/`plan`/`design`/`review`/`export`), status, contentLanguage (`id`/`en`), createdAt                                                                                                                  |
+| `asset`      | id, campaignId, format, width, height, copy (jsonb headline/subline/price/cta), status (`planned`/`generating`/`qc_failed`/`ready`/`approved`/`rejected`/`exported`), designDoc (jsonb), pngKey, qcScore, qcReport (jsonb), revisionNote, revisionCount, qcRetryCount |
+| `approval`   | id, **kind** (`brand_kit`/`plan`/`asset`), subjectId, decision (`pending`/`approved`/`rejected`), note, decidedBy, decidedAt                                                                                                                                          |
+| `agent_run`  | id, campaignId (or brandId for a brand-kit run), kind (`brand_kit`/`campaign`/`revision`), status (`queued`/`running`/`waiting_approval`/`done`/`failed`), messages (jsonb Anthropic history for resume), pendingApprovalId, error, startedAt, finishedAt             |
+| `agent_step` | id, runId, seq, tool, input (jsonb), output (jsonb), status, durationMs, createdAt (source of the agent panel log)                                                                                                                                                    |
+| `export`     | id, campaignId, assetIds, format (`png`/`zip`), storageKey, status                                                                                                                                                                                                    |
+| `schedule`   | id, assetId, scheduledAt, channel (`instagram`/`tiktok`/`shopee`/…), status                                                                                                                                                                                           |
+| `bg_cache`   | promptHash, storageKey (background cache, also for the demo)                                                                                                                                                                                                          |
+
+Decided constraints [DECIDED, grill 2026-12-16]:
+
+- **Gates are `approval.kind`** (`brand_kit` / `plan` / `asset`). The handover's numeric `gate` and `subjectType` columns were redundant and merged into `kind`. "Gate 1/2/3" stays fine as team shorthand in docs and pitch.
+- **One brand per account** in the MVP; onboarding creates it, and there is no brand picker. `brand` stays a table so multi-brand is possible later. **Organisation = brand**: the Better Auth organization plugin is not installed.
+- **The brand kit is versioned.** Each approved change creates a new version. A campaign pins the `brandKitId` active when it started, so editing the brand kit never silently changes a running campaign, and QC always checks against the palette the asset was made with.
+- User preferences (display language, default content language) go in Better Auth `additionalFields` on the user, or a `user_preference` table [OPEN].
+
+### 8.3 Agent loop that stops at gates (the technical core)
+
+1. The UI calls an oRPC procedure (e.g. `campaign.start`). It creates an `agent_run` (`queued`), **enqueues a job**, and returns the `runId` immediately.
+2. The worker picks up the job, loads `messages` from the DB, calls Claude with the tool list, and executes tool calls. It **records every step in `agent_step`** and saves `messages` after each turn.
+3. When the model calls `request_approval`:
+   - the worker creates a pending `approval` and sets the run to `waiting_approval`;
+   - it saves `messages` **without** the tool_result for that call;
+   - the **job ends**; nothing waits in memory.
+4. The user decides in the UI. `approval.decide` saves the decision and **enqueues a resume job**. The worker appends a `tool_result` carrying the decision (plus revision note or plan edits) and continues the loop. Runs survive refreshes and restarts.
+5. Heavy steps (generate + render + QC) run in parallel per asset, with at most 2 QC retries and a background cache keyed by prompt hash.
+6. The UI reads progress by **polling `agent_step` every 1 to 2 seconds** while a run is active [DECIDED, grill 2026-12-16]. Streaming is considered only if time remains after the feature freeze.
+7. Permanent actions (export, scheduling) run **only** for assets whose approval is `approved`, enforced in tool code.
+8. A provider quota or credit error moves the run to a resumable state, not `failed` (5.6).
+
+### 8.4 Server PNG renderer [implementation note]
+
+- One layered document format is used by both the editor (react-konva) and the server PNG render, so what users edit is what they export.
+- Define our own Zod `DesignDoc` schema in `packages/design-doc` rather than storing raw Konva JSON, so the renderer can change without a data migration.
+- Deployment is a Docker container on a VPS (section 9), so native canvas libraries are available.
+
+## 9. Infrastructure [DECIDED, grill 2026-12-16]
+
+The official competition deployment runs on the **owner's VPS** (Docker Compose behind the Caddy already on the host). Cloudflare is on the roadmap, not the competition deploy.
+
+- **Prod is isolated from dev** (the host is also a dev machine):
+  - its own checkout, compose project, `.env` and volumes;
+  - prod web binds to `127.0.0.1:3100`;
+  - prod Postgres and MinIO are not published to the host at all.
+
+  `bun run dev` or `db:down` can therefore never touch the judges' demo data.
+
+- **HTTPS**: Caddy `reverse_proxy` from an app subdomain to `127.0.0.1:3100`. The MinIO S3 API gets a second subdomain, so browsers use presigned GET/PUT directly while buckets stay private. The domain is **[OPEN]** until the app name is chosen.
+- **Deploy**: every merge to `main` that passes `check` triggers a GitHub Actions `deploy` job. It SSHes into the VPS with a dedicated deploy key and runs `git pull`, then `docker compose up -d --build`, then the migration as a one-shot service. The deployed version therefore always matches `main`, and the video.
+- **Database**: Postgres 18 in compose, with a daily `pg_dump` via cron, keeping the last 7.
+- **Secrets**: prod API keys live only in the prod `.env` on the VPS and are never shared with members' dev keys.
+
+## 10. Status and plan
+
+### 10.1 Repo
+
+Scaffold, engineering docs, agent skills, CI, `main` protection and the initial auth migration are in place. The product domain is **not implemented**:
+
+- the router has only `healthCheck` and `privateData`;
+- the schema holds only the auth tables;
+- pages are still the template (`/login`, `/dashboard`).
+
+See `docs/known-gaps.md`.
+
+### 10.2 Timeline
+
+The team backlog (Google Sheets) groups work by week. Specs and tickets move to GitHub Issues via the `to-spec` / `to-tickets` skills.
+
+| Week                 | Focus                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| W1 (to 20 Dec)       | Repo, DB schema, deployment, storage, demo-account auth, UI design                                                                                                                         |
+| W2 (21 to 27 Dec)    | Agent orchestrator, tools + Zod, planner, gate 2, live agent panel, product catalogue, `generate_background`, multi-size templates, `render_template`, background cache, sample brand data |
+| W3 (28 Dec to 1 Jan) | Brand QC + auto-fix, review gallery + scores, canvas editor, gate 3, regenerate from note, export, calendar; **feature freeze 1 Jan**                                                      |
+| W4 (2 to 6 Jan)      | End-to-end under 5 minutes for 4 assets, smoke tests with odd input, bug fixes, demo account, README, version pinning, video, submission                                                   |
+
+### 10.3 Suggested implementation order (fastest path to a stable demo)
+
+1. Write `GLOSSARY.md` and the ADRs for the decisions in this brief (`grill-with-docs`).
+2. Domain schema + migrations; seed the "Kopi Senja" demo brand.
+3. `packages/storage` + MinIO; photo and logo upload.
+4. `packages/agent` + `apps/worker` + pg-boss: a brand-kit run through **gate 1** (thin end to end first).
+5. Planner + **gate 2**; the agent panel reads `agent_step`.
+6. `design-doc` + 4 format templates + `generate_background` (`stub`, then `cloudflare`, with cache) + `render_template`.
+7. `run_brand_qc` (deterministic contrast first, then Haiku vision) + automatic retry.
+8. Image quality spike (5.7), then review + **gate 3** + per-asset revision; the canvas editor's minimum capabilities.
+9. `export_assets` + `schedule_post` + calendar.
+10. Prod deploy pipeline (section 9). Then UI polish to match Figma, i18n, empty and error states, and the nine-section README.
+
+## 11. Demo scenario [DECIDED as the reference]
+
+**Fictional brand:** **Kopi Senja**, an iced-milk-coffee shop in Bogor selling on Shopee Food and Instagram.
+
+- Brand kit: dark brown and cream with a sunset-orange accent, bold serif headings, casual tone ("pakai 'kamu'").
+- Inputs: 3 phone product photos (iced milk coffee, palm-sugar coffee, croissant) + a PNG logo.
+- Judges' demo account: `demo@kopisenja.test`, holding a pre-filled campaign.
+
+**Preliminary video script** (target 2:45, one take, 90 s to 3 min):
+
+1. 0:00 Dashboard + brand kit → "New campaign".
+2. 0:15 Goal: "Promo 12.12, diskon 20% semua kopi susu, mulai Jumat" → Run.
+3. 0:30 Agent panel: `get_brand_kit`, `plan_campaign` → 4 assets (feed 1080x1350, story 1080x1920, Shopee banner 1200x628, TikTok thumbnail 1080x1920).
+4. 0:55 **Gate 2**: change the story copy to "Diskon 20%, cuma 3 hari" → approve the plan.
+5. 1:15 Parallel generation and render. One banner fails QC ("contrast 2.8:1, minimum 4.5:1"); the agent darkens the background; it turns green.
+6. 1:45 **Gate 3**: reject the IG feed asset ("background too busy, focus on the glass"). The agent regenerates only that asset; approve all.
+7. 2:15 Download the ZIP of 4 approved PNGs; schedule Friday to Sunday on the calendar.
+8. 2:35 Summary: "4 assets, 3 approvals, about 3 minutes" + URL.
+
+**Final live demo**: the same flow with a goal from the judges. Keep a campaign paused at gate 3 and a backup video.
+
+**Mitigations**:
+
+- parallel generation;
+- background cache;
+- input validation and the usage limits (5.6);
+- the quota-exhausted state;
+- a "no text, no letters" negative prompt, plus vision QC that rejects backgrounds containing text.
+
+**Measurable targets (proposal)**:
+
+- goal → 4 export-ready assets in **under 5 minutes**;
+- **≥ 80%** of assets pass QC (first time or after auto-fix);
+- **0** assets with broken text;
+- contrast **≥ 4.5:1**;
+- test-user satisfaction **≥ 4/5**.
+
+## 12. Still open
+
+| Item                    | Note                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| Product name + domain   | Decided last, with the team; then one rename PR (`docs/known-gaps.md`) and Caddy subdomains |
+| Default image model     | Locked after the quality spike (5.7)                                                        |
+| User preference storage | `additionalFields` vs a `user_preference` table (8.2)                                       |
+| Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)          |
+| Week 2+ owners          | Owners for backlog items from week 2 onward                                                 |
+
+## 13. Links
+
+| What               | Where                                                                                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Repo               | https://github.com/TOKEN-PAPA-HABIS/sloptify-tbd                                                                       |
+| Figma design       | https://www.figma.com/design/rr5aN1acKgBhSBmRuJvJ8a/Token-Papa-Habis                                                   |
+| Figma prototype    | https://www.figma.com/proto/rr5aN1acKgBhSBmRuJvJ8a/Token-Papa-Habis?node-id=124-6312&starting-point-node-id=124%3A6312 |
+| Product references | Stocktree (https://stocktree.io/) for the SaaS look; the Figma editor UI for the workspace; Linear/Vercel for density  |
+
+The backlog sheet, proposal, guidebook and design screenshots are team-internal and shared outside the repo.
