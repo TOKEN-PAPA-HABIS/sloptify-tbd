@@ -18,9 +18,11 @@ packages/db/
 
 1. Create or edit `src/schema/<feature>.ts`, and re-export it from `src/schema/index.ts`.
 2. Declare relations for the new tables in `src/relations.ts` (relations v2).
-3. Run `bun run db:generate` and review the generated SQL.
+3. Run `bun run db:generate --name <what-changed>` (e.g. `--name add-playlist`) and review the generated SQL. Without `--name`, drizzle-kit picks a random name. Each migration is a folder `src/migrations/<timestamp>_<name>/` holding `migration.sql` and `snapshot.json`, and both files are committed.
 4. Run `bun run db:migrate` to apply it locally.
 5. Commit the schema change and the migration together.
+
+**Agents and other non-interactive shells:** the root `db:*` scripts go through turbo, which refuses interactive tasks without a terminal UI (`Cannot run interactive task … without Terminal UI`). Run them from the package instead: `cd packages/db && bun run db:generate --name <x>` (likewise `db:migrate`, `db:push` and `db:studio`).
 
 Rules:
 
@@ -34,4 +36,4 @@ Queries run only in `packages/api` procedures, through `context.db`. Use the rel
 
 ## Local Postgres
 
-`bun run db:start` starts `postgres:18` from `docker-compose.yml` (database `sloptify-tbd`, user `postgres`, port 5432, password `$POSTGRES_PASSWORD` or `password`). Set the matching `DATABASE_URL` in `apps/web/.env` (see `docs/env.md`). Use `bun run db:studio` to browse the data.
+`bun run db:start` starts `postgres:18` from `docker-compose.yml` (database `sloptify-tbd`, user `postgres`, port 5432, password `$POSTGRES_PASSWORD` or `password`). Set the matching `DATABASE_URL` in `apps/web/.env` (see `docs/env.md`). Use `bun run db:studio` to browse the data. For a fresh local DB, run `bun run db:down` and then `docker volume rm sloptify-tbd_sloptify-tbd_postgres_data`; `db:start` followed by `db:migrate` rebuilds it from the committed migrations.
