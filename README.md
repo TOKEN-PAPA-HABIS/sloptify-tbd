@@ -6,12 +6,12 @@ A full-stack TypeScript monorepo: Next.js 16, oRPC, Drizzle on PostgreSQL, Bette
 
 ## Quick start
 
-Requires Bun 1.4+ and Docker.
+Requires Bun 1.4+, Node 26 (`.nvmrc`) and Docker.
 
 ```sh
 bun install
 bun run db:start                      # Postgres 18 on :5432
-# create apps/web/.env with DATABASE_URL, BETTER_AUTH_URL, BETTER_AUTH_SECRET (see docs/env.md)
+cp apps/web/.env.example apps/web/.env   # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
 bun run db:migrate                    # creates the auth tables
 bun run dev                           # http://localhost:3001
 ```
