@@ -30,6 +30,14 @@ Stack skills cover their areas: `better-auth-*`, `shadcn`, `turborepo`, `next-*`
 - Branch from an up-to-date `main` and name it `<type>/<ticket-id>-<slug>`, e.g. `feat/42-playlist-crud`. Use `<type>/<slug>` when there is no ticket.
 - Keep branches short-lived. Every change reaches `main` through a PR, never a direct push.
 - PRs merge with **squash** only. The squash commit takes the **PR title** as its subject, so the PR title follows the commit convention below. Merged branches are deleted automatically.
+- Because of squash merges, git still sees your local branch as "not fully merged" afterwards, so `git branch -d` refuses to delete it. Once its PR is merged, clean up with:
+
+  ```sh
+  git switch main && git pull --prune
+  git branch -vv | awk '/: gone]/{print $1}' | xargs -r git branch -D   # local branches whose remote was deleted
+  ```
+
+  Run this yourself: the agent guardrail blocks force-deleting branches.
 
 ## Protection on `main`
 

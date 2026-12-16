@@ -12,7 +12,7 @@ Requires Bun 1.4+ and Docker.
 bun install
 bun run db:start                      # Postgres 18 on :5432
 # create apps/web/.env with DATABASE_URL, BETTER_AUTH_URL, BETTER_AUTH_SECRET (see docs/env.md)
-bun run db:migrate                    # see docs/known-gaps.md: no initial migration exists yet
+bun run db:migrate                    # creates the auth tables
 bun run dev                           # http://localhost:3001
 ```
 
