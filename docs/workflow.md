@@ -29,7 +29,21 @@ Stack skills cover their areas: `better-auth-*`, `shadcn`, `turborepo`, `next-*`
 
 - Branch from an up-to-date `main` and name it `<type>/<ticket-id>-<slug>`, e.g. `feat/42-playlist-crud`. Use `<type>/<slug>` when there is no ticket.
 - Keep branches short-lived. Every change reaches `main` through a PR, never a direct push.
-- PRs merge with **squash**, and the squash commit message follows the commit convention below.
+- PRs merge with **squash** only. The squash commit takes the **PR title** as its subject, so the PR title follows the commit convention below. Merged branches are deleted automatically.
+
+## Protection on `main`
+
+GitHub enforces these through the `protect-main` ruleset (Settings → Rules):
+
+- Changes land only through a PR, with **1 approving review** from someone other than the author. A new push dismisses earlier approvals, and every review thread must be resolved before merging.
+- The CI job **`check`** (`.github/workflows/ci.yml`: oxlint, `oxfmt --check`, `check-types`) must pass.
+- History stays linear. Force-pushes and deleting `main` are blocked.
+- Repo admins may merge their own PR without an approval (bypass is allowed through PRs only, never by direct push). Use this for solo maintenance, not for feature work.
+
+Local guards back this up:
+
+- The husky `pre-push` hook rejects any push to `main`.
+- Claude Code loads `.claude/settings.json`, whose `PreToolUse` hook (`.claude/hooks/block-dangerous-git.sh`) blocks agents from pushing to `main`, force-pushing, `reset --hard`, `clean -f`, `branch -D` and discarding the whole working tree. Pushing a feature branch stays allowed so agents can open PRs.
 
 ## Commits
 

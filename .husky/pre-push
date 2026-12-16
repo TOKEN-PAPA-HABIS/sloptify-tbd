@@ -1,0 +1,7 @@
+# Block direct pushes to main; every change reaches main through a PR (docs/workflow.md).
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: direct push to main is blocked. Push a branch and open a PR." >&2
+    exit 1
+  fi
+done
