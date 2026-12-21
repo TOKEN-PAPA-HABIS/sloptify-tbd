@@ -1,5 +1,5 @@
 {
-  "name": "@sloptify-tbd/db",
+  "name": "@visora/db",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -20,8 +20,8 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@sloptify-tbd/config": "workspace:*",
     "@types/pg": "^8.23.1",
+    "@visora/config": "workspace:*",
     "drizzle-kit": "1.0.0-rc.6",
     "typescript": "catalog:",
     "varlock": "catalog:"

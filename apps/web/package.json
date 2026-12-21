@@ -16,14 +16,14 @@
     "@orpc/server": "catalog:",
     "@orpc/tanstack-query": "^1.17.3",
     "@orpc/zod": "catalog:",
-    "@sloptify-tbd/api": "workspace:*",
-    "@sloptify-tbd/auth": "workspace:*",
-    "@sloptify-tbd/db": "workspace:*",
-    "@sloptify-tbd/ui": "workspace:*",
     "@swc/helpers": "^0.5.24",
     "@tanstack/react-form": "^1.33.5",
     "@tanstack/react-query": "^5.108.7",
     "@varlock/nextjs-integration": "2.0.1",
+    "@visora/api": "workspace:*",
+    "@visora/auth": "workspace:*",
+    "@visora/db": "workspace:*",
+    "@visora/ui": "workspace:*",
     "babel-plugin-react-compiler": "^1.0.0",
     "better-auth": "catalog:",
     "lucide-react": "catalog:",
@@ -36,12 +36,12 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@sloptify-tbd/config": "workspace:*",
     "@tailwindcss/postcss": "catalog:",
     "@tanstack/react-query-devtools": "^5.108.7",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@visora/config": "workspace:*",
     "tailwindcss": "catalog:",
     "typescript": "catalog:"
   }

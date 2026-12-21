@@ -34,7 +34,7 @@ Mount each feature router in `appRouter` (`packages/api/src/routers/index.ts`) a
 1. **Schema:** add tables to `packages/db/src/schema/<feature>.ts`, re-export them from `schema/index.ts`, add relations, then run `db:generate` and `db:migrate` (see `docs/database.md`).
 2. **Procedures:** create `packages/api/src/routers/<feature>.ts` and mount it in `appRouter`.
 3. **Client:** in a `"use client"` component, call `useQuery(orpc.<feature>.<proc>.queryOptions({ input }))` for reads and `useMutation(orpc.<feature>.<proc>.mutationOptions())` for writes. After a mutation succeeds, invalidate the affected queries through `queryClient.invalidateQueries({ queryKey: orpc.<feature>.key() })`.
-4. **UI:** build with `@sloptify-tbd/ui` components (see `docs/ui.md`). Use TanStack Form for forms, following `components/sign-in-form.tsx`.
+4. **UI:** build with `@visora/ui` components (see `docs/ui.md`). Use TanStack Form for forms, following `components/sign-in-form.tsx`.
 5. **Verify:** `bun run check`, `bun run check-types`, then exercise the feature in the running app.
 
 ## Server-side data

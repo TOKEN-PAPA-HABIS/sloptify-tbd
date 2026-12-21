@@ -1,6 +1,6 @@
 # Glossary
 
-The domain vocabulary for the app (working name: `sloptify-tbd`): an AI agent that turns a seller's campaign goal into brand-consistent visual assets, with a human approving each step. When code, issues or docs name a domain concept, they use the term exactly as defined here. UI copy (ID/EN) may use different words; the mapping lives in the i18n messages, not here.
+The domain vocabulary for Visora, an AI agent that turns a seller's campaign goal into brand-consistent visual assets, with a human approving each step. When code, issues or docs name a domain concept, they use the term exactly as defined here. UI copy (ID/EN) may use different words; the mapping lives in the i18n messages, not here.
 
 ## Language
 

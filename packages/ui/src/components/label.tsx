@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@sloptify-tbd/ui/lib/utils";
+import { cn } from "@visora/ui/lib/utils";
 import * as React from "react";
 
 function Label({ className, ...props }: React.ComponentProps<"label">) {

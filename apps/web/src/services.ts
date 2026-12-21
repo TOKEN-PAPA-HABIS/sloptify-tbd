@@ -1,5 +1,5 @@
-import { createAuth } from "@sloptify-tbd/auth";
-import { createDb } from "@sloptify-tbd/db";
+import { createAuth } from "@visora/auth";
+import { createDb } from "@visora/db";
 
 import { ENV } from "./env.server";
 

@@ -1,9 +1,9 @@
 "use client";
 
-import { Button } from "@sloptify-tbd/ui/components/button";
-import { Input } from "@sloptify-tbd/ui/components/input";
-import { Textarea } from "@sloptify-tbd/ui/components/textarea";
-import { cn } from "@sloptify-tbd/ui/lib/utils";
+import { Button } from "@visora/ui/components/button";
+import { Input } from "@visora/ui/components/input";
+import { Textarea } from "@visora/ui/components/textarea";
+import { cn } from "@visora/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 

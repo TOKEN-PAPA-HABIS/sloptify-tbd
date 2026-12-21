@@ -1,4 +1,4 @@
-import { cn } from "@sloptify-tbd/ui/lib/utils";
+import { cn } from "@visora/ui/lib/utils";
 
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (

@@ -12,11 +12,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@sloptify-tbd/ui/components",
-    "utils": "@sloptify-tbd/ui/lib/utils",
-    "hooks": "@sloptify-tbd/ui/hooks",
-    "lib": "@sloptify-tbd/ui/lib",
-    "ui": "@sloptify-tbd/ui/components"
+    "components": "@visora/ui/components",
+    "utils": "@visora/ui/lib/utils",
+    "hooks": "@visora/ui/hooks",
+    "lib": "@visora/ui/lib",
+    "ui": "@visora/ui/components"
   },
   "menuColor": "default",
   "menuAccent": "subtle",

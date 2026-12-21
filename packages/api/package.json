@@ -1,5 +1,5 @@
 {
-  "name": "@sloptify-tbd/api",
+  "name": "@visora/api",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -14,12 +14,12 @@
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",
-    "@sloptify-tbd/auth": "workspace:*",
-    "@sloptify-tbd/db": "workspace:*",
+    "@visora/auth": "workspace:*",
+    "@visora/db": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@sloptify-tbd/config": "workspace:*",
+    "@visora/config": "workspace:*",
     "typescript": "catalog:"
   }
 }
