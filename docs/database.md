@@ -16,6 +16,8 @@ packages/db/
 
 ## Adding or changing tables
 
+Domain tables follow the design and conventions in `docs/data-model.md`; update its diagram in the same PR when the shape changes.
+
 1. Create or edit `src/schema/<feature>.ts`, and re-export it from `src/schema/index.ts`.
 2. Declare relations for the new tables in `src/relations.ts` (relations v2).
 3. Run `bun run db:generate --name <what-changed>` (e.g. `--name add-playlist`) and review the generated SQL. Without `--name`, drizzle-kit picks a random name. Each migration is a folder `src/migrations/<timestamp>_<name>/` holding `migration.sql` and `snapshot.json`, and both files are committed.

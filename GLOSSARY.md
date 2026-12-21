@@ -49,7 +49,7 @@ One designed image in exactly one **Format**, belonging to a **Campaign**, toget
 _Avoid_: Artboard (the canvas's view of an **Asset**), creative, design, output, post
 
 **Asset version**:
-One state of an **Asset**'s design. Every **Auto-fix** and **Revision** creates a new version; only the latest can be approved or exported, and older ones stay viewable.
+One state of an **Asset**'s design. Every **Auto-fix** and **Revision** creates a new version, and so does editing an approved version, so an approved version never changes. Only the latest can be approved or exported, and older ones stay viewable.
 _Avoid_: Draft, history entry
 
 **Caption**:
