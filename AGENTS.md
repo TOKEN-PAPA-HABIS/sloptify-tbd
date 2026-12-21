@@ -2,7 +2,7 @@
 
 Standing context for every agent (Claude Code, Codex, Cursor, Hermes) working in this repo. `CLAUDE.md` is a symlink to this file, so edit only `AGENTS.md`.
 
-**The app** (working name: `sloptify-tbd`) is an AI agent that turns a campaign goal into brand-consistent visual assets, with a human approving each step. It is a Bun + Turborepo monorepo scaffolded from Better-T-Stack. `GLOSSARY.md` is the source of domain vocabulary once it is filled in. Both the name and the `@sloptify-tbd/*` package scope are placeholders that will be renamed (see `docs/known-gaps.md`).
+**The app** (working name: `sloptify-tbd`) is an AI agent that turns a campaign goal into brand-consistent visual assets, with a human approving each step. It is a Bun + Turborepo monorepo scaffolded from Better-T-Stack. `GLOSSARY.md` is the source of domain vocabulary: name domain concepts exactly as it does. Both the name and the `@sloptify-tbd/*` package scope are placeholders that will be renamed (see `docs/known-gaps.md`).
 
 ## Workspace map
 
@@ -43,7 +43,7 @@ A change is **done** when `bun run check` and `bun run check-types` both pass an
   - `packages/db/src/schema/auth.ts` (`bun run auth:generate`)
   - `packages/db/src/migrations/*` (`bun run db:generate`)
 - **Next.js 16 differs from your training data.** Before writing Next code, read the relevant guide in `apps/web/node_modules/next/dist/docs/`. `next dev` rewrites `apps/web/AGENTS.md`, so commit that file as it is and keep your own edits out of it.
-- **No test runner exists yet.** Validate with the done-criteria above. Choosing a test framework is an open decision (`docs/known-gaps.md`), so leave it for an ADR rather than installing one on your own.
+- **Tests use `bun test`** (ADR 0008), but no tests or `test` task exist yet. The first PR that adds a test also adds the `test` task to `turbo.json` and the root scripts. Until then, validate with the done-criteria above, and never install another test framework.
 - **Docs move with the code.** A change to a convention, the workspace layout, a script, an env variable or a gotcha updates the matching `docs/` file (and this file, if a rule changes) in the same PR.
 
 ## Docs index

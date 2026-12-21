@@ -8,7 +8,7 @@ Status labels:
 - **[PROPOSED]**: a starting design. Refine it freely, but record what changed (ADR or this file).
 - **[OPEN]**: not decided yet.
 
-Domain terms here are working names. Once `GLOSSARY.md` defines a term, the glossary wins. Decisions marked "grill 2026-12-16" come from the owner's grilling session on the original handover; each one is to be recorded as an ADR in `docs/adr/`.
+`GLOSSARY.md` defines the domain terms; where this brief and the glossary disagree, the glossary wins. Decisions marked "grill 2026-12-16" come from the owner's grilling session on the original handover, and those marked "domain 2026-12-21" from the glossary session that reconciled the brief with the Figma hi-fi screens. The hard-to-reverse ones are recorded in `docs/adr/` (0001 to 0009).
 
 ## 1. Summary
 
@@ -16,7 +16,7 @@ A web app with an **AI agent that turns one campaign goal** (e.g. "12.12 promo, 
 
 The differentiator is **anti AI slop**:
 
-- The image model only produces **backgrounds and mood, with no text**. Text, prices and logos are rendered from layered templates, so no garbled lettering can appear.
+- The image model only produces **backgrounds and mood, with no text**. Text, prices and logos are rendered in code onto a fixed set of **Layouts**, so no garbled lettering can appear (ADR 0003).
 - Product pixels are never altered by AI. The product is cut out of the user's photo and composited onto a generated background.
 - Every asset follows an approved **brand kit**.
 - The agent runs **brand QC** (contrast, spelling, off-palette colours, stray text) and fixes failures itself before a human sees the result.
@@ -91,7 +91,7 @@ Online sellers who make their own content need regular promotional material in m
 
 ### 4.3 Differentiators (must show in the code)
 
-1. **Anti AI slop by design.** The image model only makes text-free backgrounds. Text, price and logo come from layered templates. For product photos, the real product is cut out of the user's photo and composited; its shape, label and colour are never changed by AI.
+1. **Anti AI slop by design.** The image model only makes text-free backgrounds. Text, price and logo are rendered in code onto **Layouts**. For product photos, the real product is cut out of the user's photo and composited; its shape, label and colour are never changed by AI.
 2. **Starts from a goal, not a blank canvas** (unlike Canva Brand Kit / Magic Design, or Stocktree's product-photo focus).
 3. **Automatic QC** before a human sees the result, with up to 2 automatic fix attempts.
 4. **Stays editable.** Assets are stored as **layered documents (JSON)**, not flat PNGs.
@@ -106,10 +106,10 @@ The name is chosen last, with the whole team. Placeholders: **"BrandJaga"** (Fig
 
 | #   | Feature                           | What the agent does                                                                                                                                                   | Human role                                                     |
 | --- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 1   | **Brand kit onboarding**          | Reads product photos and the brand description; proposes palette, font pair, photo style and tone of voice                                                            | Approve or edit the brand kit (**gate 1**)                     |
-| 2   | **Campaign planner**              | Breaks the goal into a list of assets (from the asset-type catalogue), sizes, and copy per asset                                                                      | Approve the plan before paid image generation (**gate 2**)     |
-| 3   | **Generate and compose**          | Generates backgrounds via the image model, then composes text, price, logo and product cut-out from layered templates                                                 | Automatic                                                      |
-| 4   | **Brand QC**                      | Checks WCAG contrast (min 4.5:1), minimum text size, copy spelling, off-palette colours, logo placement, stray text in the background (vision); fixes itself up to 2x | Sees a QC score per asset                                      |
+| 1   | **Brand kit onboarding**          | Reads the logo, at least 3 **past posts** and the brand profile; proposes palette with colour roles, font pair, logo variants and tone of voice                       | Approve or edit the brand kit (**gate 1**)                     |
+| 2   | **Campaign planner**              | Breaks the goal into a **plan**: a summary plus plan items (title, format, main text, optional publish time), each becoming one asset with a caption                  | Approve the plan before paid image generation (**gate 2**)     |
+| 3   | **Generate and compose**          | Generates backgrounds via the image model, then composes text, logo and product cut-out onto a **Layout**                                                             | Automatic                                                      |
+| 4   | **Brand QC**                      | Checks WCAG contrast (min 4.5:1), minimum text size, copy spelling, off-palette colours, logo placement, stray text in the background (vision); fixes itself up to 2x | Sees a QC score per asset; a failing asset cannot be approved  |
 | 5   | **Canvas editor, review, export** | Shows assets side by side, a layered editor, re-runs QC after edits, exports, fills the content calendar                                                              | Approve or reject each asset with a revision note (**gate 3**) |
 
 ### 5.2 Asset types
@@ -134,20 +134,25 @@ The name is chosen last, with the whole team. Placeholders: **"BrandJaga"** (Fig
 - Auto-layout, components and real-time collaboration in the canvas editor (roadmap).
 - Google Drive export (on hold, grill 2026-12-16; see 5.4).
 - Multiple brands per account (roadmap, see 8.2).
+- Carousel posts (several images in one post) (domain 2026-12-21).
+- Connecting Instagram, GoFood or other accounts, and any "published / failed to publish" state.
+- Palette and font files, and a storage quota, in Media. The brand kit is the only home for palette and fonts.
 
 ### 5.4 Agent tools [names DECIDED in the proposal, schemas PROPOSED]
 
-| Tool                  | Purpose                                                                                                                  | Action type         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------- |
-| `get_brand_kit`       | Read the brand kit version pinned to the campaign                                                                        | DB query            |
-| `get_products`        | Read the product catalogue and prices                                                                                    | DB query            |
-| `plan_campaign`       | Save the decomposed asset list and copy                                                                                  | DB write            |
-| `request_approval`    | **Stop the agent** and create an approval card in the UI                                                                 | Human gate          |
-| `generate_background` | Text-free background via the image provider (see 5.7)                                                                    | External API        |
-| `render_template`     | Compose background + product cut-out + text + price + logo into a layered document (JSON), then a PNG per size; store it | File write          |
-| `run_brand_qc`        | Contrast, text size, stray text (vision), spelling, off-palette colours                                                  | Local compute + API |
-| `export_assets`       | Build a PNG or ZIP of **approved** assets for download                                                                   | File write          |
-| `schedule_post`       | Add an asset to the internal content calendar                                                                            | DB write            |
+| Tool                  | Purpose                                                                                                                 | Action type         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `get_brand_kit`       | Read the brand kit version pinned to the campaign                                                                       | DB query            |
+| `get_products`        | Read the brand's products (named product photos, optional prices)                                                       | DB query            |
+| `plan_campaign`       | Save the plan: summary, plan items, copy and captions                                                                   | DB write            |
+| `request_approval`    | **Stop the agent** and create an approval card in the UI                                                                | Human gate          |
+| `generate_background` | Text-free background via the image provider (see 5.7)                                                                   | External API        |
+| `render_template`     | Compose background + product cut-out + text + logo onto a **Layout** as a layered document (JSON), then a PNG; store it | File write          |
+| `run_brand_qc`        | Contrast, text size, stray text (vision), spelling, off-palette colours                                                 | Local compute + API |
+| `export_assets`       | Build a PNG or ZIP of **approved** assets for download                                                                  | File write          |
+| `schedule_post`       | Put an approved asset on the calendar at its plan item's publish time                                                   | DB write            |
+
+`render_template` keeps its proposal name, but what it renders is a **Layout**; there is no user-facing template system (ADR 0003).
 
 Every tool input is validated with **Zod**. Export and scheduling accept only approved assets, enforced in the tool code, not just in the prompt or UI.
 
@@ -156,17 +161,19 @@ Export is **download only** (PNG per asset, or a ZIP of all approved assets in a
 ### 5.5 Agent flow
 
 ```
-[User] brand profile + upload photos/logo
-   -> [Agent] read photos & description -> propose brand kit
+[User] brand profile + upload logo and >= 3 past posts
+   -> [Agent] read logo, posts & profile -> propose brand kit
    -> GATE 1 (approval kind: brand_kit): approve/edit brand kit
 [User] write campaign goal
-   -> [Agent] get_brand_kit, get_products -> plan_campaign (asset list + copy)
-   -> GATE 2 (approval kind: plan): approve/edit plan (before generation cost)
+   -> [Agent] get_brand_kit, get_products -> plan_campaign (summary + plan items + captions)
+   -> GATE 2 (approval kind: plan): approve/edit plan, or reject with a note (max 2 re-plans)
    -> [Agent] generate_background (parallel) -> render_template -> run_brand_qc
         -> QC failed? auto-fix (max 2x) -> QC again
+        -> still failing? cannot be approved: the user edits it, requests a revision, or discards it
    -> GATE 3 (approval kind: asset): review each asset (approve / reject + note)
         -> rejected? agent regenerates ONLY that asset, with the note as input
-   -> [Agent] export_assets + schedule_post (approved assets only)
+        -> editing an approved asset voids its approval and re-runs QC
+   -> [Agent] export_assets + schedule_post (approved assets only; plan items with a publish time)
 ```
 
 The UI shows five campaign stages [DECIDED]: **Tujuan → Rencana → Desain → Cek → Ekspor** (goal → plan → design → review → export).
@@ -175,8 +182,10 @@ The UI shows five campaign stages [DECIDED]: **Tujuan → Rencana → Desain →
 
 - **Usage limits**, enforced in `packages/api` (numbers may be tuned):
   - max **6 assets per campaign**
-  - max **5 campaigns per account per day**
-  - max **2 gate-3 revisions per asset**
+  - a monthly **quota** per account: **5 campaigns** and **60 assets**, reset on the 1st; exports unlimited (domain 2026-12-21, following Figma)
+  - the shared judges' demo account resets its quota **daily**, so one judge cannot use it up for the rest
+  - max **2 gate-3 revisions per asset**, max **2 re-plans per campaign**
+  - provider spend limits stay the last line of defence
 - **Quota exhausted**: when an AI provider rejects a request for quota or credit, the run stops in a resumable state and the UI shows the "quota exhausted" state from Figma. It never crashes.
 - **Demo safety net**: the demo account holds a campaign already filled up to gate 3, which needs no API calls.
 - **Cut order if late**:
@@ -220,12 +229,22 @@ Figma pages include User Flow & Agent, Sitemap, Foundations, Components, Screens
 
 1. **Sign-in & brand kit**: sign-in (default, invalid email, Google failed; English variant; mobile; light), onboarding / brand profile, gate 1 (ready to check, reading, unreadable font, approved, empty), brand kit page.
 2. **Home, planner (gate 2), campaigns**: the campaign table has a 5-bar Stage column (e.g. "4/5", green when done).
-3. **Generate & brand check**, including QC failed and quota exhausted; left panel Assets / Brand / Templates; toolbar: add format, swap photo, comment.
+3. **Generate & brand check**, including QC failed and quota exhausted; left panel Assets / Process (agent) / Brand / Templates; toolbar: add format, swap photo, comment.
 4. **Review & editor (gate 3)**: edit text, reject with a note, revision, asset rows, collapsed left panel.
 5. **Export, calendar** (with publish failed and empty), **media**, **settings** (Preferences: display language and content language).
 6. **State catalogue** (toasts, banners, empty states), error pages (404, server down, offline), responsive (1 tablet + 4 mobile), light examples.
 
 Figma shows Google + magic-link sign-in; the code differs (see 7.3). Figma's organisation switcher is a **brand switcher** for the multi-brand roadmap (see 8.2).
+
+Design changes to request from the designer (domain 2026-12-21). These are hidden in the MVP UI, never shown as dead buttons:
+
+- the rail's **Templates** tab: drop it, or turn it into the Layout picker;
+- "Connect Instagram Business" in the setup checklist, and Instagram, GoFood and Drive in Settings > Integrations;
+- the export options "Schedule to Instagram" and "Google Drive";
+- the calendar's "Published / Failed" statuses (use scheduled / posted) and the "failed to publish" and "weekly summary" notifications;
+- carousel plan items;
+- palette and font files and the storage bar in Media;
+- inconsistencies: the app is called both "BrandJaga" and "Visora", and Media shows Fraunces + Geist while the brand kit says Fraunces + Plus Jakarta Sans.
 
 ### 6.2 Routes [DECIDED, grill 2026-12-16]
 
@@ -243,11 +262,11 @@ URL paths are English and carry **no locale prefix**: `/sign-in`, `/home`, `/cam
   Dense Linear/Figma style: lists and tables, not grids of equal-weight cards.
 
 - **Campaign workspace, Figma-editor style**:
-  - a 56 px icon rail on the left (Assets, Agent, Brand, Templates);
+  - a 56 px icon rail on the left (Assets, Process (the agent), Brand; the design's Templates tab is dropped or becomes the Layout picker);
   - a 240 px left panel; its Agent tab holds the chat, agent steps and gate cards, and the panel can collapse;
   - a centre **canvas with every artboard size side by side**; each artboard has a size label, a brand-check badge and Approve/Reject buttons;
   - a compact stage stepper top centre;
-  - a 240 px right panel with Design / Layers / Export tabs plus Brand check;
+  - a 240 px right panel with Design / Layers / Export tabs plus Brand check, text in the asset (headline, subline, CTA), product photo, Layout and brand colours;
   - a floating bottom toolbar: select, move, text, image/logo, zoom, undo/redo, and "Minta revisi" for the selected artboard.
 
   The agent panel is the single place to prompt the agent.
@@ -365,7 +384,7 @@ packages/
   ui/                     shadcn/Base UI + globals.css (Figma tokens ✚)
   agent/ ✚                createAgent(deps): tool-use loop, Zod tool definitions,
                           prompts, run state machine, QC retry policy
-  design-doc/ ✚           Zod "DesignDoc" (layered document), per-format templates,
+  design-doc/ ✚           Zod "DesignDoc" (layered document), per-format Layouts,
                           server PNG renderer (shared by editor and export)
   storage/ ✚              createStorage(config): S3-compatible client, presigned URLs
   jobs/ ✚                 createQueue(config): job definitions + payload types (pg-boss)
@@ -385,27 +404,38 @@ Record any graph change in `docs/architecture.md` and an ADR.
 
 Tables from the original handover, adjusted by the decisions below. camelCase in TS, snake_case in SQL. These are starting designs for the migration, not final columns.
 
-| Table        | Key columns                                                                                                                                                                                                                                                           |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `brand`      | id, ownerUserId, name, description, category, createdAt                                                                                                                                                                                                               |
-| `brand_kit`  | id, brandId, version, status (`draft`/`awaiting_approval`/`approved`), palette (jsonb role → hex), fonts (jsonb heading/body), logoMediaId, photoStyle, toneOfVoice, approvedAt                                                                                       |
-| `media`      | id, brandId, kind (`product_photo`/`logo`/`background`/`render`/`upload`), storageKey, mime, width, height, cutoutKey                                                                                                                                                 |
-| `product`    | id, brandId, name, price, description, specs (jsonb), photoMediaId                                                                                                                                                                                                    |
-| `campaign`   | id, brandId, **brandKitId** (pinned version), goal, stage (`goal`/`plan`/`design`/`review`/`export`), status, contentLanguage (`id`/`en`), createdAt                                                                                                                  |
-| `asset`      | id, campaignId, format, width, height, copy (jsonb headline/subline/price/cta), status (`planned`/`generating`/`qc_failed`/`ready`/`approved`/`rejected`/`exported`), designDoc (jsonb), pngKey, qcScore, qcReport (jsonb), revisionNote, revisionCount, qcRetryCount |
-| `approval`   | id, **kind** (`brand_kit`/`plan`/`asset`), subjectId, decision (`pending`/`approved`/`rejected`), note, decidedBy, decidedAt                                                                                                                                          |
-| `agent_run`  | id, campaignId (or brandId for a brand-kit run), kind (`brand_kit`/`campaign`/`revision`), status (`queued`/`running`/`waiting_approval`/`done`/`failed`), messages (jsonb Anthropic history for resume), pendingApprovalId, error, startedAt, finishedAt             |
-| `agent_step` | id, runId, seq, tool, input (jsonb), output (jsonb), status, durationMs, createdAt (source of the agent panel log)                                                                                                                                                    |
-| `export`     | id, campaignId, assetIds, format (`png`/`zip`), storageKey, status                                                                                                                                                                                                    |
-| `schedule`   | id, assetId, scheduledAt, channel (`instagram`/`tiktok`/`shopee`/…), status                                                                                                                                                                                           |
-| `bg_cache`   | promptHash, storageKey (background cache, also for the demo)                                                                                                                                                                                                          |
+| Table           | Key columns                                                                                                                                                                                                                                                                                                             |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brand`         | id, ownerUserId, name, description, category, createdAt                                                                                                                                                                                                                                                                 |
+| `brand_kit`     | id, brandId, version, status (`draft`/`awaiting_approval`/`approved`), palette (jsonb: colour, role, share), fonts (jsonb heading/body), logo variants (media ids for dark and light backgrounds), toneOfVoice (jsonb: tone, form of address, emoji, words to avoid), approvedAt, approvedBy                            |
+| `media`         | id, brandId, kind (`logo`/`product_photo`/`place_photo`/`past_post`/`asset_render`), storageKey, mime, width, height, sizeBytes, cutoutKey                                                                                                                                                                              |
+| `product`       | id, brandId, name, price (nullable), description, photoMediaId                                                                                                                                                                                                                                                          |
+| `campaign`      | id, brandId, **brandKitId** (pinned version), name, goal, periodStart, periodEnd, plan (jsonb summary: audience, keyMessage, cta, tone), replanCount, stage (derived: `goal`/`plan`/`design`/`review`/`export`), status, contentLanguage (`id`/`en`), createdAt                                                         |
+| `asset`         | id, campaignId, position, title, format (preset key or `custom`), width, height, publishAt (nullable), caption, layoutId, copy (jsonb headline/subline/cta), productId (nullable), status (`planned`/`generating`/`qc_failed`/`ready`/`approved`/`rejected`/`discarded`), currentVersionId, revisionNote, revisionCount |
+| `asset_version` | id, assetId, version, reason (`initial`/`auto_fix`/`revision`), designDoc (jsonb), pngKey, qcScore, qcReport (jsonb), createdAt                                                                                                                                                                                         |
+| `approval`      | id, **kind** (`brand_kit`/`plan`/`asset`), subjectId, decision (`pending`/`approved`/`rejected`), note, decidedBy, decidedAt                                                                                                                                                                                            |
+| `agent_run`     | id, campaignId (or brandId for a brand-kit run), kind (`brand_kit`/`campaign`/`revision`), status (`queued`/`running`/`waiting_approval`/`done`/`failed`), messages (jsonb Anthropic history for resume), pendingApprovalId, error, startedAt, finishedAt                                                               |
+| `agent_step`    | id, runId, seq, tool, input (jsonb), output (jsonb), status, durationMs, createdAt (source of the agent panel log)                                                                                                                                                                                                      |
+| `export`        | id, campaignId, assetIds, format (`png`/`zip`), storageKey, status                                                                                                                                                                                                                                                      |
+| `schedule`      | id, assetId, scheduledAt, channel (from the format preset; null for custom), status (`scheduled`/`posted`)                                                                                                                                                                                                              |
+| `bg_cache`      | promptHash, storageKey (background cache, also for the demo)                                                                                                                                                                                                                                                            |
 
 Decided constraints [DECIDED, grill 2026-12-16]:
 
 - **Gates are `approval.kind`** (`brand_kit` / `plan` / `asset`). The handover's numeric `gate` and `subjectType` columns were redundant and merged into `kind`. "Gate 1/2/3" stays fine as team shorthand in docs and pitch.
 - **One brand per account** in the MVP; onboarding creates it, and there is no brand picker. `brand` stays a table so multi-brand is possible later. **Organisation = brand**: the Better Auth organization plugin is not installed.
-- **The brand kit is versioned.** Each approved change creates a new version. A campaign pins the `brandKitId` active when it started, so editing the brand kit never silently changes a running campaign, and QC always checks against the palette the asset was made with.
+- **The brand kit is versioned** (ADR 0005). Each approved change creates a new version. A campaign pins the `brandKitId` active when it started, so editing the brand kit never silently changes a running campaign, and QC always checks against the palette the asset was made with. A user's own edit on the Brand Kit page becomes the new active version without an approval.
 - User preferences (display language, default content language) go in Better Auth `additionalFields` on the user, or a `user_preference` table [OPEN].
+
+Decided constraints [DECIDED, domain 2026-12-21]:
+
+- **One plan item = one asset.** There is no separate plan-item table: an asset in `planned` status is the plan item. Its `publishAt` becomes a `schedule` row once the asset is approved; an asset without one (e.g. a marketplace listing image) is exported but never scheduled.
+- **Formats**: the agent plans only with presets. A user may add a custom format of 256 to 4096 px per side, which carries no channel. Custom formats get the same QC and export as presets.
+- **Prices are text, not fields.** An asset's copy has no price slot; a price appears only inside the headline, subline or CTA. When the text names a price for a product whose price is known, QC checks it against that price after the goal's discount; otherwise the price check is skipped.
+- **A failing Brand check blocks approval.** After 2 auto-fixes the asset stays `qc_failed`; the user edits it (QC re-runs), requests a revision, or discards it.
+- **Editing an approved asset voids its approval**, re-runs QC, and needs a new approval before export.
+- **Every auto-fix and revision creates an `asset_version`.** Only the latest version can be approved or exported; older ones stay viewable (Media's "Did not pass" filter).
+- **QC rules are fixed for every brand** in the MVP and shown read-only on the Brand Kit page: contrast ≥ 4.5:1, minimum text size, on-palette colours, logo visible, spelling and price, no stray text in the background.
 
 ### 8.3 Agent loop that stops at gates (the technical core)
 
@@ -468,34 +498,33 @@ The team backlog (Google Sheets) groups work by week. Specs and tickets move to 
 
 ### 10.3 Suggested implementation order (fastest path to a stable demo)
 
-1. Write `GLOSSARY.md` and the ADRs for the decisions in this brief (`grill-with-docs`).
-2. Domain schema + migrations; seed the "Kopi Senja" demo brand.
-3. `packages/storage` + MinIO; photo and logo upload.
-4. `packages/agent` + `apps/worker` + pg-boss: a brand-kit run through **gate 1** (thin end to end first).
-5. Planner + **gate 2**; the agent panel reads `agent_step`.
-6. `design-doc` + 4 format templates + `generate_background` (`stub`, then `cloudflare`, with cache) + `render_template`.
-7. `run_brand_qc` (deterministic contrast first, then Haiku vision) + automatic retry.
-8. Image quality spike (5.7), then review + **gate 3** + per-asset revision; the canvas editor's minimum capabilities.
-9. `export_assets` + `schedule_post` + calendar.
-10. Prod deploy pipeline (section 9). Then UI polish to match Figma, i18n, empty and error states, and the nine-section README.
+1. Domain schema + migrations; seed the "Kopi Senja" demo brand.
+2. `packages/storage` + MinIO; upload of logos, past posts and product photos into Media.
+3. `packages/agent` + `apps/worker` + pg-boss: a brand-kit run through **gate 1** (thin end to end first).
+4. Planner + **gate 2**; the agent panel reads `agent_step`.
+5. `design-doc` + Layouts for the 4 required preset formats + `generate_background` (`stub`, then `cloudflare`, with cache) + `render_template`.
+6. `run_brand_qc` (deterministic contrast first, then Haiku vision) + automatic retry.
+7. Image quality spike (5.7), then review + **gate 3** + per-asset revision; the canvas editor's minimum capabilities.
+8. `export_assets` + `schedule_post` + calendar.
+9. Prod deploy pipeline (section 9). Then UI polish to match Figma, i18n, empty and error states, and the nine-section README.
 
 ## 11. Demo scenario [DECIDED as the reference]
 
 **Fictional brand:** **Kopi Senja**, an iced-milk-coffee shop in Bogor selling on Shopee Food and Instagram.
 
 - Brand kit: dark brown and cream with a sunset-orange accent, bold serif headings, casual tone ("pakai 'kamu'").
-- Inputs: 3 phone product photos (iced milk coffee, palm-sugar coffee, croissant) + a PNG logo.
+- Inputs: a PNG logo, 3 past Instagram posts, and 3 phone product photos (iced milk coffee, palm-sugar coffee, croissant) named and priced as products.
 - Judges' demo account: `demo@kopisenja.test`, holding a pre-filled campaign.
 
 **Preliminary video script** (target 2:45, one take, 90 s to 3 min):
 
 1. 0:00 Dashboard + brand kit → "New campaign".
 2. 0:15 Goal: "Promo 12.12, diskon 20% semua kopi susu, mulai Jumat" → Run.
-3. 0:30 Agent panel: `get_brand_kit`, `plan_campaign` → 4 assets (feed 1080x1350, story 1080x1920, Shopee banner 1200x628, TikTok thumbnail 1080x1920).
+3. 0:30 Agent panel: `get_brand_kit`, `get_products`, `plan_campaign` → a plan of 4 items with publish times (feed 1080x1350, story 1080x1920, Shopee banner 1200x628 with no publish time, TikTok thumbnail 1080x1920).
 4. 0:55 **Gate 2**: change the story copy to "Diskon 20%, cuma 3 hari" → approve the plan.
 5. 1:15 Parallel generation and render. One banner fails QC ("contrast 2.8:1, minimum 4.5:1"); the agent darkens the background; it turns green.
 6. 1:45 **Gate 3**: reject the IG feed asset ("background too busy, focus on the glass"). The agent regenerates only that asset; approve all.
-7. 2:15 Download the ZIP of 4 approved PNGs; schedule Friday to Sunday on the calendar.
+7. 2:15 Download the ZIP of 4 approved PNGs; the calendar already shows Friday to Sunday from the plan's publish times.
 8. 2:35 Summary: "4 assets, 3 approvals, about 3 minutes" + URL.
 
 **Final live demo**: the same flow with a goal from the judges. Keep a campaign paused at gate 3 and a backup video.
