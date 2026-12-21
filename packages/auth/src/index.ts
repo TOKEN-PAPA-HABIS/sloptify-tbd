@@ -1,6 +1,6 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
-import type { Database } from "@sloptify-tbd/db";
-import * as schema from "@sloptify-tbd/db/schema/auth";
+import type { Database } from "@visora/db";
+import * as schema from "@visora/db/schema/auth";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 

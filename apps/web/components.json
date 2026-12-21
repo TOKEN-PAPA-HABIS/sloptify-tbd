@@ -13,8 +13,8 @@
   "iconLibrary": "lucide",
   "aliases": {
     "components": "@/components",
-    "utils": "@sloptify-tbd/ui/lib/utils",
-    "ui": "@sloptify-tbd/ui/components",
+    "utils": "@visora/ui/lib/utils",
+    "ui": "@visora/ui/components",
     "lib": "@/lib",
     "hooks": "@/hooks"
   },

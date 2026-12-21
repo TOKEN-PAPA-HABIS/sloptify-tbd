@@ -38,4 +38,4 @@ Queries run only in `packages/api` procedures, through `context.db`. Use the rel
 
 ## Local Postgres
 
-`bun run db:start` starts `postgres:18` from `docker-compose.yml` (database `sloptify-tbd`, user `postgres`, port 5432, password `$POSTGRES_PASSWORD` or `password`). Set the matching `DATABASE_URL` in `apps/web/.env` (see `docs/env.md`). Use `bun run db:studio` to browse the data. For a fresh local DB, run `bun run db:down` and then `docker volume rm sloptify-tbd_sloptify-tbd_postgres_data`; `db:start` followed by `db:migrate` rebuilds it from the committed migrations.
+`bun run db:start` starts `postgres:18` from `docker-compose.yml` (database `visora`, user `postgres`, port 5432, password `$POSTGRES_PASSWORD` or `password`). Set the matching `DATABASE_URL` in `apps/web/.env` (see `docs/env.md`). Use `bun run db:studio` to browse the data. For a fresh local DB, run `bun run db:down` and then `docker volume rm visora_visora_postgres_data`; `db:start` followed by `db:migrate` rebuilds it from the committed migrations.

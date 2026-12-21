@@ -6,8 +6,8 @@ import {
   useMessageScrollerScrollable,
   useMessageScrollerVisibility,
 } from "@shadcn/react/message-scroller";
-import { Button } from "@sloptify-tbd/ui/components/button";
-import { cn } from "@sloptify-tbd/ui/lib/utils";
+import { Button } from "@visora/ui/components/button";
+import { cn } from "@visora/ui/lib/utils";
 import { ArrowDownIcon } from "lucide-react";
 import * as React from "react";
 

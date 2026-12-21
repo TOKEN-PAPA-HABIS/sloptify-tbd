@@ -1,5 +1,5 @@
 {
-  "name": "sloptify-tbd",
+  "name": "visora",
   "private": true,
   "workspaces": {
     "packages": [
@@ -34,10 +34,10 @@
     "build": "turbo run build",
     "check-types": "turbo run check-types",
     "dev:web": "turbo run dev -F web --",
-    "db:push": "turbo run db:push -F @sloptify-tbd/db --",
-    "db:studio": "turbo run db:studio -F @sloptify-tbd/db --",
-    "db:generate": "turbo run db:generate -F @sloptify-tbd/db --",
-    "db:migrate": "turbo run db:migrate -F @sloptify-tbd/db --",
+    "db:push": "turbo run db:push -F @visora/db --",
+    "db:studio": "turbo run db:studio -F @visora/db --",
+    "db:generate": "turbo run db:generate -F @visora/db --",
+    "db:migrate": "turbo run db:migrate -F @visora/db --",
     "db:start": "docker compose up -d postgres",
     "db:watch": "docker compose up postgres",
     "db:stop": "docker compose stop postgres",
@@ -56,8 +56,8 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@sloptify-tbd/config": "workspace:*",
     "@types/node": "catalog:",
+    "@visora/config": "workspace:*",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "oxfmt": "^0.82.0",

@@ -2,7 +2,7 @@
 
 Standing context for every agent (Claude Code, Codex, Cursor, Hermes) working in this repo. `CLAUDE.md` is a symlink to this file, so edit only `AGENTS.md`.
 
-**The app** (working name: `sloptify-tbd`) is an AI agent that turns a campaign goal into brand-consistent visual assets, with a human approving each step. It is a Bun + Turborepo monorepo scaffolded from Better-T-Stack. `GLOSSARY.md` is the source of domain vocabulary: name domain concepts exactly as it does. Both the name and the `@sloptify-tbd/*` package scope are placeholders that will be renamed (see `docs/known-gaps.md`).
+**Visora** is an AI agent that turns a campaign goal into brand-consistent visual assets, with a human approving each step. It is a Bun + Turborepo monorepo scaffolded from Better-T-Stack. `GLOSSARY.md` is the source of domain vocabulary: name domain concepts exactly as it does. Code and packages use the lowercase `visora` (`@visora/*`).
 
 ## Workspace map
 
@@ -66,7 +66,7 @@ Read the doc that matches the area you are touching:
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues on `TOKEN-PAPA-HABIS/sloptify-tbd` (use the `gh` CLI). See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues on `TOKEN-PAPA-HABIS/visora` (use the `gh` CLI). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
