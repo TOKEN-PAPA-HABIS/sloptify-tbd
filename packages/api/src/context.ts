@@ -1,5 +1,5 @@
-import type { Session } from "@sloptify-tbd/auth";
-import type { Database } from "@sloptify-tbd/db";
+import type { Session } from "@visora/auth";
+import type { Database } from "@visora/db";
 
 export type Context = {
   session: Session | null;

@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "sloptify-tbd",
-  description: "sloptify-tbd",
+  title: "Visora",
+  description: "Turn a campaign goal into brand-consistent visual assets.",
 };
 
 export default function RootLayout({

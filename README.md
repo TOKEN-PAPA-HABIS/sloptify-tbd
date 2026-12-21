@@ -1,6 +1,6 @@
-# sloptify-tbd
+# Visora
 
-> Working name. The product is not yet defined (see `docs/known-gaps.md`).
+> An AI agent that turns a campaign goal into brand-consistent visual assets, with a human approving each step. See `docs/product-brief.md`.
 
 A full-stack TypeScript monorepo: Next.js 16, oRPC, Drizzle on PostgreSQL, Better Auth and shadcn/ui (Base UI), run with Bun and Turborepo. It was scaffolded from [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack).
 

@@ -1,4 +1,4 @@
-import { Button } from "@sloptify-tbd/ui/components/button";
+import { Button } from "@visora/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,8 +7,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@sloptify-tbd/ui/components/dropdown-menu";
-import { Skeleton } from "@sloptify-tbd/ui/components/skeleton";
+} from "@visora/ui/components/dropdown-menu";
+import { Skeleton } from "@visora/ui/components/skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 

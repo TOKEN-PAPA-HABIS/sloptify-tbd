@@ -3,18 +3,18 @@
 ## Workspace graph
 
 ```
-apps/web ──► @sloptify-tbd/api ──► @sloptify-tbd/auth ──► @sloptify-tbd/db
+apps/web ──► @visora/api ──► @visora/auth ──► @visora/db
     │                 └──────────────────────────────────────►┘
-    ├──► @sloptify-tbd/ui
-    └──► @sloptify-tbd/config (tsconfig only; every workspace extends it)
+    ├──► @visora/ui
+    └──► @visora/config (tsconfig only; every workspace extends it)
 ```
 
 Dependencies point one way only, from left to right. `db` knows nothing about `auth` or `api`, and `ui` knows nothing about data.
 
 - **`packages/db`** owns the Drizzle schema (`src/schema/`), relations (`src/relations.ts`) and migrations (`src/migrations/`). It exports `createDb(env)` and the `Database` type.
-- **`packages/auth`** exports `createAuth(env, db)` and the `Session` type. It reads the auth tables from `@sloptify-tbd/db/schema/auth`.
+- **`packages/auth`** exports `createAuth(env, db)` and the `Session` type. It reads the auth tables from `@visora/db/schema/auth`.
 - **`packages/api`** exports `publicProcedure` and `protectedProcedure` from `src/index.ts`, the `Context` type from `src/context.ts`, and `appRouter`, `AppRouter` and `AppRouterClient` from `src/routers/index.ts`.
-- **`packages/ui`** exports components, hooks, lib helpers and `globals.css` through subpath exports, e.g. `@sloptify-tbd/ui/components/button`.
+- **`packages/ui`** exports components, hooks, lib helpers and `globals.css` through subpath exports, e.g. `@visora/ui/components/button`.
 - **`apps/web`** composes everything and holds no domain logic.
 
 ## Dependency injection
@@ -41,7 +41,7 @@ New packages follow the same shape. Export a `createX(config, deps)` factory plu
 Path aliases in `apps/web`:
 
 - `@/*` → `apps/web/src/*`
-- `@sloptify-tbd/ui/*` → `packages/ui/src/*`
+- `@visora/ui/*` → `packages/ui/src/*`
 
 ## Conventions
 

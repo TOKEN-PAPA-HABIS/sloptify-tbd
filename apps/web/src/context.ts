@@ -1,4 +1,4 @@
-import type { Context as ApiContext } from "@sloptify-tbd/api/context";
+import type { Context as ApiContext } from "@visora/api/context";
 import type { NextRequest } from "next/server";
 
 import { db } from "./services";

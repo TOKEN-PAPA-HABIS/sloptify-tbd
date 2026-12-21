@@ -1,7 +1,7 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { Button } from "@sloptify-tbd/ui/components/button";
-import { cn } from "@sloptify-tbd/ui/lib/utils";
+import { Button } from "@visora/ui/components/button";
+import { cn } from "@visora/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 

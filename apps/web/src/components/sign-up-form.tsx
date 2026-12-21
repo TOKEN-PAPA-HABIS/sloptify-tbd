@@ -1,6 +1,6 @@
-import { Button } from "@sloptify-tbd/ui/components/button";
-import { Input } from "@sloptify-tbd/ui/components/input";
-import { Label } from "@sloptify-tbd/ui/components/label";
+import { Button } from "@visora/ui/components/button";
+import { Input } from "@visora/ui/components/input";
+import { Label } from "@visora/ui/components/label";
 import { useForm } from "@tanstack/react-form";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";

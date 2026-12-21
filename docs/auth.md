@@ -9,7 +9,7 @@ Better Auth `1.7.30`, with email and password enabled, the Drizzle adapter (rela
 | oRPC procedure            | `context.session`. Use `protectedProcedure` when a user is required.                                         |
 | Server component / layout | `await auth.api.getSession({ headers: await headers() })`, then `redirect("/login")` if there is no session. |
 | Client component          | `authClient.useSession()` from `apps/web/src/lib/auth-client.ts`.                                            |
-| Type                      | `Session` from `@sloptify-tbd/auth` (server), `typeof authClient.$Infer.Session` (client).                   |
+| Type                      | `Session` from `@visora/auth` (server), `typeof authClient.$Infer.Session` (client).                         |
 
 Authorization (who may touch which row) is checked inside procedures, against `context.session.user.id`. Hiding UI is not an authorization check.
 

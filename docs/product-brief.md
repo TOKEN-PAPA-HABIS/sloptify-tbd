@@ -96,9 +96,9 @@ Online sellers who make their own content need regular promotional material in m
 3. **Automatic QC** before a human sees the result, with up to 2 automatic fix attempts.
 4. **Stays editable.** Assets are stored as **layered documents (JSON)**, not flat PNGs.
 
-### 4.4 Product name [OPEN, decided last]
+### 4.4 Product name [DECIDED 2026-12-21]
 
-The name is chosen last, with the whole team. Placeholders: **"BrandJaga"** (Figma and copy) and **`sloptify-tbd`** (repo and `@sloptify-tbd/*` scope). Keep the display name in one constant or config value. The rename is tracked in `docs/known-gaps.md`.
+**Visora**, with the "V" logo shown at the top left of the Figma sign-in screen. The repo, package scope (`@visora/*`), compose names and database use the lowercase `visora`. Keep the display name in one constant or config value.
 
 ## 5. MVP scope
 
@@ -244,7 +244,9 @@ Design changes to request from the designer (domain 2026-12-21). These are hidde
 - the calendar's "Published / Failed" statuses (use scheduled / posted) and the "failed to publish" and "weekly summary" notifications;
 - carousel plan items;
 - palette and font files and the storage bar in Media;
-- inconsistencies: the app is called both "BrandJaga" and "Visora", and Media shows Fraunces + Geist while the brand kit says Fraunces + Plus Jakarta Sans.
+- screens that still say "BrandJaga" instead of "Visora" (e.g. the home setup checklist and activity log);
+- the sign-in feature copy "Visora mempelajari logo, warna, dan font dari feed Instagram Anda" implies a connected Instagram account; past posts are uploaded, so e.g. "…dari logo dan postingan lama yang Anda unggah";
+- Media shows Fraunces + Geist while the brand kit says Fraunces + Plus Jakarta Sans.
 
 ### 6.2 Routes [DECIDED, grill 2026-12-16]
 
@@ -318,7 +320,7 @@ URL paths are English and carry **no locale prefix**: `/sign-in`, `/home`, `/cam
   - "Mau buat konten apa?";
   - "Anda boleh menutup halaman ini. Kami akan memberi tahu saat sudah siap.";
   - "Server kami sedang bermasalah, tetapi data Anda tetap aman."
-- Agent chat header: "Agen BrandJaga" (the name follows the placeholder).
+- Agent chat header: "Agen Visora".
 - A brand's own tone (e.g. the demo brand's "pakai 'kamu'") is **brand kit content**, not app copy, so the "Anda" rule does not apply to it.
 - Every screen has empty, loading, error and success states.
 
@@ -468,7 +470,7 @@ The official competition deployment runs on the **owner's VPS** (Docker Compose 
 
   `bun run dev` or `db:down` can therefore never touch the judges' demo data.
 
-- **HTTPS**: Caddy `reverse_proxy` from an app subdomain to `127.0.0.1:3100`. The MinIO S3 API gets a second subdomain, so browsers use presigned GET/PUT directly while buckets stay private. The domain is **[OPEN]** until the app name is chosen.
+- **HTTPS**: Caddy `reverse_proxy` from an app subdomain to `127.0.0.1:3100`. The MinIO S3 API gets a second subdomain, so browsers use presigned GET/PUT directly while buckets stay private. The domain is **[OPEN]**.
 - **Deploy**: every merge to `main` that passes `check` triggers a GitHub Actions `deploy` job. It SSHes into the VPS with a dedicated deploy key and runs `git pull`, then `docker compose up -d --build`, then the migration as a one-shot service. The deployed version therefore always matches `main`, and the video.
 - **Database**: Postgres 18 in compose, with a daily `pg_dump` via cron, keeping the last 7.
 - **Secrets**: prod API keys live only in the prod `.env` on the VPS and are never shared with members' dev keys.
@@ -547,19 +549,19 @@ The team backlog (Google Sheets) groups work by week. Specs and tickets move to 
 
 ## 12. Still open
 
-| Item                    | Note                                                                                        |
-| ----------------------- | ------------------------------------------------------------------------------------------- |
-| Product name + domain   | Decided last, with the team; then one rename PR (`docs/known-gaps.md`) and Caddy subdomains |
-| Default image model     | Locked after the quality spike (5.7)                                                        |
-| User preference storage | `additionalFields` vs a `user_preference` table (8.2)                                       |
-| Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)          |
-| Week 2+ owners          | Owners for backlog items from week 2 onward                                                 |
+| Item                    | Note                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                              |
+| Default image model     | Locked after the quality spike (5.7)                                               |
+| User preference storage | `additionalFields` vs a `user_preference` table (8.2)                              |
+| Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion) |
+| Week 2+ owners          | Owners for backlog items from week 2 onward                                        |
 
 ## 13. Links
 
 | What               | Where                                                                                                                  |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Repo               | https://github.com/TOKEN-PAPA-HABIS/sloptify-tbd                                                                       |
+| Repo               | https://github.com/TOKEN-PAPA-HABIS/visora                                                                             |
 | Figma design       | https://www.figma.com/design/rr5aN1acKgBhSBmRuJvJ8a/Token-Papa-Habis                                                   |
 | Figma prototype    | https://www.figma.com/proto/rr5aN1acKgBhSBmRuJvJ8a/Token-Papa-Habis?node-id=124-6312&starting-point-node-id=124%3A6312 |
 | Product references | Stocktree (https://stocktree.io/) for the SaaS look; the Figma editor UI for the workspace; Linear/Vercel for density  |
