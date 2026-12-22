@@ -128,7 +128,7 @@ Online sellers who make their own content need regular promotional material in m
 
 ### 5.3 Deliberately out of the MVP [DECIDED]
 
-- Logo generation from scratch (the most slop-prone). Users upload a logo, or get a simple text logo in the brand font.
+- Logo generation from scratch (the most slop-prone). Users must upload a logo; a simple text logo in the brand font is on the roadmap (2026-12-22).
 - Auto-posting to Instagram/TikTok. An internal content calendar plus export is enough.
 - Video.
 - Auto-layout, components and real-time collaboration in the canvas editor (roadmap).
@@ -138,12 +138,15 @@ Online sellers who make their own content need regular promotional material in m
 - Connecting Instagram, GoFood or other accounts, and any "published / failed to publish" state.
 - Palette and font files, and a storage quota, in Media. The brand kit is the only home for palette and fonts.
 
-### 5.4 Agent tools [names DECIDED in the proposal, schemas PROPOSED]
+### 5.4 Agent tools [names DECIDED in the proposal, onboarding tools added 2026-12-22, schemas PROPOSED]
 
 | Tool                  | Purpose                                                                                                                 | Action type         |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | `get_brand_kit`       | Read the brand kit version pinned to the campaign                                                                       | DB query            |
 | `get_products`        | Read the brand's products (named product photos, optional prices)                                                       | DB query            |
+| `prepare_logo`        | Make the logo variants for dark and light backgrounds (onboarding)                                                      | File write          |
+| `extract_palette`     | Read the main colours from the logo and past posts (onboarding)                                                         | Local compute       |
+| `propose_brand_kit`   | Save the proposed brand kit: palette roles, fonts and tone (onboarding)                                                 | DB write            |
 | `plan_campaign`       | Save the plan: summary, plan items, copy and captions                                                                   | DB write            |
 | `request_approval`    | **Stop the agent** and create an approval card in the UI                                                                | Human gate          |
 | `generate_background` | Text-free background via the image provider (see 5.7)                                                                   | External API        |
@@ -220,10 +223,16 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
 ### 5.8 Onboarding and gate 1 [DECIDED 2026-12-22]
 
 - **Brand profile** asks for the name, category, city and main customer, as in Figma. `brand` gains a column for city and one for main customer, and drops `description`.
-- **No Instagram import.** Past posts are uploaded as images.
+- **Uploads** have two separate fields, so the app never guesses which file is the logo:
+  - **Logo**: exactly one file, required; SVG, PNG, JPG or WebP;
+  - **Past posts**: 3 to 10 images; PNG, JPG or WebP.
+  - Each file is at most 10 MB. There is no Instagram import.
+- **SVG logos** are converted to a PNG (2048 px on the long side) on the server and the SVG is thrown away, because an SVG can carry scripts. Text that was not converted to outlines may show in another font, so the user sees a preview and can upload a PNG instead.
 - **Logo on dark and light**: the brand kit keeps two logo variants. The uploaded logo is used on the background it suits. If it is transparent, the app makes a one-colour variant for the other background; if not, the user uploads a second file with "Ganti".
 - **Tone of voice** is read from the text inside the past posts plus the brand profile, because captions are not collected.
 - **Fonts**: a font cannot be identified for certain from an image. The agent picks the closest of about 30 fonts the app provides. When it is unsure, the UI shows the "Pilih font manual" warning and the user chooses.
+- **Cost**: the images are shrunk to 1024 px and read once per proposal. Campaigns use the saved brand kit, never the images again.
+- **Changes at gate 1** are saved on the proposed version. Once approved, a version never changes, and every later change creates a new one (ADR 0005).
 - **"Baca ulang"** rejects the current proposal and creates the next brand kit version, within the daily limit in 5.6.
 - **"Isi manual"** (a brand kit filled in without the agent) is in the MVP. It is also the way forward when AI credit runs out.
 
@@ -258,8 +267,8 @@ Design changes to request from the designer (domain 2026-12-21). These are hidde
 - screens that still say "BrandJaga" instead of "Visora" (e.g. the home setup checklist and activity log);
 - the sign-in feature copy "Visora mempelajari logo, warna, dan font dari feed Instagram Anda" implies a connected Instagram account; past posts are uploaded, so e.g. "…dari logo dan postingan lama yang Anda unggah";
 - Media shows Fraunces + Geist while the brand kit says Fraunces + Plus Jakarta Sans;
-- onboarding: the Instagram account field and "Ambil 9 postingan";
-- gate 1: "Dari 8 caption" becomes "Dari 8 postingan".
+- onboarding: the Instagram account field and "Ambil 9 postingan" go, and the upload step gets a separate logo field that also takes SVG;
+- gate 1: "Dari 8 caption" becomes "Dari 8 postingan", and "8 postingan Instagram" becomes "8 postingan".
 
 ### 6.2 Routes [DECIDED, grill 2026-12-16]
 

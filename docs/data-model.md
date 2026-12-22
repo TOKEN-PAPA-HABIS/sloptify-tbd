@@ -69,7 +69,7 @@ erDiagram
 ```
 
 - `brand.owner_user_id` is unique: one **Brand** per account (ADR 0006).
-- `brand_kit` rows are immutable versions (ADR 0005). `status = proposed` is waiting for its **Approval**; a version with `source = user` is created `approved`. The active kit is the brand's highest approved `version`.
+- `brand_kit` rows are versions (ADR 0005). `status = proposed` is waiting for its **Approval**, and the user's changes are saved on that row; an approved version never changes; a version with `source = user` is created `approved`. The active kit is the brand's highest approved `version`.
 - `media` holds uploads and the PNG render of every **Asset version** (`kind = asset_render`), because the Media page lists both. `cutout_key` is the product photo with its background removed.
 - A **Product** is a product photo plus a name and an optional price, so `product.photo_media_id` is unique.
 - `user.display_language` and `user.content_language` are Better Auth `additionalFields`, read with the session. There is no preference table. They are declared in `createAuth`; both default to `id`.
