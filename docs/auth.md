@@ -13,6 +13,10 @@ Better Auth `1.7.30`, with email and password enabled, the Drizzle adapter (rela
 
 Authorization (who may touch which row) is checked inside procedures, against `context.session.user.id`. Hiding UI is not an authorization check.
 
+## User preferences
+
+`displayLanguage` and `contentLanguage` (`"id" | "en"`, default `"id"`) are `additionalFields`, so they arrive with `session.user`. Change them with Better Auth's `update-user` endpoint, which validates the value. `authClient` does not infer them yet: add the `inferAdditionalFields` client plugin with the Settings page.
+
 ## Changing the auth config
 
 Adding a plugin, a provider or user fields changes the required tables:

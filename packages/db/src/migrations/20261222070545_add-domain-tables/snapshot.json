@@ -1,0 +1,5179 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a22aacf5-0770-4fa5-b0e6-4a079a332e86",
+  "prevIds": [
+    "c0d7ac52-63f9-42f8-8d9f-b696a2df9f31"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "agent_run_kind"
+      ],
+      "writes": [
+        "s|enum|public.agent_run_kind",
+        "n|enum|public.agent_run_kind",
+        "e|enum|public.agent_run_kind",
+        "n|type|public.agent_run_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "agent_run_status"
+      ],
+      "writes": [
+        "s|enum|public.agent_run_status",
+        "n|enum|public.agent_run_status",
+        "e|enum|public.agent_run_status",
+        "n|type|public.agent_run_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "agent_step_status"
+      ],
+      "writes": [
+        "s|enum|public.agent_step_status",
+        "n|enum|public.agent_step_status",
+        "e|enum|public.agent_step_status",
+        "n|type|public.agent_step_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "approval_decision"
+      ],
+      "writes": [
+        "s|enum|public.approval_decision",
+        "n|enum|public.approval_decision",
+        "e|enum|public.approval_decision",
+        "n|type|public.approval_decision"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "approval_kind"
+      ],
+      "writes": [
+        "s|enum|public.approval_kind",
+        "n|enum|public.approval_kind",
+        "e|enum|public.approval_kind",
+        "n|type|public.approval_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "brand_kit_source"
+      ],
+      "writes": [
+        "s|enum|public.brand_kit_source",
+        "n|enum|public.brand_kit_source",
+        "e|enum|public.brand_kit_source",
+        "n|type|public.brand_kit_source"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "brand_kit_status"
+      ],
+      "writes": [
+        "s|enum|public.brand_kit_status",
+        "n|enum|public.brand_kit_status",
+        "e|enum|public.brand_kit_status",
+        "n|type|public.brand_kit_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "media_kind"
+      ],
+      "writes": [
+        "s|enum|public.media_kind",
+        "n|enum|public.media_kind",
+        "e|enum|public.media_kind",
+        "n|type|public.media_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "asset_status"
+      ],
+      "writes": [
+        "s|enum|public.asset_status",
+        "n|enum|public.asset_status",
+        "e|enum|public.asset_status",
+        "n|type|public.asset_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "asset_version_reason"
+      ],
+      "writes": [
+        "s|enum|public.asset_version_reason",
+        "n|enum|public.asset_version_reason",
+        "e|enum|public.asset_version_reason",
+        "n|type|public.asset_version_reason"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "content_language"
+      ],
+      "writes": [
+        "s|enum|public.content_language",
+        "n|enum|public.content_language",
+        "e|enum|public.content_language",
+        "n|type|public.content_language"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "export_format"
+      ],
+      "writes": [
+        "s|enum|public.export_format",
+        "n|enum|public.export_format",
+        "e|enum|public.export_format",
+        "n|type|public.export_format"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "export_status"
+      ],
+      "writes": [
+        "s|enum|public.export_status",
+        "n|enum|public.export_status",
+        "e|enum|public.export_status",
+        "n|type|public.export_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "scheduled_post_status"
+      ],
+      "writes": [
+        "s|enum|public.scheduled_post_status",
+        "n|enum|public.scheduled_post_status",
+        "e|enum|public.scheduled_post_status",
+        "n|type|public.scheduled_post_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_run"
+      ],
+      "writes": [
+        "s|tbl|public.agent_run",
+        "n|tbl|public.agent_run",
+        "e|tbl|public.agent_run",
+        "n|rel|public.agent_run",
+        "n|type|public.agent_run",
+        "n|rel|public.agent_run_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.agent_run_kind",
+        "n|enum|public.agent_run_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_step"
+      ],
+      "writes": [
+        "s|tbl|public.agent_step",
+        "n|tbl|public.agent_step",
+        "e|tbl|public.agent_step",
+        "n|rel|public.agent_step",
+        "n|type|public.agent_step",
+        "n|rel|public.agent_step_pkey",
+        "n|rel|public.agent_step_run_id_seq_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.agent_step_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "approval"
+      ],
+      "writes": [
+        "s|tbl|public.approval",
+        "n|tbl|public.approval",
+        "e|tbl|public.approval",
+        "n|rel|public.approval",
+        "n|type|public.approval",
+        "n|rel|public.approval_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.approval_kind",
+        "n|enum|public.approval_decision"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "brand"
+      ],
+      "writes": [
+        "s|tbl|public.brand",
+        "n|tbl|public.brand",
+        "e|tbl|public.brand",
+        "n|rel|public.brand",
+        "n|type|public.brand",
+        "n|rel|public.brand_pkey",
+        "n|rel|public.brand_owner_user_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "brand_kit"
+      ],
+      "writes": [
+        "s|tbl|public.brand_kit",
+        "n|tbl|public.brand_kit",
+        "e|tbl|public.brand_kit",
+        "n|rel|public.brand_kit",
+        "n|type|public.brand_kit",
+        "n|rel|public.brand_kit_pkey",
+        "n|rel|public.brand_kit_brand_id_version_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.brand_kit_status",
+        "n|enum|public.brand_kit_source"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "media"
+      ],
+      "writes": [
+        "s|tbl|public.media",
+        "n|tbl|public.media",
+        "e|tbl|public.media",
+        "n|rel|public.media",
+        "n|type|public.media",
+        "n|rel|public.media_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.media_kind"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "product"
+      ],
+      "writes": [
+        "s|tbl|public.product",
+        "n|tbl|public.product",
+        "e|tbl|public.product",
+        "n|rel|public.product",
+        "n|type|public.product",
+        "n|rel|public.product_pkey",
+        "n|rel|public.product_photo_media_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "asset"
+      ],
+      "writes": [
+        "s|tbl|public.asset",
+        "n|tbl|public.asset",
+        "e|tbl|public.asset",
+        "n|rel|public.asset",
+        "n|type|public.asset",
+        "n|rel|public.asset_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.asset_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "asset_version"
+      ],
+      "writes": [
+        "s|tbl|public.asset_version",
+        "n|tbl|public.asset_version",
+        "e|tbl|public.asset_version",
+        "n|rel|public.asset_version",
+        "n|type|public.asset_version",
+        "n|rel|public.asset_version_pkey",
+        "n|rel|public.asset_version_asset_id_version_unique",
+        "n|rel|public.asset_version_render_media_id_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.asset_version_reason"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "campaign"
+      ],
+      "writes": [
+        "s|tbl|public.campaign",
+        "n|tbl|public.campaign",
+        "e|tbl|public.campaign",
+        "n|rel|public.campaign",
+        "n|type|public.campaign",
+        "n|rel|public.campaign_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.content_language"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "background_cache"
+      ],
+      "writes": [
+        "s|tbl|public.background_cache",
+        "n|tbl|public.background_cache",
+        "e|tbl|public.background_cache",
+        "n|rel|public.background_cache",
+        "n|type|public.background_cache",
+        "n|rel|public.background_cache_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "export"
+      ],
+      "writes": [
+        "s|tbl|public.export",
+        "n|tbl|public.export",
+        "e|tbl|public.export",
+        "n|rel|public.export",
+        "n|type|public.export",
+        "n|rel|public.export_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.export_format",
+        "n|enum|public.export_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "export_item"
+      ],
+      "writes": [
+        "s|tbl|public.export_item",
+        "n|tbl|public.export_item",
+        "e|tbl|public.export_item",
+        "n|rel|public.export_item",
+        "n|type|public.export_item",
+        "n|rel|public.export_item_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "scheduled_post"
+      ],
+      "writes": [
+        "s|tbl|public.scheduled_post",
+        "n|tbl|public.scheduled_post",
+        "e|tbl|public.scheduled_post",
+        "n|rel|public.scheduled_post",
+        "n|type|public.scheduled_post",
+        "n|rel|public.scheduled_post_pkey",
+        "n|rel|public.scheduled_post_asset_id_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.scheduled_post_status"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user",
+        "display_language"
+      ],
+      "writes": [
+        "s|col|public.user.display_language",
+        "n|col|public.user.display_language",
+        "e|col|public.user.display_language"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user",
+        "content_language"
+      ],
+      "writes": [
+        "s|col|public.user.content_language",
+        "n|col|public.user.content_language",
+        "e|col|public.user.content_language"
+      ],
+      "reads": [
+        "n|tbl|public.user",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "agent_run",
+        "agent_run_brand_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.agent_run_brand_id_idx",
+        "n|idx|public.agent_run_brand_id_idx",
+        "e|idx|public.agent_run_brand_id_idx",
+        "n|rel|public.agent_run_brand_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.agent_run",
+        "n|sch|public",
+        "n|col|public.agent_run.brand_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "agent_run",
+        "agent_run_campaign_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.agent_run_campaign_id_idx",
+        "n|idx|public.agent_run_campaign_id_idx",
+        "e|idx|public.agent_run_campaign_id_idx",
+        "n|rel|public.agent_run_campaign_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.agent_run",
+        "n|sch|public",
+        "n|col|public.agent_run.campaign_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "agent_run",
+        "agent_run_asset_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.agent_run_asset_id_idx",
+        "n|idx|public.agent_run_asset_id_idx",
+        "e|idx|public.agent_run_asset_id_idx",
+        "n|rel|public.agent_run_asset_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.agent_run",
+        "n|sch|public",
+        "n|col|public.agent_run.asset_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "approval",
+        "approval_brand_kit_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.approval_brand_kit_id_idx",
+        "n|idx|public.approval_brand_kit_id_idx",
+        "e|idx|public.approval_brand_kit_id_idx",
+        "n|rel|public.approval_brand_kit_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.approval",
+        "n|sch|public",
+        "n|col|public.approval.brand_kit_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "approval",
+        "approval_campaign_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.approval_campaign_id_idx",
+        "n|idx|public.approval_campaign_id_idx",
+        "e|idx|public.approval_campaign_id_idx",
+        "n|rel|public.approval_campaign_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.approval",
+        "n|sch|public",
+        "n|col|public.approval.campaign_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "approval",
+        "approval_asset_version_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.approval_asset_version_id_idx",
+        "n|idx|public.approval_asset_version_id_idx",
+        "e|idx|public.approval_asset_version_id_idx",
+        "n|rel|public.approval_asset_version_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.approval",
+        "n|sch|public",
+        "n|col|public.approval.asset_version_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "approval",
+        "approval_agent_run_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.approval_agent_run_id_idx",
+        "n|idx|public.approval_agent_run_id_idx",
+        "e|idx|public.approval_agent_run_id_idx",
+        "n|rel|public.approval_agent_run_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.approval",
+        "n|sch|public",
+        "n|col|public.approval.agent_run_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "media",
+        "media_brand_id_kind_idx"
+      ],
+      "writes": [
+        "s|idx|public.media_brand_id_kind_idx",
+        "n|idx|public.media_brand_id_kind_idx",
+        "e|idx|public.media_brand_id_kind_idx",
+        "n|rel|public.media_brand_id_kind_idx"
+      ],
+      "reads": [
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|col|public.media.brand_id",
+        "n|col|public.media.kind"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "product",
+        "product_brand_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.product_brand_id_idx",
+        "n|idx|public.product_brand_id_idx",
+        "e|idx|public.product_brand_id_idx",
+        "n|rel|public.product_brand_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.product",
+        "n|sch|public",
+        "n|col|public.product.brand_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "asset",
+        "asset_campaign_id_position_idx"
+      ],
+      "writes": [
+        "s|idx|public.asset_campaign_id_position_idx",
+        "n|idx|public.asset_campaign_id_position_idx",
+        "e|idx|public.asset_campaign_id_position_idx",
+        "n|rel|public.asset_campaign_id_position_idx"
+      ],
+      "reads": [
+        "n|tbl|public.asset",
+        "n|sch|public",
+        "n|col|public.asset.campaign_id",
+        "n|col|public.asset.position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "campaign",
+        "campaign_brand_id_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.campaign_brand_id_created_at_idx",
+        "n|idx|public.campaign_brand_id_created_at_idx",
+        "e|idx|public.campaign_brand_id_created_at_idx",
+        "n|rel|public.campaign_brand_id_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.campaign",
+        "n|sch|public",
+        "n|col|public.campaign.brand_id",
+        "n|col|public.campaign.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "export",
+        "export_campaign_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.export_campaign_id_idx",
+        "n|idx|public.export_campaign_id_idx",
+        "e|idx|public.export_campaign_id_idx",
+        "n|rel|public.export_campaign_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.export",
+        "n|sch|public",
+        "n|col|public.export.campaign_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "export_item",
+        "export_item_asset_version_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.export_item_asset_version_id_idx",
+        "n|idx|public.export_item_asset_version_id_idx",
+        "e|idx|public.export_item_asset_version_id_idx",
+        "n|rel|public.export_item_asset_version_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.export_item",
+        "n|sch|public",
+        "n|col|public.export_item.asset_version_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "scheduled_post",
+        "scheduled_post_scheduled_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.scheduled_post_scheduled_at_idx",
+        "n|idx|public.scheduled_post_scheduled_at_idx",
+        "e|idx|public.scheduled_post_scheduled_at_idx",
+        "n|rel|public.scheduled_post_scheduled_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.scheduled_post",
+        "n|sch|public",
+        "n|col|public.scheduled_post.scheduled_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_run"
+      ],
+      "writes": [
+        "s|fk|public.agent_run.agent_run_brand_id_brand_id_fkey",
+        "n|fk|public.agent_run.agent_run_brand_id_brand_id_fkey",
+        "e|fk|public.agent_run.agent_run_brand_id_brand_id_fkey",
+        "n|con|public.agent_run.agent_run_brand_id_brand_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.agent_run",
+        "n|sch|public",
+        "n|tbl|public.brand",
+        "n|sch|public",
+        "n|col|public.agent_run.brand_id",
+        "n|col|public.brand.id",
+        "e|uniqueness|public.brand.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_run"
+      ],
+      "writes": [
+        "s|fk|public.agent_run.agent_run_campaign_id_campaign_id_fkey",
+        "n|fk|public.agent_run.agent_run_campaign_id_campaign_id_fkey",
+        "e|fk|public.agent_run.agent_run_campaign_id_campaign_id_fkey",
+        "n|con|public.agent_run.agent_run_campaign_id_campaign_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.agent_run",
+        "n|sch|public",
+        "n|tbl|public.campaign",
+        "n|sch|public",
+        "n|col|public.agent_run.campaign_id",
+        "n|col|public.campaign.id",
+        "e|uniqueness|public.campaign.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_run"
+      ],
+      "writes": [
+        "s|fk|public.agent_run.agent_run_asset_id_asset_id_fkey",
+        "n|fk|public.agent_run.agent_run_asset_id_asset_id_fkey",
+        "e|fk|public.agent_run.agent_run_asset_id_asset_id_fkey",
+        "n|con|public.agent_run.agent_run_asset_id_asset_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.agent_run",
+        "n|sch|public",
+        "n|tbl|public.asset",
+        "n|sch|public",
+        "n|col|public.agent_run.asset_id",
+        "n|col|public.asset.id",
+        "e|uniqueness|public.asset.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_step"
+      ],
+      "writes": [
+        "s|fk|public.agent_step.agent_step_run_id_agent_run_id_fkey",
+        "n|fk|public.agent_step.agent_step_run_id_agent_run_id_fkey",
+        "e|fk|public.agent_step.agent_step_run_id_agent_run_id_fkey",
+        "n|con|public.agent_step.agent_step_run_id_agent_run_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.agent_step",
+        "n|sch|public",
+        "n|tbl|public.agent_run",
+        "n|sch|public",
+        "n|col|public.agent_step.run_id",
+        "n|col|public.agent_run.id",
+        "e|uniqueness|public.agent_run.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "approval"
+      ],
+      "writes": [
+        "s|fk|public.approval.approval_brand_kit_id_brand_kit_id_fkey",
+        "n|fk|public.approval.approval_brand_kit_id_brand_kit_id_fkey",
+        "e|fk|public.approval.approval_brand_kit_id_brand_kit_id_fkey",
+        "n|con|public.approval.approval_brand_kit_id_brand_kit_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.approval",
+        "n|sch|public",
+        "n|tbl|public.brand_kit",
+        "n|sch|public",
+        "n|col|public.approval.brand_kit_id",
+        "n|col|public.brand_kit.id",
+        "e|uniqueness|public.brand_kit.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "approval"
+      ],
+      "writes": [
+        "s|fk|public.approval.approval_campaign_id_campaign_id_fkey",
+        "n|fk|public.approval.approval_campaign_id_campaign_id_fkey",
+        "e|fk|public.approval.approval_campaign_id_campaign_id_fkey",
+        "n|con|public.approval.approval_campaign_id_campaign_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.approval",
+        "n|sch|public",
+        "n|tbl|public.campaign",
+        "n|sch|public",
+        "n|col|public.approval.campaign_id",
+        "n|col|public.campaign.id",
+        "e|uniqueness|public.campaign.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "approval"
+      ],
+      "writes": [
+        "s|fk|public.approval.approval_asset_version_id_asset_version_id_fkey",
+        "n|fk|public.approval.approval_asset_version_id_asset_version_id_fkey",
+        "e|fk|public.approval.approval_asset_version_id_asset_version_id_fkey",
+        "n|con|public.approval.approval_asset_version_id_asset_version_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.approval",
+        "n|sch|public",
+        "n|tbl|public.asset_version",
+        "n|sch|public",
+        "n|col|public.approval.asset_version_id",
+        "n|col|public.asset_version.id",
+        "e|uniqueness|public.asset_version.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "approval"
+      ],
+      "writes": [
+        "s|fk|public.approval.approval_agent_run_id_agent_run_id_fkey",
+        "n|fk|public.approval.approval_agent_run_id_agent_run_id_fkey",
+        "e|fk|public.approval.approval_agent_run_id_agent_run_id_fkey",
+        "n|con|public.approval.approval_agent_run_id_agent_run_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.approval",
+        "n|sch|public",
+        "n|tbl|public.agent_run",
+        "n|sch|public",
+        "n|col|public.approval.agent_run_id",
+        "n|col|public.agent_run.id",
+        "e|uniqueness|public.agent_run.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "approval"
+      ],
+      "writes": [
+        "s|fk|public.approval.approval_decided_by_user_id_fkey",
+        "n|fk|public.approval.approval_decided_by_user_id_fkey",
+        "e|fk|public.approval.approval_decided_by_user_id_fkey",
+        "n|con|public.approval.approval_decided_by_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.approval",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.approval.decided_by",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "brand"
+      ],
+      "writes": [
+        "s|fk|public.brand.brand_owner_user_id_user_id_fkey",
+        "n|fk|public.brand.brand_owner_user_id_user_id_fkey",
+        "e|fk|public.brand.brand_owner_user_id_user_id_fkey",
+        "n|con|public.brand.brand_owner_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.brand",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.brand.owner_user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "brand_kit"
+      ],
+      "writes": [
+        "s|fk|public.brand_kit.brand_kit_brand_id_brand_id_fkey",
+        "n|fk|public.brand_kit.brand_kit_brand_id_brand_id_fkey",
+        "e|fk|public.brand_kit.brand_kit_brand_id_brand_id_fkey",
+        "n|con|public.brand_kit.brand_kit_brand_id_brand_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.brand_kit",
+        "n|sch|public",
+        "n|tbl|public.brand",
+        "n|sch|public",
+        "n|col|public.brand_kit.brand_id",
+        "n|col|public.brand.id",
+        "e|uniqueness|public.brand.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "brand_kit"
+      ],
+      "writes": [
+        "s|fk|public.brand_kit.brand_kit_logo_dark_media_id_media_id_fkey",
+        "n|fk|public.brand_kit.brand_kit_logo_dark_media_id_media_id_fkey",
+        "e|fk|public.brand_kit.brand_kit_logo_dark_media_id_media_id_fkey",
+        "n|con|public.brand_kit.brand_kit_logo_dark_media_id_media_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.brand_kit",
+        "n|sch|public",
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|col|public.brand_kit.logo_dark_media_id",
+        "n|col|public.media.id",
+        "e|uniqueness|public.media.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "brand_kit"
+      ],
+      "writes": [
+        "s|fk|public.brand_kit.brand_kit_logo_light_media_id_media_id_fkey",
+        "n|fk|public.brand_kit.brand_kit_logo_light_media_id_media_id_fkey",
+        "e|fk|public.brand_kit.brand_kit_logo_light_media_id_media_id_fkey",
+        "n|con|public.brand_kit.brand_kit_logo_light_media_id_media_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.brand_kit",
+        "n|sch|public",
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|col|public.brand_kit.logo_light_media_id",
+        "n|col|public.media.id",
+        "e|uniqueness|public.media.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "media"
+      ],
+      "writes": [
+        "s|fk|public.media.media_brand_id_brand_id_fkey",
+        "n|fk|public.media.media_brand_id_brand_id_fkey",
+        "e|fk|public.media.media_brand_id_brand_id_fkey",
+        "n|con|public.media.media_brand_id_brand_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|tbl|public.brand",
+        "n|sch|public",
+        "n|col|public.media.brand_id",
+        "n|col|public.brand.id",
+        "e|uniqueness|public.brand.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "product"
+      ],
+      "writes": [
+        "s|fk|public.product.product_brand_id_brand_id_fkey",
+        "n|fk|public.product.product_brand_id_brand_id_fkey",
+        "e|fk|public.product.product_brand_id_brand_id_fkey",
+        "n|con|public.product.product_brand_id_brand_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.product",
+        "n|sch|public",
+        "n|tbl|public.brand",
+        "n|sch|public",
+        "n|col|public.product.brand_id",
+        "n|col|public.brand.id",
+        "e|uniqueness|public.brand.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "product"
+      ],
+      "writes": [
+        "s|fk|public.product.product_photo_media_id_media_id_fkey",
+        "n|fk|public.product.product_photo_media_id_media_id_fkey",
+        "e|fk|public.product.product_photo_media_id_media_id_fkey",
+        "n|con|public.product.product_photo_media_id_media_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.product",
+        "n|sch|public",
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|col|public.product.photo_media_id",
+        "n|col|public.media.id",
+        "e|uniqueness|public.media.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "asset"
+      ],
+      "writes": [
+        "s|fk|public.asset.asset_campaign_id_campaign_id_fkey",
+        "n|fk|public.asset.asset_campaign_id_campaign_id_fkey",
+        "e|fk|public.asset.asset_campaign_id_campaign_id_fkey",
+        "n|con|public.asset.asset_campaign_id_campaign_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.asset",
+        "n|sch|public",
+        "n|tbl|public.campaign",
+        "n|sch|public",
+        "n|col|public.asset.campaign_id",
+        "n|col|public.campaign.id",
+        "e|uniqueness|public.campaign.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "asset"
+      ],
+      "writes": [
+        "s|fk|public.asset.asset_product_id_product_id_fkey",
+        "n|fk|public.asset.asset_product_id_product_id_fkey",
+        "e|fk|public.asset.asset_product_id_product_id_fkey",
+        "n|con|public.asset.asset_product_id_product_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.asset",
+        "n|sch|public",
+        "n|tbl|public.product",
+        "n|sch|public",
+        "n|col|public.asset.product_id",
+        "n|col|public.product.id",
+        "e|uniqueness|public.product.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "asset"
+      ],
+      "writes": [
+        "s|fk|public.asset.asset_current_version_id_asset_version_id_fkey",
+        "n|fk|public.asset.asset_current_version_id_asset_version_id_fkey",
+        "e|fk|public.asset.asset_current_version_id_asset_version_id_fkey",
+        "n|con|public.asset.asset_current_version_id_asset_version_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.asset",
+        "n|sch|public",
+        "n|tbl|public.asset_version",
+        "n|sch|public",
+        "n|col|public.asset.current_version_id",
+        "n|col|public.asset_version.id",
+        "e|uniqueness|public.asset_version.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "asset_version"
+      ],
+      "writes": [
+        "s|fk|public.asset_version.asset_version_asset_id_asset_id_fkey",
+        "n|fk|public.asset_version.asset_version_asset_id_asset_id_fkey",
+        "e|fk|public.asset_version.asset_version_asset_id_asset_id_fkey",
+        "n|con|public.asset_version.asset_version_asset_id_asset_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.asset_version",
+        "n|sch|public",
+        "n|tbl|public.asset",
+        "n|sch|public",
+        "n|col|public.asset_version.asset_id",
+        "n|col|public.asset.id",
+        "e|uniqueness|public.asset.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "asset_version"
+      ],
+      "writes": [
+        "s|fk|public.asset_version.asset_version_render_media_id_media_id_fkey",
+        "n|fk|public.asset_version.asset_version_render_media_id_media_id_fkey",
+        "e|fk|public.asset_version.asset_version_render_media_id_media_id_fkey",
+        "n|con|public.asset_version.asset_version_render_media_id_media_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.asset_version",
+        "n|sch|public",
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|col|public.asset_version.render_media_id",
+        "n|col|public.media.id",
+        "e|uniqueness|public.media.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "campaign"
+      ],
+      "writes": [
+        "s|fk|public.campaign.campaign_brand_id_brand_id_fkey",
+        "n|fk|public.campaign.campaign_brand_id_brand_id_fkey",
+        "e|fk|public.campaign.campaign_brand_id_brand_id_fkey",
+        "n|con|public.campaign.campaign_brand_id_brand_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.campaign",
+        "n|sch|public",
+        "n|tbl|public.brand",
+        "n|sch|public",
+        "n|col|public.campaign.brand_id",
+        "n|col|public.brand.id",
+        "e|uniqueness|public.brand.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "campaign"
+      ],
+      "writes": [
+        "s|fk|public.campaign.campaign_brand_kit_id_brand_kit_id_fkey",
+        "n|fk|public.campaign.campaign_brand_kit_id_brand_kit_id_fkey",
+        "e|fk|public.campaign.campaign_brand_kit_id_brand_kit_id_fkey",
+        "n|con|public.campaign.campaign_brand_kit_id_brand_kit_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.campaign",
+        "n|sch|public",
+        "n|tbl|public.brand_kit",
+        "n|sch|public",
+        "n|col|public.campaign.brand_kit_id",
+        "n|col|public.brand_kit.id",
+        "e|uniqueness|public.brand_kit.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "export"
+      ],
+      "writes": [
+        "s|fk|public.export.export_campaign_id_campaign_id_fkey",
+        "n|fk|public.export.export_campaign_id_campaign_id_fkey",
+        "e|fk|public.export.export_campaign_id_campaign_id_fkey",
+        "n|con|public.export.export_campaign_id_campaign_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.export",
+        "n|sch|public",
+        "n|tbl|public.campaign",
+        "n|sch|public",
+        "n|col|public.export.campaign_id",
+        "n|col|public.campaign.id",
+        "e|uniqueness|public.campaign.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "export_item"
+      ],
+      "writes": [
+        "s|fk|public.export_item.export_item_export_id_export_id_fkey",
+        "n|fk|public.export_item.export_item_export_id_export_id_fkey",
+        "e|fk|public.export_item.export_item_export_id_export_id_fkey",
+        "n|con|public.export_item.export_item_export_id_export_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.export_item",
+        "n|sch|public",
+        "n|tbl|public.export",
+        "n|sch|public",
+        "n|col|public.export_item.export_id",
+        "n|col|public.export.id",
+        "e|uniqueness|public.export.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "export_item"
+      ],
+      "writes": [
+        "s|fk|public.export_item.export_item_asset_version_id_asset_version_id_fkey",
+        "n|fk|public.export_item.export_item_asset_version_id_asset_version_id_fkey",
+        "e|fk|public.export_item.export_item_asset_version_id_asset_version_id_fkey",
+        "n|con|public.export_item.export_item_asset_version_id_asset_version_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.export_item",
+        "n|sch|public",
+        "n|tbl|public.asset_version",
+        "n|sch|public",
+        "n|col|public.export_item.asset_version_id",
+        "n|col|public.asset_version.id",
+        "e|uniqueness|public.asset_version.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "scheduled_post"
+      ],
+      "writes": [
+        "s|fk|public.scheduled_post.scheduled_post_asset_id_asset_id_fkey",
+        "n|fk|public.scheduled_post.scheduled_post_asset_id_asset_id_fkey",
+        "e|fk|public.scheduled_post.scheduled_post_asset_id_asset_id_fkey",
+        "n|con|public.scheduled_post.scheduled_post_asset_id_asset_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.scheduled_post",
+        "n|sch|public",
+        "n|tbl|public.asset",
+        "n|sch|public",
+        "n|col|public.scheduled_post.asset_id",
+        "n|col|public.asset.id",
+        "e|uniqueness|public.asset.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "agent_run",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "agent_step",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "approval",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "brand",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "brand_kit",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "media",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "product",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "asset",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "asset_version",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "campaign",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "background_cache",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "export",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "export_item",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "scheduled_post",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "agent_run_kind",
+        "values": [
+          "brand_kit",
+          "campaign",
+          "revision"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "agent_run_status",
+        "values": [
+          "queued",
+          "running",
+          "waiting_approval",
+          "paused",
+          "done",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "agent_step_status",
+        "values": [
+          "running",
+          "ok",
+          "error"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "approval_decision",
+        "values": [
+          "pending",
+          "approved",
+          "rejected"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "approval_kind",
+        "values": [
+          "brand_kit",
+          "plan",
+          "asset"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "brand_kit_source",
+        "values": [
+          "agent",
+          "user"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "brand_kit_status",
+        "values": [
+          "proposed",
+          "approved",
+          "rejected"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "media_kind",
+        "values": [
+          "logo",
+          "product_photo",
+          "place_photo",
+          "past_post",
+          "asset_render"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "asset_status",
+        "values": [
+          "planned",
+          "generating",
+          "qc_failed",
+          "ready",
+          "approved",
+          "rejected",
+          "discarded"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "asset_version_reason",
+        "values": [
+          "initial",
+          "auto_fix",
+          "revision",
+          "edit"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "content_language",
+        "values": [
+          "id",
+          "en"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "export_format",
+        "values": [
+          "png",
+          "zip"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "export_status",
+        "values": [
+          "queued",
+          "ready",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "scheduled_post_status",
+        "values": [
+          "scheduled",
+          "posted"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "brand_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "campaign_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "asset_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "kind",
+        "type": "agent_run_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "status",
+        "type": "agent_run_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'queued'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "messages",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "error",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "run_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "seq",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "tool",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "input",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "output",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "status",
+        "type": "agent_step_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'running'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "duration_ms",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "kind",
+        "type": "approval_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "brand_kit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "campaign_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "asset_version_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "agent_run_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "decision",
+        "type": "approval_decision",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "quick_reasons",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "decided_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "decided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "display_language",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'id'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user",
+        "name": "content_language",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'id'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "owner_user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "category",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "brand_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "status",
+        "type": "brand_kit_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'proposed'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "source",
+        "type": "brand_kit_source",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "palette",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "fonts",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "logo_dark_media_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "logo_light_media_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "tone",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "approved_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "brand_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "kind",
+        "type": "media_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "storage_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "cutout_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "mime",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "width",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "height",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "size_bytes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "brand_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "photo_media_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "price_idr",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "campaign_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "format_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "width",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "height",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "publish_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "caption",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "copy",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "layout_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "product_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "status",
+        "type": "asset_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'planned'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "current_version_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "revision_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "asset_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "reason",
+        "type": "asset_version_reason",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "design_doc",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "render_media_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "qc_score",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "qc_report",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "qc_passed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "brand_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "brand_kit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "goal",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "period_start",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "period_end",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "plan",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "replan_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "content_language",
+        "type": "content_language",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "background_cache",
+        "name": "prompt_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "background_cache",
+        "name": "provider",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "background_cache",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "background_cache",
+        "name": "storage_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "background_cache",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export",
+        "name": "campaign_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export",
+        "name": "format",
+        "type": "export_format",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export",
+        "name": "storage_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export",
+        "name": "status",
+        "type": "export_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'queued'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export_item",
+        "name": "export_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export_item",
+        "name": "asset_version_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export_item",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scheduled_post",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scheduled_post",
+        "name": "asset_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scheduled_post",
+        "name": "scheduled_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scheduled_post",
+        "name": "channel",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scheduled_post",
+        "name": "status",
+        "type": "scheduled_post_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'scheduled'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scheduled_post",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scheduled_post",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "agent_run_brand_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "brand_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "agent_run_campaign_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "campaign_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "agent_run_asset_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "asset_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_brand_kit_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "brand_kit_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_campaign_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "campaign_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_asset_version_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "asset_version_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_agent_run_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "agent_run_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "media_brand_id_kind_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "brand_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "product_brand_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "brand_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "asset_campaign_id_position_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "campaign_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "campaign_brand_id_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "brand_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export",
+        "name": "export_campaign_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "campaign_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export_item",
+        "name": "export_item_asset_version_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "asset_version_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scheduled_post",
+        "name": "scheduled_post_scheduled_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "scheduled_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "agent_run_brand_id_brand_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "brand_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "brand",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "agent_run_campaign_id_campaign_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "campaign_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "campaign",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "agent_run_asset_id_asset_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "asset_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "asset",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "agent_step_run_id_agent_run_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "run_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "agent_run",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_brand_kit_id_brand_kit_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "brand_kit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "brand_kit",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_campaign_id_campaign_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "campaign_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "campaign",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_asset_version_id_asset_version_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "asset_version_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "asset_version",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_agent_run_id_agent_run_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "agent_run_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "agent_run",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_decided_by_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "decided_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "brand_owner_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "owner_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "brand_kit_brand_id_brand_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "brand_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "brand",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "brand_kit_logo_dark_media_id_media_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "logo_dark_media_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "media",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "brand_kit_logo_light_media_id_media_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "logo_light_media_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "media",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "media_brand_id_brand_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "brand_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "brand",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "product_brand_id_brand_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "brand_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "brand",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "product_photo_media_id_media_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "photo_media_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "media",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "asset_campaign_id_campaign_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "campaign_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "campaign",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "asset_product_id_product_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "product_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "product",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "asset_current_version_id_asset_version_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "current_version_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "asset_version",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "asset_version_asset_id_asset_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "asset_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "asset",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "asset_version_render_media_id_media_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "render_media_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "media",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "campaign_brand_id_brand_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "brand_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "brand",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "campaign_brand_kit_id_brand_kit_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "brand_kit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "brand_kit",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export",
+        "name": "export_campaign_id_campaign_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "campaign_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "campaign",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export_item",
+        "name": "export_item_export_id_export_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "export_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "export",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export_item",
+        "name": "export_item_asset_version_id_asset_version_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "asset_version_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "asset_version",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scheduled_post",
+        "name": "scheduled_post_asset_id_asset_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "asset_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "asset",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export_item",
+        "name": "export_item_pkey",
+        "columns": [
+          "export_id",
+          "asset_version_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "agent_run_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "agent_step_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "brand_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "brand_kit_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "media_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "product_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "asset_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "asset_version_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "campaign_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "background_cache",
+        "name": "background_cache_pkey",
+        "columns": [
+          "prompt_hash"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "export",
+        "name": "export_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scheduled_post",
+        "name": "scheduled_post_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "agent_step_run_id_seq_unique",
+        "nameExplicit": true,
+        "columns": [
+          "run_id",
+          "seq"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_kit",
+        "name": "brand_kit_brand_id_version_unique",
+        "nameExplicit": true,
+        "columns": [
+          "brand_id",
+          "version"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "asset_version_asset_id_version_unique",
+        "nameExplicit": true,
+        "columns": [
+          "asset_id",
+          "version"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "brand_owner_user_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "owner_user_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "product_photo_media_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "photo_media_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset_version",
+        "name": "asset_version_render_media_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "render_media_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "scheduled_post",
+        "name": "scheduled_post_asset_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "asset_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_run",
+        "name": "agent_run_subject_matches_kind",
+        "value": "(\"kind\" = 'brand_kit') = (\"campaign_id\" is null) and (\"kind\" = 'revision') = (\"asset_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_subject_matches_kind",
+        "value": "(\"kind\" = 'brand_kit') = (\"brand_kit_id\" is not null) and (\"kind\" = 'plan') = (\"campaign_id\" is not null) and (\"kind\" = 'asset') = (\"asset_version_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "approval",
+        "name": "approval_decided_at_matches_decision",
+        "value": "(\"decision\" = 'pending') = (\"decided_at\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "media_cutout_product_photo_only",
+        "value": "\"cutout_key\" is null or \"kind\" = 'product_photo'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product",
+        "name": "product_price_idr_not_negative",
+        "value": "\"price_idr\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign",
+        "name": "campaign_period_order",
+        "value": "\"period_end\" >= \"period_start\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -12,6 +12,12 @@ export const user = pgTable("user", {
     .defaultNow()
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
+  displayLanguage: text("display_language", { enum: ["id", "en"] })
+    .default("id")
+    .notNull(),
+  contentLanguage: text("content_language", { enum: ["id", "en"] })
+    .default("id")
+    .notNull(),
 });
 
 export const session = pgTable(

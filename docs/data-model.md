@@ -1,6 +1,6 @@
 # Data model
 
-The planned domain schema: what each table holds and how tables relate. Terms follow `GLOSSARY.md`; product rules behind the columns live in `docs/product-brief.md` (8.2). This is the design the first domain migration implements. Once a table exists in `packages/db/src/schema/`, the schema file is the source of truth for its columns and this page keeps only the shape and the rules.
+The domain schema: what each table holds and how tables relate. Terms follow `GLOSSARY.md`; product rules behind the columns live in `docs/product-brief.md` (8.2). The files in `packages/db/src/schema/` (`brand.ts`, `campaign.ts`, `agent.ts`, `output.ts`) are the source of truth for columns, nullability and indexes; this page explains the shape and the rules behind it.
 
 ## Conventions
 
@@ -9,8 +9,8 @@ The planned domain schema: what each table holds and how tables relate. Terms fo
 - **Money**: prices are whole rupiah in an `integer` column (`price_idr`). There is no currency column in the MVP.
 - **Enums**: Postgres enums for closed sets (statuses, kinds). The values in the diagrams are the full sets.
 - **JSON**: `jsonb` only for values that are read and written as a whole and never joined on (palette, plan summary, design document, QC report, agent message history). Anything queried or referenced gets a column or a table.
-- **Timestamps**: every table has `created_at`; mutable tables also have `updated_at`. The diagrams omit both.
-- **Deletes**: everything below `brand` cascades from it. Assets are never deleted, only discarded.
+- **Timestamps**: domain tables use `timestamp with time zone` (Better Auth's tables do not). Every table has `created_at`; mutable tables also have `updated_at`. The diagrams omit both. Use the helpers in `schema/columns.ts`.
+- **Deletes**: everything below `brand` cascades from it, and `brand` cascades from `user`. Assets are never deleted, only discarded. Deleting a product photo deletes its **Product**; deleting a logo that any **Brand kit** version uses is rejected.
 
 ## Brand, Brand kit, Media, Product
 
@@ -72,7 +72,7 @@ erDiagram
 - `brand_kit` rows are immutable versions (ADR 0005). `status = proposed` is waiting for its **Approval**; a version with `source = user` is created `approved`. The active kit is the brand's highest approved `version`.
 - `media` holds uploads and the PNG render of every **Asset version** (`kind = asset_render`), because the Media page lists both. `cutout_key` is the product photo with its background removed.
 - A **Product** is a product photo plus a name and an optional price, so `product.photo_media_id` is unique.
-- `user.display_language` and `user.content_language` are Better Auth `additionalFields`, read with the session. There is no preference table. Adding them means running `auth:generate`.
+- `user.display_language` and `user.content_language` are Better Auth `additionalFields`, read with the session. There is no preference table. They are declared in `createAuth`; both default to `id`.
 
 ## Campaign, Asset, Approval, Agent run, Export
 
@@ -87,7 +87,7 @@ erDiagram
   asset ||--|{ asset_version : versions
   asset ||--o| scheduled_post : "if publish_at"
   product |o--o{ asset : features
-  media ||--o| asset_version : "render PNG"
+  media |o--o| asset_version : "render PNG"
   campaign ||--o{ approval : "plan"
   asset_version ||--o{ approval : "asset"
   brand_kit ||--o{ approval : "brand kit"
@@ -159,7 +159,7 @@ erDiagram
     uuid asset_id FK "revision only"
     enum kind "brand_kit, campaign, revision"
     enum status "queued, running, waiting_approval, paused, done, failed"
-    jsonb messages "Anthropic history"
+    jsonb messages "AI SDK ModelMessage array"
     text error
   }
   agent_step {
@@ -198,13 +198,17 @@ erDiagram
   }
 ```
 
+- `campaign.name`, `period_start`, `period_end` and `plan` are null until the agent proposes the **Plan**; only the **Goal** exists at the start.
 - **Plan items are `asset` rows** in `planned` status; there is no plan-item table. The **Plan** summary lives in `campaign.plan`.
 - `asset.current_version_id` is nullable (no version exists until the first render) and points at the latest `asset_version`.
+- `asset_version.render_media_id` is null until the PNG is stored, and the `qc_*` columns are null until the **Brand check** has run on that version. An in-place edit clears the `qc_*` columns until the check runs again.
 - **Asset versions**: `initial` is the first render. Every **Auto-fix** (`auto_fix`) and **Revision** (`revision`) adds a version. A manual edit changes the latest version in place while it is unapproved; editing an **approved** version adds a new one (`edit`), so an approved version never changes. Only the latest version can be approved or exported, which is how an edit voids an **Approval**.
 - **Approval subjects** are three nullable foreign keys with a CHECK constraint: exactly the one matching `kind` is set (`brand_kit_id` for `brand_kit`, `campaign_id` for `plan`, `asset_version_id` for `asset`). Asset approvals point at the version the human saw.
+- `approval.decided_at` is set exactly when `decision` is no longer `pending` (CHECK constraint).
 - `approval.agent_run_id` is the run waiting on the decision. Deciding the approval enqueues that run's resume job (ADR 0002).
-- `agent_run.asset_id` is set only for `kind = revision`; `campaign_id` is null for `kind = brand_kit`.
+- `agent_run.asset_id` is set only for `kind = revision`; `campaign_id` is null only for `kind = brand_kit` (CHECK constraint).
 - `agent_step` is the activity log the UI polls; `(run_id, seq)` is unique.
+- The `export` table is `campaignExport` in TypeScript, because `export` is a reserved word.
 - `export_item` links an export to the exact versions it contains.
 - `scheduled_post.asset_id` is unique: one reminder per **Asset**, created when an asset with a `publish_at` is approved.
 - `background_cache` is keyed by a hash of the prompt, provider, model and size, and is shared by all brands.
