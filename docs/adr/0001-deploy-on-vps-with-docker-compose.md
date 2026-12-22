@@ -1,6 +1,6 @@
 # 0001. Deploy on the owner's VPS with Docker Compose
 
-- **Status:** Accepted
+- **Status:** Accepted; MinIO is superseded by 0013
 - **Date:** 2026-12-16
 
 ## Context
