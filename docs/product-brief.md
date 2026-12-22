@@ -185,6 +185,7 @@ The UI shows five campaign stages [DECIDED]: **Tujuan → Rencana → Desain →
   - a monthly **quota** per account: **5 campaigns** and **60 assets**, reset on the 1st; exports unlimited (domain 2026-12-21, following Figma)
   - the shared judges' demo account resets its quota **daily**, so one judge cannot use it up for the rest
   - max **2 gate-3 revisions per asset**, max **2 re-plans per campaign**
+  - max **3 brand kit re-reads ("Baca ulang") per day** (2026-12-22, to be revisited, see 12)
   - provider spend limits stay the last line of defence
 - **Quota exhausted**: when an AI provider rejects a request for quota or credit, the run stops in a resumable state and the UI shows the "quota exhausted" state from Figma. It never crashes.
 - **Demo safety net**: the demo account holds a campaign already filled up to gate 3, which needs no API calls.
@@ -216,6 +217,16 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
 - **Quality spike [OPEN]**: before gate 3 is implemented, generate about 5 "Kopi Senja" backgrounds with Klein 4B, Klein 9B and `flux-1-schnell` and compare them side by side to lock the default model.
 - **Credentials and budget**: Anthropic usage runs on the monthly API credits of the owner's Claude Max plan, claimed into one team Console organisation with `prod` and `dev` workspaces, each with its own spend limit and API key (e.g. $60 / $40). Subscription OAuth tokens are never used in the app.
 
+### 5.8 Onboarding and gate 1 [DECIDED 2026-12-22]
+
+- **Brand profile** asks for the name, category, city and main customer, as in Figma. `brand` gains a column for city and one for main customer, and drops `description`.
+- **No Instagram import.** Past posts are uploaded as images.
+- **Logo on dark and light**: the brand kit keeps two logo variants. The uploaded logo is used on the background it suits. If it is transparent, the app makes a one-colour variant for the other background; if not, the user uploads a second file with "Ganti".
+- **Tone of voice** is read from the text inside the past posts plus the brand profile, because captions are not collected.
+- **Fonts**: a font cannot be identified for certain from an image. The agent picks the closest of about 30 fonts the app provides. When it is unsure, the UI shows the "Pilih font manual" warning and the user chooses.
+- **"Baca ulang"** rejects the current proposal and creates the next brand kit version, within the daily limit in 5.6.
+- **"Isi manual"** (a brand kit filled in without the agent) is in the MVP. It is also the way forward when AI credit runs out.
+
 ## 6. UI/UX design and copy rules
 
 Figma design: https://www.figma.com/design/rr5aN1acKgBhSBmRuJvJ8a/Token-Papa-Habis
@@ -246,7 +257,9 @@ Design changes to request from the designer (domain 2026-12-21). These are hidde
 - palette and font files and the storage bar in Media;
 - screens that still say "BrandJaga" instead of "Visora" (e.g. the home setup checklist and activity log);
 - the sign-in feature copy "Visora mempelajari logo, warna, dan font dari feed Instagram Anda" implies a connected Instagram account; past posts are uploaded, so e.g. "…dari logo dan postingan lama yang Anda unggah";
-- Media shows Fraunces + Geist while the brand kit says Fraunces + Plus Jakarta Sans.
+- Media shows Fraunces + Geist while the brand kit says Fraunces + Plus Jakarta Sans;
+- onboarding: the Instagram account field and "Ambil 9 postingan";
+- gate 1: "Dari 8 caption" becomes "Dari 8 postingan".
 
 ### 6.2 Routes [DECIDED, grill 2026-12-16]
 
@@ -550,6 +563,7 @@ The team backlog (Google Sheets) groups work by week. Specs and tickets move to 
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                                                                          |
 | Default image model     | Locked after the quality spike (5.7)                                                                                           |
+| Re-read limit           | Is 3 "Baca ulang" per day right? Decide from measured cost per read, and whether it should count towards the quota             |
 | Cut-out quality         | Test ISNet on 3 to 5 real product photos, including a drink in a clear glass, before building studio product photos (ADR 0012) |
 | Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)                                             |
 | Week 2+ owners          | Owners for backlog items from week 2 onward                                                                                    |
