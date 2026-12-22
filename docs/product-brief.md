@@ -130,7 +130,7 @@ Online sellers who make their own content need regular promotional material in m
 
 ### 5.3 Deliberately out of the MVP [DECIDED]
 
-- Logo generation from scratch (the most slop-prone). Users upload a logo, or get a simple text logo in the brand font.
+- Logo generation from scratch (the most slop-prone). Users must upload a logo; a simple text logo in the brand font is on the roadmap (2026-12-22).
 - Auto-posting to Instagram/TikTok. An internal content calendar plus export is enough.
 - Video.
 - Auto-layout, components and real-time collaboration in the canvas editor (roadmap).
@@ -140,12 +140,15 @@ Online sellers who make their own content need regular promotional material in m
 - Connecting Instagram, GoFood or other accounts, and any "published / failed to publish" state.
 - Palette and font files, and a storage quota, in Media. The brand kit is the only home for palette and fonts.
 
-### 5.4 Agent tools [names DECIDED in the proposal, schemas PROPOSED]
+### 5.4 Agent tools [names DECIDED in the proposal, onboarding tools added 2026-12-22, schemas PROPOSED]
 
 | Tool                  | Purpose                                                                                                                 | Action type         |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | `get_brand_kit`       | Read the brand kit version pinned to the campaign                                                                       | DB query            |
 | `get_products`        | Read the brand's products (named product photos, optional prices)                                                       | DB query            |
+| `prepare_logo`        | Make the logo variants for dark and light backgrounds (onboarding)                                                      | File write          |
+| `extract_palette`     | Read the main colours from the logo and past posts (onboarding)                                                         | Local compute       |
+| `propose_brand_kit`   | Save the proposed brand kit: palette roles, fonts and tone (onboarding)                                                 | DB write            |
 | `plan_campaign`       | Save the plan: summary, plan items, copy and captions                                                                   | DB write            |
 | `request_approval`    | **Stop the agent** and create an approval card in the UI                                                                | Human gate          |
 | `generate_background` | Text-free background via the image provider (see 5.7)                                                                   | External API        |
@@ -187,6 +190,7 @@ The UI shows five campaign stages [DECIDED]: **Tujuan → Rencana → Desain →
   - a monthly **quota** per account: **5 campaigns** and **60 assets**, reset on the 1st; exports unlimited (domain 2026-12-21, following Figma)
   - the shared judges' demo account resets its quota **daily**, so one judge cannot use it up for the rest
   - max **2 gate-3 revisions per asset**, max **2 re-plans per campaign**
+  - max **3 brand kit re-reads ("Baca ulang") per day** (2026-12-22, to be revisited, see 12)
   - provider spend limits stay the last line of defence
 - **Quota exhausted**: when an AI provider rejects a request for quota or credit, the run stops in a resumable state and the UI shows the "quota exhausted" state from Figma. It never crashes.
 - **Demo safety net**: the demo account holds a campaign already filled up to gate 3, which needs no API calls.
@@ -217,6 +221,22 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
 - **Studio product photos** use cut-out + generated background + composite, never AI image editing, because editing models can alter the product's label or logo. All four required asset types therefore need only text-to-image.
 - **Quality spike [OPEN]**: before gate 3 is implemented, generate about 5 "Kopi Senja" backgrounds with Klein 4B, Klein 9B and `flux-1-schnell` and compare them side by side to lock the default model.
 - **Credentials and budget**: Anthropic usage runs on the monthly API credits of the owner's Claude Max plan, claimed into one team Console organisation with `prod` and `dev` workspaces, each with its own spend limit and API key (e.g. $60 / $40). Subscription OAuth tokens are never used in the app.
+
+### 5.8 Onboarding and gate 1 [DECIDED 2026-12-22]
+
+- **Brand profile** asks for the name, category, city and main customer, as in Figma. `brand` gains a column for city and one for main customer, and drops `description`.
+- **Uploads** have two separate fields, so the app never guesses which file is the logo:
+  - **Logo**: exactly one file, required; SVG, PNG, JPG or WebP;
+  - **Past posts**: 3 to 10 images; PNG, JPG or WebP.
+  - Each file is at most 10 MB. There is no Instagram import.
+- **SVG logos** are converted to a PNG (2048 px on the long side) on the server and the SVG is thrown away, because an SVG can carry scripts. Text that was not converted to outlines may show in another font, so the user sees a preview and can upload a PNG instead.
+- **Logo on dark and light**: the brand kit keeps two logo variants. The uploaded logo is used on the background it suits. If it is transparent, the app makes a one-colour variant for the other background; if not, the user uploads a second file with "Ganti".
+- **Tone of voice** is read from the text inside the past posts plus the brand profile, because captions are not collected.
+- **Fonts**: a font cannot be identified for certain from an image. The agent picks the closest of about 30 fonts the app provides. When it is unsure, the UI shows the "Pilih font manual" warning and the user chooses.
+- **Cost**: the images are shrunk to 1024 px and read once per proposal. Campaigns use the saved brand kit, never the images again.
+- **Changes at gate 1** are saved on the proposed version. Once approved, a version never changes, and every later change creates a new one (ADR 0005).
+- **"Baca ulang"** rejects the current proposal and creates the next brand kit version, within the daily limit in 5.6.
+- **"Isi manual"** (a brand kit filled in without the agent) is in the MVP. It is also the way forward when AI credit runs out.
 
 ## 6. UI/UX design and copy rules
 
@@ -249,7 +269,9 @@ Design changes to request from the designer (domain 2026-12-21). These are hidde
 - in the editor: comments, collaborator avatars, the play button and "Duplikat";
 - screens that still say "BrandJaga" instead of "Visora" (e.g. the home setup checklist and activity log);
 - the sign-in feature copy "Visora mempelajari logo, warna, dan font dari feed Instagram Anda" implies a connected Instagram account; past posts are uploaded, so e.g. "…dari logo dan postingan lama yang Anda unggah";
-- Media shows Fraunces + Geist while the brand kit says Fraunces + Plus Jakarta Sans.
+- Media shows Fraunces + Geist while the brand kit says Fraunces + Plus Jakarta Sans;
+- onboarding: the Instagram account field and "Ambil 9 postingan" go, and the upload step gets a separate logo field that also takes SVG;
+- gate 1: "Dari 8 caption" becomes "Dari 8 postingan", and "8 postingan Instagram" becomes "8 postingan".
 
 ### 6.2 Routes [DECIDED, grill 2026-12-16]
 
@@ -560,6 +582,7 @@ The team backlog (Google Sheets) groups work by week; `docs/workflow.md` explain
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                                                                          |
 | Default image model     | Locked after the quality spike (5.7)                                                                                           |
+| Re-read limit           | Is 3 "Baca ulang" per day right? Decide from measured cost per read, and whether it should count towards the quota             |
 | Cut-out quality         | Test ISNet on 3 to 5 real product photos, including a drink in a clear glass, before building studio product photos (ADR 0012) |
 | Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)                                             |
 
