@@ -2,9 +2,32 @@
 
 How work moves from an idea to a merged PR. Specs and tickets live in GitHub Issues (`docs/agents/issue-tracker.md`).
 
+## Who does what
+
+| Role                                        | Responsible for                                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Product owner and designer (Bima)           | The backlog's content and priorities, Figma, accepting finished features                         |
+| Lead developer and architect (Zacky)        | Specs, issues, data contracts, the agent and worker, deployment, ADRs, reviewing the core        |
+| Full-stack developer (Nawaf), **imaging**   | Storage, backgrounds, Layouts, PNG rendering, cut-outs, colour and contrast checks, the editor   |
+| Full-stack developer (Anggara), **product** | App shell, onboarding, products and Media, approval cards, agent panel, review, export, calendar |
+
+## From backlog to PR
+
+The team backlog (a team-internal Google Sheet) says **what, who and when**. GitHub Issues say **how**.
+
+1. The lead takes the next backlog rows, writes a short spec and splits it into issues (`to-spec`, `to-tickets`). Each issue names its backlog row ("Backlog row 12"; a bare `#12` would link to a GitHub issue), the Figma screen, the acceptance criteria and what is out of scope. Work with no backlog row, such as the worker, is tracked only as issues.
+2. **Contracts merge first.** The lead merges the Zod schemas and the oRPC procedures with placeholder data, so UI and logic can be built in parallel against the same types.
+3. A developer assigns themselves an issue labelled `ready-for-human` or `ready-for-agent` with no open blockers, builds it with their agent, runs `code-review`, and opens a PR that closes it.
+4. The two developers review each other's PRs. **The lead reviews** anything that touches `packages/db`, a contract, the agent or worker, authentication, deployment or an ADR.
+5. After the merge, the product owner tries the feature and updates the row's status in the backlog.
+
+Authors must be able to explain every line they merge, whoever or whatever wrote it: the final includes a code-ownership Q&A.
+
+**When the backlog changes:** a row without an issue is just edited in the sheet. If it already has an issue, update the issue too and tell its assignee. Decisions about architecture, libraries or the data model go through the lead and an ADR, not the sheet.
+
 ## Skill pipeline
 
-The official path for a feature:
+The official path for a feature. The lead runs steps 1 to 3, and developers run steps 4 to 6:
 
 1. **`grilling`** or **`grill-with-docs`**: stress-test the idea until the decisions are settled. Use `grill-with-docs` when the work touches domain language, because it also updates `GLOSSARY.md` and ADRs.
 2. **`to-spec`**: turn the settled conversation into a spec issue.

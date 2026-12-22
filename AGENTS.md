@@ -58,7 +58,7 @@ Read the doc that matches the area you are touching:
 - `docs/auth.md`: sessions on the server and client, protected procedures, regenerating the auth schema.
 - `docs/ui.md`: adding shadcn components, Base UI composition, styling and theming.
 - `docs/env.md`: adding or changing environment variables.
-- `docs/workflow.md`: the skill pipeline, branches, commits, PRs, and the pre-PR checklist.
+- `docs/workflow.md`: team roles, how backlog rows become issues, the skill pipeline, branches, commits, PRs, and the pre-PR checklist.
 - `docs/known-gaps.md`: what is missing or stale. Check it before assuming something exists.
 - `docs/adr/`: recorded decisions. Read the ADRs in your area before you change direction.
 
