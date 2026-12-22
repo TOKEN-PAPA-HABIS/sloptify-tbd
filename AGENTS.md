@@ -53,6 +53,7 @@ Read the doc that matches the area you are touching:
 - `docs/product-brief.md`: what the product does, competition rules and deadlines, and product, AI and infrastructure decisions. Read it before you build or change a product feature.
 - `docs/architecture.md`: workspace boundaries, dependency injection, request flow, TypeScript project references.
 - `docs/api.md`: adding a procedure or feature end to end, server-side data in pages, OpenAPI.
+- `docs/data-model.md`: the domain tables, their relations and the rules behind them (ERD). Read it before you add or change a domain table.
 - `docs/database.md`: schema, relations, migrations, local Postgres.
 - `docs/auth.md`: sessions on the server and client, protected procedures, regenerating the auth schema.
 - `docs/ui.md`: adding shadcn components, Base UI composition, styling and theming.

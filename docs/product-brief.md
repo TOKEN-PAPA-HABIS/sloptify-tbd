@@ -404,30 +404,14 @@ Record any graph change in `docs/architecture.md` and an ADR.
 
 ### 8.2 Data model
 
-Tables from the original handover, adjusted by the decisions below. camelCase in TS, snake_case in SQL. These are starting designs for the migration, not final columns.
-
-| Table           | Key columns                                                                                                                                                                                                                                                                                                             |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `brand`         | id, ownerUserId, name, description, category, createdAt                                                                                                                                                                                                                                                                 |
-| `brand_kit`     | id, brandId, version, status (`draft`/`awaiting_approval`/`approved`), palette (jsonb: colour, role, share), fonts (jsonb heading/body), logo variants (media ids for dark and light backgrounds), toneOfVoice (jsonb: tone, form of address, emoji, words to avoid), approvedAt, approvedBy                            |
-| `media`         | id, brandId, kind (`logo`/`product_photo`/`place_photo`/`past_post`/`asset_render`), storageKey, mime, width, height, sizeBytes, cutoutKey                                                                                                                                                                              |
-| `product`       | id, brandId, name, price (nullable), description, photoMediaId                                                                                                                                                                                                                                                          |
-| `campaign`      | id, brandId, **brandKitId** (pinned version), name, goal, periodStart, periodEnd, plan (jsonb summary: audience, keyMessage, cta, tone), replanCount, stage (derived: `goal`/`plan`/`design`/`review`/`export`), status, contentLanguage (`id`/`en`), createdAt                                                         |
-| `asset`         | id, campaignId, position, title, format (preset key or `custom`), width, height, publishAt (nullable), caption, layoutId, copy (jsonb headline/subline/cta), productId (nullable), status (`planned`/`generating`/`qc_failed`/`ready`/`approved`/`rejected`/`discarded`), currentVersionId, revisionNote, revisionCount |
-| `asset_version` | id, assetId, version, reason (`initial`/`auto_fix`/`revision`), designDoc (jsonb), pngKey, qcScore, qcReport (jsonb), createdAt                                                                                                                                                                                         |
-| `approval`      | id, **kind** (`brand_kit`/`plan`/`asset`), subjectId, decision (`pending`/`approved`/`rejected`), note, decidedBy, decidedAt                                                                                                                                                                                            |
-| `agent_run`     | id, campaignId (or brandId for a brand-kit run), kind (`brand_kit`/`campaign`/`revision`), status (`queued`/`running`/`waiting_approval`/`done`/`failed`), messages (jsonb Anthropic history for resume), pendingApprovalId, error, startedAt, finishedAt                                                               |
-| `agent_step`    | id, runId, seq, tool, input (jsonb), output (jsonb), status, durationMs, createdAt (source of the agent panel log)                                                                                                                                                                                                      |
-| `export`        | id, campaignId, assetIds, format (`png`/`zip`), storageKey, status                                                                                                                                                                                                                                                      |
-| `schedule`      | id, assetId, scheduledAt, channel (from the format preset; null for custom), status (`scheduled`/`posted`)                                                                                                                                                                                                              |
-| `bg_cache`      | promptHash, storageKey (background cache, also for the demo)                                                                                                                                                                                                                                                            |
+The tables, relations and columns are in `docs/data-model.md` [DECIDED, domain 2026-12-21]. The rules below are the product decisions behind them.
 
 Decided constraints [DECIDED, grill 2026-12-16]:
 
 - **Gates are `approval.kind`** (`brand_kit` / `plan` / `asset`). The handover's numeric `gate` and `subjectType` columns were redundant and merged into `kind`. "Gate 1/2/3" stays fine as team shorthand in docs and pitch.
 - **One brand per account** in the MVP; onboarding creates it, and there is no brand picker. `brand` stays a table so multi-brand is possible later. **Organisation = brand**: the Better Auth organization plugin is not installed.
 - **The brand kit is versioned** (ADR 0005). Each approved change creates a new version. A campaign pins the `brandKitId` active when it started, so editing the brand kit never silently changes a running campaign, and QC always checks against the palette the asset was made with. A user's own edit on the Brand Kit page becomes the new active version without an approval.
-- User preferences (display language, default content language) go in Better Auth `additionalFields` on the user, or a `user_preference` table [OPEN].
+- User preferences (display language, default content language) are Better Auth `additionalFields` on the user [DECIDED, domain 2026-12-21].
 
 Decided constraints [DECIDED, domain 2026-12-21]:
 
@@ -436,7 +420,7 @@ Decided constraints [DECIDED, domain 2026-12-21]:
 - **Prices are text, not fields.** An asset's copy has no price slot; a price appears only inside the headline, subline or CTA. When the text names a price for a product whose price is known, QC checks it against that price after the goal's discount; otherwise the price check is skipped.
 - **A failing Brand check blocks approval.** After 2 auto-fixes the asset stays `qc_failed`; the user edits it (QC re-runs), requests a revision, or discards it.
 - **Editing an approved asset voids its approval**, re-runs QC, and needs a new approval before export.
-- **Every auto-fix and revision creates an `asset_version`.** Only the latest version can be approved or exported; older ones stay viewable (Media's "Did not pass" filter).
+- **Every auto-fix and revision creates an `asset_version`**, and so does editing an approved asset. Only the latest version can be approved or exported; older ones stay viewable (Media's "Did not pass" filter).
 - **QC rules are fixed for every brand** in the MVP and shown read-only on the Brand Kit page: contrast ≥ 4.5:1, minimum text size, on-palette colours, logo visible, spelling and price, no stray text in the background.
 
 ### 8.3 Agent loop that stops at gates (the technical core)
@@ -553,7 +537,6 @@ The team backlog (Google Sheets) groups work by week. Specs and tickets move to 
 | ----------------------- | ---------------------------------------------------------------------------------- |
 | Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                              |
 | Default image model     | Locked after the quality spike (5.7)                                               |
-| User preference storage | `additionalFields` vs a `user_preference` table (8.2)                              |
 | Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion) |
 | Week 2+ owners          | Owners for backlog items from week 2 onward                                        |
 

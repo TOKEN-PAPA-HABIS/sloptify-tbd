@@ -1,0 +1,219 @@
+# Data model
+
+The planned domain schema: what each table holds and how tables relate. Terms follow `GLOSSARY.md`; product rules behind the columns live in `docs/product-brief.md` (8.2). This is the design the first domain migration implements. Once a table exists in `packages/db/src/schema/`, the schema file is the source of truth for its columns and this page keeps only the shape and the rules.
+
+## Conventions
+
+- **IDs**: domain tables use `uuid` primary keys with the default `uuidv7()` (built into Postgres 18), so ids sort by creation time and URLs are not guessable. Better Auth tables keep their `text` ids, so foreign keys to `user` are `text`.
+- **Names**: `snake_case` in SQL, `camelCase` in TypeScript (`docs/database.md`). Table names are singular and match glossary terms (`scheduled_post`, not `schedule`).
+- **Money**: prices are whole rupiah in an `integer` column (`price_idr`). There is no currency column in the MVP.
+- **Enums**: Postgres enums for closed sets (statuses, kinds). The values in the diagrams are the full sets.
+- **JSON**: `jsonb` only for values that are read and written as a whole and never joined on (palette, plan summary, design document, QC report, agent message history). Anything queried or referenced gets a column or a table.
+- **Timestamps**: every table has `created_at`; mutable tables also have `updated_at`. The diagrams omit both.
+- **Deletes**: everything below `brand` cascades from it. Assets are never deleted, only discarded.
+
+## Brand, Brand kit, Media, Product
+
+```mermaid
+erDiagram
+  user ||--o| brand : "owns (MVP: one)"
+  brand ||--o{ brand_kit : "has versions"
+  brand ||--o{ media : "library"
+  brand ||--o{ product : sells
+  media ||--o| product : "photo of"
+  media |o--o{ brand_kit : "logo dark / light"
+
+  user {
+    text id PK "Better Auth"
+    text display_language "additionalField"
+    text content_language "additionalField"
+  }
+  brand {
+    uuid id PK
+    text owner_user_id FK "unique"
+    text name
+    text category
+    text description
+  }
+  brand_kit {
+    uuid id PK
+    uuid brand_id FK
+    int version "unique per brand"
+    enum status "proposed, approved, rejected"
+    enum source "agent, user"
+    jsonb palette "hex, name, role, share"
+    jsonb fonts "heading, body"
+    uuid logo_dark_media_id FK
+    uuid logo_light_media_id FK
+    jsonb tone "tone, address, emoji, avoid"
+    timestamp approved_at
+  }
+  media {
+    uuid id PK
+    uuid brand_id FK
+    enum kind "logo, product_photo, place_photo, past_post, asset_render"
+    text storage_key
+    text cutout_key "product_photo only"
+    text mime
+    int width
+    int height
+    int size_bytes
+  }
+  product {
+    uuid id PK
+    uuid brand_id FK
+    uuid photo_media_id FK "unique"
+    text name
+    int price_idr "nullable"
+  }
+```
+
+- `brand.owner_user_id` is unique: one **Brand** per account (ADR 0006).
+- `brand_kit` rows are immutable versions (ADR 0005). `status = proposed` is waiting for its **Approval**; a version with `source = user` is created `approved`. The active kit is the brand's highest approved `version`.
+- `media` holds uploads and the PNG render of every **Asset version** (`kind = asset_render`), because the Media page lists both. `cutout_key` is the product photo with its background removed.
+- A **Product** is a product photo plus a name and an optional price, so `product.photo_media_id` is unique.
+- `user.display_language` and `user.content_language` are Better Auth `additionalFields`, read with the session. There is no preference table. Adding them means running `auth:generate`.
+
+## Campaign, Asset, Approval, Agent run, Export
+
+Tables from the first diagram appear again only as relation endpoints.
+
+```mermaid
+erDiagram
+  brand ||--o{ campaign : runs
+  brand ||--o{ agent_run : ""
+  brand_kit ||--o{ campaign : "pinned by"
+  campaign ||--o{ asset : "plan items"
+  asset ||--|{ asset_version : versions
+  asset ||--o| scheduled_post : "if publish_at"
+  product |o--o{ asset : features
+  media ||--o| asset_version : "render PNG"
+  campaign ||--o{ approval : "plan"
+  asset_version ||--o{ approval : "asset"
+  brand_kit ||--o{ approval : "brand kit"
+  campaign ||--o{ export : ""
+  export ||--|{ export_item : ""
+  asset_version ||--o{ export_item : ""
+  campaign ||--o{ agent_run : ""
+  agent_run ||--o{ agent_step : "activity log"
+  asset ||--o{ agent_run : "revision"
+  agent_run ||--o{ approval : "waits on"
+
+  campaign {
+    uuid id PK
+    uuid brand_id FK
+    uuid brand_kit_id FK "pinned version"
+    text name
+    text goal
+    date period_start
+    date period_end
+    jsonb plan "audience, key message, cta, tone"
+    int replan_count
+    enum content_language "id, en"
+  }
+  asset {
+    uuid id PK
+    uuid campaign_id FK
+    int position
+    text title
+    text format_key "preset or custom"
+    int width
+    int height
+    timestamp publish_at "nullable"
+    text caption
+    jsonb copy "headline, subline, cta"
+    text layout_key
+    uuid product_id FK "nullable"
+    enum status "planned, generating, qc_failed, ready, approved, rejected, discarded"
+    uuid current_version_id FK
+    int revision_count
+  }
+  asset_version {
+    uuid id PK
+    uuid asset_id FK
+    int version
+    enum reason "initial, auto_fix, revision, edit"
+    jsonb design_doc
+    uuid render_media_id FK
+    int qc_score
+    jsonb qc_report
+    bool qc_passed
+  }
+  approval {
+    uuid id PK
+    enum kind "brand_kit, plan, asset"
+    uuid brand_kit_id FK "kind = brand_kit"
+    uuid campaign_id FK "kind = plan"
+    uuid asset_version_id FK "kind = asset"
+    uuid agent_run_id FK "nullable"
+    enum decision "pending, approved, rejected"
+    text note
+    text_array quick_reasons
+    text decided_by FK
+    timestamp decided_at
+  }
+  agent_run {
+    uuid id PK
+    uuid brand_id FK
+    uuid campaign_id FK "nullable"
+    uuid asset_id FK "revision only"
+    enum kind "brand_kit, campaign, revision"
+    enum status "queued, running, waiting_approval, paused, done, failed"
+    jsonb messages "Anthropic history"
+    text error
+  }
+  agent_step {
+    uuid id PK
+    uuid run_id FK
+    int seq "unique per run"
+    text tool
+    jsonb input
+    jsonb output
+    enum status "running, ok, error"
+    int duration_ms
+  }
+  scheduled_post {
+    uuid id PK
+    uuid asset_id FK "unique"
+    timestamp scheduled_at
+    text channel "null for custom"
+    enum status "scheduled, posted"
+  }
+  export {
+    uuid id PK
+    uuid campaign_id FK
+    enum format "png, zip"
+    text storage_key
+    enum status "queued, ready, failed"
+  }
+  export_item {
+    uuid export_id PK
+    uuid asset_version_id PK
+  }
+  background_cache {
+    text prompt_hash PK
+    text provider
+    text model
+    text storage_key
+  }
+```
+
+- **Plan items are `asset` rows** in `planned` status; there is no plan-item table. The **Plan** summary lives in `campaign.plan`.
+- `asset.current_version_id` is nullable (no version exists until the first render) and points at the latest `asset_version`.
+- **Asset versions**: `initial` is the first render. Every **Auto-fix** (`auto_fix`) and **Revision** (`revision`) adds a version. A manual edit changes the latest version in place while it is unapproved; editing an **approved** version adds a new one (`edit`), so an approved version never changes. Only the latest version can be approved or exported, which is how an edit voids an **Approval**.
+- **Approval subjects** are three nullable foreign keys with a CHECK constraint: exactly the one matching `kind` is set (`brand_kit_id` for `brand_kit`, `campaign_id` for `plan`, `asset_version_id` for `asset`). Asset approvals point at the version the human saw.
+- `approval.agent_run_id` is the run waiting on the decision. Deciding the approval enqueues that run's resume job (ADR 0002).
+- `agent_run.asset_id` is set only for `kind = revision`; `campaign_id` is null for `kind = brand_kit`.
+- `agent_step` is the activity log the UI polls; `(run_id, seq)` is unique.
+- `export_item` links an export to the exact versions it contains.
+- `scheduled_post.asset_id` is unique: one reminder per **Asset**, created when an asset with a `publish_at` is approved.
+- `background_cache` is keyed by a hash of the prompt, provider, model and size, and is shared by all brands.
+
+## Derived values (no table)
+
+- **Campaign stage** (goal, plan, design, review, export) is computed from the campaign's approvals and asset statuses.
+- **Quota** usage for the current period:
+  - campaigns: `campaign` rows the account created in the period;
+  - assets: `asset_version` rows with `reason = initial` rendered in the period. Planned but never generated assets do not count; discarded ones still do, because the image cost was spent.
+  - The period is the calendar month, or the calendar day for the account whose email matches `DEMO_ACCOUNT_EMAIL` (declared in `.env.schema` when quotas are built).
+- **Home activity log**: a union of decided approvals, notable agent steps and exports, newest first. Add an `activity` table only if this query becomes too slow.
