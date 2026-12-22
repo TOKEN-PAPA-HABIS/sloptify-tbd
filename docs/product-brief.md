@@ -69,12 +69,14 @@ Engineering implications:
 
 Team **Token Papa Habis**, Cakrawala University.
 
-| Member                                | Role                                                  |
-| ------------------------------------- | ----------------------------------------------------- |
-| Bima Turangga Bayu Pratama (**lead**) | UI/UX design (Figma), coordination; agent and backend |
-| Ahmad Zacky                           | Repo setup, DB schema, deployment, storage            |
-| Nawaf Muhammad Fawaz                  | Rendering and QC; design-service price research       |
-| Anggara Ramdhan Pramudita             | Authentication (Better Auth), research and QA         |
+| Member                     | Role                                                              |
+| -------------------------- | ----------------------------------------------------------------- |
+| Bima Turangga Bayu Pratama | Product owner, project manager, UI/UX designer                    |
+| Ahmad Zacky                | Lead software developer, system analyst, system architect, DevOps |
+| Nawaf Muhammad Fawaz       | Full-stack developer: storage, imaging, QC rules, editor          |
+| Anggara Ramdhan Pramudita  | Full-stack developer: product features and UI                     |
+
+How the team works together is in `docs/workflow.md`.
 
 The proposal's four technical roles are: (1) agent and backend, (2) rendering and QC, (3) frontend and UI, (4) research, QA and paperwork.
 
@@ -486,7 +488,7 @@ See `docs/known-gaps.md`.
 
 ### 10.2 Timeline
 
-The team backlog (Google Sheets) groups work by week. Specs and tickets move to GitHub Issues via the `to-spec` / `to-tickets` skills.
+The team backlog (Google Sheets) groups work by week; `docs/workflow.md` explains how a backlog row becomes GitHub Issues.
 
 | Week                 | Focus                                                                                                                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -552,7 +554,6 @@ The team backlog (Google Sheets) groups work by week. Specs and tickets move to 
 | Default image model     | Locked after the quality spike (5.7)                                                                                           |
 | Cut-out quality         | Test ISNet on 3 to 5 real product photos, including a drink in a clear glass, before building studio product photos (ADR 0012) |
 | Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)                                             |
-| Week 2+ owners          | Owners for backlog items from week 2 onward                                                                                    |
 
 ## 13. Links
 
