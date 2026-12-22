@@ -192,7 +192,7 @@ The UI shows five campaign stages [DECIDED]: **Tujuan → Rencana → Desain →
 - **Demo safety net**: the demo account holds a campaign already filled up to gate 3, which needs no API calls.
 - **Cut order if late**:
   1. the content calendar becomes a simple "scheduled" status on the asset;
-  2. the canvas editor shrinks to editing text and swapping the photo, with no free move or resize.
+  2. the canvas editor stops at its stage 1 (6.3); if even that is late, it shrinks to editing text and swapping the photo.
 
   The three gates, QC with auto-fix, and the four required asset types are **never cut**.
 
@@ -246,6 +246,7 @@ Design changes to request from the designer (domain 2026-12-21). These are hidde
 - the calendar's "Published / Failed" statuses (use scheduled / posted) and the "failed to publish" and "weekly summary" notifications;
 - carousel plan items;
 - palette and font files and the storage bar in Media;
+- in the editor: comments, collaborator avatars, the play button and "Duplikat";
 - screens that still say "BrandJaga" instead of "Visora" (e.g. the home setup checklist and activity log);
 - the sign-in feature copy "Visora mempelajari logo, warna, dan font dari feed Instagram Anda" implies a connected Instagram account; past posts are uploaded, so e.g. "…dari logo dan postingan lama yang Anda unggah";
 - Media shows Fraunces + Geist while the brand kit says Fraunces + Plus Jakarta Sans.
@@ -274,6 +275,13 @@ URL paths are English and carry **no locale prefix**: `/sign-in`, `/home`, `/cam
   - a floating bottom toolbar: select, move, text, image/logo, zoom, undo/redo, and "Minta revisi" for the selected artboard.
 
   The agent panel is the single place to prompt the agent.
+
+- **Editor scope** [DECIDED 2026-12-22], built in stages. A stage starts only when the one before it is stable:
+  1. **Required**: edit the text (headline, subline, CTA); swap the product photo from Media; pick another Layout; change a text colour within the brand kit palette; re-run the brand check automatically after each edit.
+  2. **Next**: text size and weight, undo/redo.
+  3. **Only if time is left**: free move and resize. It costs the most, and it lets text collide with the product or crop the logo.
+
+  Seeing assets side by side, approving, rejecting and requesting a revision belong to gate 3, not to the editor, and are always required.
 
 - **Sign-in**: split screen.
   - Left: branding gradient, a preview of the empty app, a headline and three short features.
@@ -505,7 +513,7 @@ The team backlog (Google Sheets) groups work by week; `docs/workflow.md` explain
 4. Planner + **gate 2**; the agent panel reads `agent_step`.
 5. `design-doc` + Layouts for the 4 required preset formats + `generate_background` (`stub`, then `cloudflare`, with cache) + `render_template`.
 6. `run_brand_qc` (deterministic contrast first, then Haiku vision) + automatic retry.
-7. Image quality spike (5.7), then review + **gate 3** + per-asset revision; the canvas editor's minimum capabilities.
+7. Image quality spike (5.7), then review + **gate 3** + per-asset revision; stage 1 of the canvas editor (6.3).
 8. `export_assets` + `schedule_post` + calendar.
 9. Prod deploy pipeline (section 9). Then UI polish to match Figma, i18n, empty and error states, and the nine-section README.
 
