@@ -1,6 +1,6 @@
 # 0002. A hand-written agent loop whose jobs end at every approval
 
-- **Status:** Accepted
+- **Status:** Accepted; the choice of `@anthropic-ai/sdk` is superseded by 0010
 - **Date:** 2026-12-16
 
 ## Context

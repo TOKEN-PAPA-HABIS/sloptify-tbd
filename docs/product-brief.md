@@ -196,7 +196,7 @@ The UI shows five campaign stages [DECIDED]: **Tujuan → Rencana → Desain →
 
 ### 5.7 AI models and providers [DECIDED, grill 2026-12-16]
 
-Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_MODEL`), so dev and prod can use different models.
+Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_MODEL`), so dev and prod can use different models. `AGENT_MODEL` and `QC_MODEL` are `vendor:model` strings, e.g. `anthropic:claude-opus-5-5` (ADR 0010).
 
 | Role                      | Prod / demo                                                                                | Dev                    |
 | ------------------------- | ------------------------------------------------------------------------------------------ | ---------------------- |
@@ -204,7 +204,7 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
 | QC (spelling, stray text) | Claude Haiku 5.5 (`claude-haiku-5-5`)                                                      | Same                   |
 | Backgrounds               | Cloudflare Workers AI, `flux-2-klein-4b` (raise to `flux-2-klein-9b` for the demo account) | `stub` or Cloudflare   |
 
-- **Agent loop**: `@anthropic-ai/sdk` with a **hand-written tool-use loop** (no agent framework), so it can stop at gates and be explained to judges.
+- **Agent loop**: a **hand-written tool-use loop** (no agent framework), so it can stop at gates and be explained to judges. Each turn is one AI SDK `generateText` call, so the vendor can change without touching the loop (ADR 0002, ADR 0010).
 - **Image provider**: one `ImageProvider` interface with three adapters, chosen by `IMAGE_PROVIDER`:
   - `stub`: deterministic gradient or shapes from the brand palette, free and text-free, for offline dev;
   - `cloudflare`: the default for dev and prod; the free tier is 10,000 Neurons/day (about 95 images/day with Klein 4B);
@@ -342,15 +342,28 @@ The repo is the source of truth for stack and versions: see `package.json`, `bun
 
 ### 7.2 To add for this product [DECIDED, grill 2026-12-16]
 
-| Need                 | Choice                                                                                                                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Job queue and worker | **pg-boss** in a separate **`apps/worker`** process (its own compose service, built from the monorepo), queueing in the existing Postgres                         |
-| Object storage       | **MinIO** locally and in prod, via `@aws-sdk/client-s3`; private buckets and presigned URLs                                                                       |
-| i18n                 | `next-intl` 4.x (6.6)                                                                                                                                             |
-| Test runner          | **`bun test`** for pure logic: QC rules (WCAG contrast is deterministic), the DesignDoc schema, the run state machine. React components are not tested in the MVP |
-| AI                   | `@anthropic-ai/sdk`, plus the image provider adapters (5.7)                                                                                                       |
-| Editor               | `konva` + `react-konva` [PROPOSED]                                                                                                                                |
-| Server PNG renderer  | Implementation detail, chosen by whoever builds `render_template` (8.4)                                                                                           |
+| Need                        | Choice                                                                                                                                                            |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Job queue and worker        | **pg-boss** in a separate **`apps/worker`** process (its own compose service, built from the monorepo), queueing in the existing Postgres                         |
+| Object storage              | **MinIO** locally and in prod, via `@aws-sdk/client-s3`; private buckets and presigned URLs                                                                       |
+| i18n                        | `next-intl` 4.x (6.6)                                                                                                                                             |
+| Test runner                 | **`bun test`** for pure logic: QC rules (WCAG contrast is deterministic), the DesignDoc schema, the run state machine. React components are not tested in the MVP |
+| AI                          | AI SDK (`ai` + `@ai-sdk/anthropic`, ADR 0010), plus the image provider adapters (5.7)                                                                             |
+| Editor and PNG render       | `konva` + `react-konva` in the browser, `konva` + `skia-canvas` in the worker (ADR 0011)                                                                          |
+| Product cut-out             | ISNet on `onnxruntime-node` in the worker (ADR 0012)                                                                                                              |
+| Brand fonts                 | `@fontsource/*`, the same files in the editor and the worker                                                                                                      |
+| Image processing            | `sharp`: resizing, thumbnails, format conversion                                                                                                                  |
+| Colour maths                | `culori`: WCAG contrast and colour distance for the brand check                                                                                                   |
+| Palette extraction          | `node-vibrant` on the logo and past posts; the agent then assigns the colour roles                                                                                |
+| Editor state, undo and redo | `zustand` + `zundo`                                                                                                                                               |
+| ZIP export                  | `fflate`                                                                                                                                                          |
+| Upload checks               | `file-type`: the real file type, not the extension                                                                                                                |
+| Upload drop area            | `react-dropzone`                                                                                                                                                  |
+| Campaign table              | `@tanstack/react-table`                                                                                                                                           |
+
+Add each library in the PR that first uses it. Check its licence first: no AGPL or non-commercial code or models inside the app (MinIO is AGPL, but runs as a separate, unmodified service).
+
+We write these ourselves: the agent loop, approvals, the brand check rules, quotas, Layouts, the `DesignDoc` format, and the calendar (a month grid of reminders, and the first thing to be simplified if time runs short).
 
 ### 7.3 Authentication [DECIDED, grill 2026-12-16]
 
@@ -426,22 +439,22 @@ Decided constraints [DECIDED, domain 2026-12-21]:
 ### 8.3 Agent loop that stops at gates (the technical core)
 
 1. The UI calls an oRPC procedure (e.g. `campaign.start`). It creates an `agent_run` (`queued`), **enqueues a job**, and returns the `runId` immediately.
-2. The worker picks up the job, loads `messages` from the DB, calls Claude with the tool list, and executes tool calls. It **records every step in `agent_step`** and saves `messages` after each turn.
+2. The worker picks up the job, loads `messages` from the DB, calls the model with the tool list, and executes tool calls. It **records every step in `agent_step`** and saves `messages` after each turn.
 3. When the model calls `request_approval`:
    - the worker creates a pending `approval` and sets the run to `waiting_approval`;
-   - it saves `messages` **without** the tool_result for that call;
+   - it saves `messages` **without** the tool result for that call;
    - the **job ends**; nothing waits in memory.
-4. The user decides in the UI. `approval.decide` saves the decision and **enqueues a resume job**. The worker appends a `tool_result` carrying the decision (plus revision note or plan edits) and continues the loop. Runs survive refreshes and restarts.
+4. The user decides in the UI. `approval.decide` saves the decision and **enqueues a resume job**. The worker appends a tool result carrying the decision (plus revision note or plan edits) and continues the loop. Runs survive refreshes and restarts.
 5. Heavy steps (generate + render + QC) run in parallel per asset, with at most 2 QC retries and a background cache keyed by prompt hash.
 6. The UI reads progress by **polling `agent_step` every 1 to 2 seconds** while a run is active [DECIDED, grill 2026-12-16]. Streaming is considered only if time remains after the feature freeze.
 7. Permanent actions (export, scheduling) run **only** for assets whose approval is `approved`, enforced in tool code.
 8. A provider quota or credit error moves the run to a resumable state, not `failed` (5.6).
 
-### 8.4 Server PNG renderer [implementation note]
+### 8.4 Server PNG renderer [DECIDED, ADR 0011]
 
 - One layered document format is used by both the editor (react-konva) and the server PNG render, so what users edit is what they export.
 - Define our own Zod `DesignDoc` schema in `packages/design-doc` rather than storing raw Konva JSON, so the renderer can change without a data migration.
-- Deployment is a Docker container on a VPS (section 9), so native canvas libraries are available.
+- The worker renders with `konva` on `skia-canvas`. Deployment is a Docker container on a VPS (section 9), so native libraries are available.
 
 ## 9. Infrastructure [DECIDED, grill 2026-12-16]
 
@@ -533,12 +546,13 @@ The team backlog (Google Sheets) groups work by week. Specs and tickets move to 
 
 ## 12. Still open
 
-| Item                    | Note                                                                               |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                              |
-| Default image model     | Locked after the quality spike (5.7)                                               |
-| Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion) |
-| Week 2+ owners          | Owners for backlog items from week 2 onward                                        |
+| Item                    | Note                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                                                                          |
+| Default image model     | Locked after the quality spike (5.7)                                                                                           |
+| Cut-out quality         | Test ISNet on 3 to 5 real product photos, including a drink in a clear glass, before building studio product photos (ADR 0012) |
+| Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)                                             |
+| Week 2+ owners          | Owners for backlog items from week 2 onward                                                                                    |
 
 ## 13. Links
 
