@@ -159,7 +159,7 @@ erDiagram
     uuid asset_id FK "revision only"
     enum kind "brand_kit, campaign, revision"
     enum status "queued, running, waiting_approval, paused, done, failed"
-    jsonb messages "Anthropic history"
+    jsonb messages "AI SDK ModelMessage array"
     text error
   }
   agent_step {

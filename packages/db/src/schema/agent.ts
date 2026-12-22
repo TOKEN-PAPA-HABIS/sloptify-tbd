@@ -40,7 +40,7 @@ export const agentRun = pgTable(
     assetId: uuid("asset_id").references(() => asset.id, { onDelete: "cascade" }),
     kind: agentRunKind("kind").notNull(),
     status: agentRunStatus("status").default("queued").notNull(),
-    // Anthropic message history, written back after every turn (ADR 0002).
+    // AI SDK `ModelMessage[]`, the same for every model vendor; saved after every step (ADR 0010).
     messages: jsonb("messages").$type<unknown[]>().default([]).notNull(),
     error: text("error"),
     createdAt: createdAt(),
