@@ -345,7 +345,7 @@ The repo is the source of truth for stack and versions: see `package.json`, `bun
 | Need                        | Choice                                                                                                                                                            |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Job queue and worker        | **pg-boss** in a separate **`apps/worker`** process (its own compose service, built from the monorepo), queueing in the existing Postgres                         |
-| Object storage              | **MinIO** locally and in prod, via `@aws-sdk/client-s3`; private buckets and presigned URLs                                                                       |
+| Object storage              | **RustFS** locally and in prod, via `@aws-sdk/client-s3`; private buckets and presigned URLs (ADR 0013)                                                           |
 | i18n                        | `next-intl` 4.x (6.6)                                                                                                                                             |
 | Test runner                 | **`bun test`** for pure logic: QC rules (WCAG contrast is deterministic), the DesignDoc schema, the run state machine. React components are not tested in the MVP |
 | AI                          | AI SDK (`ai` + `@ai-sdk/anthropic`, ADR 0010), plus the image provider adapters (5.7)                                                                             |
@@ -361,7 +361,7 @@ The repo is the source of truth for stack and versions: see `package.json`, `bun
 | Upload drop area            | `react-dropzone`                                                                                                                                                  |
 | Campaign table              | `@tanstack/react-table`                                                                                                                                           |
 
-Add each library in the PR that first uses it. Check its licence first: no AGPL or non-commercial code or models inside the app (MinIO is AGPL, but runs as a separate, unmodified service).
+Add each library in the PR that first uses it. Check its licence first: no AGPL or non-commercial code or models inside the app.
 
 We write these ourselves: the agent loop, approvals, the brand check rules, quotas, Layouts, the `DesignDoc` format, and the calendar (a month grid of reminders, and the first thing to be simplified if time runs short).
 
@@ -403,7 +403,7 @@ packages/
                           server PNG renderer (shared by editor and export)
   storage/ ✚              createStorage(config): S3-compatible client, presigned URLs
   jobs/ ✚                 createQueue(config): job definitions + payload types (pg-boss)
-docker-compose.yml        add minio + worker ✚
+docker-compose.yml        add rustfs + worker ✚
 ```
 
 Dependencies stay one-way:
@@ -463,11 +463,11 @@ The official competition deployment runs on the **owner's VPS** (Docker Compose 
 - **Prod is isolated from dev** (the host is also a dev machine):
   - its own checkout, compose project, `.env` and volumes;
   - prod web binds to `127.0.0.1:3100`;
-  - prod Postgres and MinIO are not published to the host at all.
+  - prod Postgres is not published to the host at all; RustFS binds its S3 port to `127.0.0.1` for Caddy, and its console is not published.
 
   `bun run dev` or `db:down` can therefore never touch the judges' demo data.
 
-- **HTTPS**: Caddy `reverse_proxy` from an app subdomain to `127.0.0.1:3100`. The MinIO S3 API gets a second subdomain, so browsers use presigned GET/PUT directly while buckets stay private. The domain is **[OPEN]**.
+- **HTTPS**: Caddy `reverse_proxy` from an app subdomain to `127.0.0.1:3100`. The RustFS S3 API gets a second subdomain, so browsers use presigned GET/PUT directly while buckets stay private. The domain is **[OPEN]**.
 - **Deploy**: every merge to `main` that passes `check` triggers a GitHub Actions `deploy` job. It SSHes into the VPS with a dedicated deploy key and runs `git pull`, then `docker compose up -d --build`, then the migration as a one-shot service. The deployed version therefore always matches `main`, and the video.
 - **Database**: Postgres 18 in compose, with a daily `pg_dump` via cron, keeping the last 7.
 - **Secrets**: prod API keys live only in the prod `.env` on the VPS and are never shared with members' dev keys.
@@ -498,7 +498,7 @@ The team backlog (Google Sheets) groups work by week. Specs and tickets move to 
 ### 10.3 Suggested implementation order (fastest path to a stable demo)
 
 1. Domain schema + migrations; seed the "Kopi Senja" demo brand.
-2. `packages/storage` + MinIO; upload of logos, past posts and product photos into Media.
+2. `packages/storage` + RustFS; upload of logos, past posts and product photos into Media.
 3. `packages/agent` + `apps/worker` + pg-boss: a brand-kit run through **gate 1** (thin end to end first).
 4. Planner + **gate 2**; the agent panel reads `agent_step`.
 5. `design-doc` + Layouts for the 4 required preset formats + `generate_background` (`stub`, then `cloudflare`, with cache) + `render_template`.
