@@ -19,11 +19,12 @@ The agent must stop at three human approvals (brand kit, plan, asset) and wait f
 
 - Any run can be resumed from the database, which makes restarts, deploys and long human waits harmless.
 - The loop, the gates and the retry policy are our own code, which is easy to explain and to test with `bun test`, but we own every edge case a framework would have handled.
-- A worker process and a queue are added to the deployment.
+- A worker process and a queue are added to the deployment: one more container and log to watch. If the worker is down, the web app still works, but runs stay `queued`.
 - The UI shows progress by polling, not streaming; streaming is considered only after the feature freeze.
 
 ## Alternatives considered
 
 - **An agent framework** (Vercel AI SDK agents, LangGraph, the Claude Agent SDK): faster to start, but stopping mid-run for a human and resuming days later means fighting the framework's own state model, and it hides the loop the judges ask about.
 - **Running the loop inside the Next.js request or a server action**: dies with the request and cannot wait for a human.
+- **Consuming the queue inside the Next.js server process** (added 2026-12-23): enough while the agent only calls a model API, and one container fewer. Rejected because the same worker will render PNGs and cut out product photos, which needs about 1.6 GB of RAM (ADR 0012), and running out of memory there must not take the web app down. A separate process also gets its own time to finish or hand back jobs on a restart, and keeps the model API key out of the web app. We split it from the start because the architecture may not change after submission.
 - **Cloudflare Workflows or another hosted orchestrator**: only fits the rejected Cloudflare deployment (ADR 0001).
