@@ -23,6 +23,7 @@
     "@visora/api": "workspace:*",
     "@visora/auth": "workspace:*",
     "@visora/db": "workspace:*",
+    "@visora/jobs": "workspace:*",
     "@visora/ui": "workspace:*",
     "babel-plugin-react-compiler": "^1.0.0",
     "better-auth": "catalog:",

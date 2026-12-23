@@ -1,0 +1,23 @@
+{
+  "name": "worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "check-types": "tsc -b ../../packages/agent ../../packages/jobs && tsc --noEmit",
+    "env:generate": "varlock codegen"
+  },
+  "dependencies": {
+    "@visora/agent": "workspace:*",
+    "@visora/db": "workspace:*",
+    "@visora/jobs": "workspace:*",
+    "varlock": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@visora/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

@@ -170,6 +170,7 @@ erDiagram
     uuid id PK
     uuid run_id FK
     int seq "unique per run"
+    text tool_call_id "the model's id for the call"
     text tool
     jsonb input
     jsonb output
@@ -211,7 +212,7 @@ erDiagram
 - `approval.decided_at` is set exactly when `decision` is no longer `pending` (CHECK constraint).
 - `approval.agent_run_id` is the run waiting on the decision. Deciding the approval enqueues that run's resume job (ADR 0002).
 - `agent_run.asset_id` is set only for `kind = revision`; `campaign_id` is null only for `kind = brand_kit` (CHECK constraint).
-- `agent_step` is the activity log the UI polls; `(run_id, seq)` is unique.
+- `agent_step` is the activity log the UI polls; `(run_id, seq)` is unique. `tool_call_id` links a step to its call in `agent_run.messages`: a step whose call is not in there belongs to a turn that was never saved, and is deleted when that turn runs again.
 - The `export` table is `campaignExport` in TypeScript, because `export` is a reserved word.
 - `export_item` links an export to the exact versions it contains.
 - `scheduled_post.asset_id` is unique: one reminder per **Asset**, created when an asset with a `publish_at` is approved.

@@ -40,8 +40,10 @@ Rules:
 
 ## Querying
 
-Queries run only in `packages/api` procedures, through `context.db`. Use the relational query API (`context.db.query.<table>.findMany({ where, with })`) for reads that follow relations, and the SQL-like builder (`context.db.select()…`) for everything else.
+Queries run in `packages/api` procedures, through `context.db`, and in `packages/agent` for the state of an **Agent run**. Use the relational query API (`context.db.query.<table>.findMany({ where, with })`) for reads that follow relations, and the SQL-like builder (`context.db.select()…`) for everything else.
 
 ## Local Postgres
 
 `bun run db:start` starts `postgres:18` from `docker-compose.yml` (database `visora`, user `postgres`, port 5432, password `$POSTGRES_PASSWORD` or `password`). Set the matching `DATABASE_URL` in `apps/web/.env` (see `docs/env.md`). Use `bun run db:studio` to browse the data. For a fresh local DB, run `bun run db:down` and then `docker volume rm visora_visora_postgres_data`; `db:start` followed by `db:migrate` rebuilds it from the committed migrations.
+
+The job queue keeps its tables in the `pgboss` schema of the same database. pg-boss creates and migrates them when the web app or the worker first uses the queue, so they are not in our schema or migrations.

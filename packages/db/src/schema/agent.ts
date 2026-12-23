@@ -40,7 +40,7 @@ export const agentRun = pgTable(
     assetId: uuid("asset_id").references(() => asset.id, { onDelete: "cascade" }),
     kind: agentRunKind("kind").notNull(),
     status: agentRunStatus("status").default("queued").notNull(),
-    // AI SDK `ModelMessage[]`, the same for every model vendor; saved after every step (ADR 0010).
+    // AI SDK `ModelMessage[]`, the same for every model vendor; saved after every turn (ADR 0010).
     messages: jsonb("messages").$type<unknown[]>().default([]).notNull(),
     error: text("error", { enum: agentRunErrors }),
     createdAt: createdAt(),
@@ -65,6 +65,8 @@ export const agentStep = pgTable(
       .notNull()
       .references(() => agentRun.id, { onDelete: "cascade" }),
     seq: integer("seq").notNull(),
+    // The model's id for this call; links the step to `agent_run.messages`.
+    toolCallId: text("tool_call_id").notNull(),
     tool: text("tool", { enum: agentTools }).notNull(),
     input: jsonb("input"),
     output: jsonb("output"),

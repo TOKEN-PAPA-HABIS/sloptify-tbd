@@ -1,0 +1,25 @@
+{
+  "name": "@visora/agent",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "check-types": "tsc -b",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.127",
+    "@visora/db": "workspace:*",
+    "ai": "7.1.18",
+    "drizzle-orm": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@visora/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

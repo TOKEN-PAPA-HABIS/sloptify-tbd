@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "11b13b73-2678-451b-aafe-7fa03d0d04c5",
+  "prevIds": [
+    "08158961-8784-4b58-8fa6-b46681e700d1"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "agent_step",
+        "tool_call_id"
+      ],
+      "writes": [
+        "s|col|public.agent_step.tool_call_id",
+        "n|col|public.agent_step.tool_call_id",
+        "e|col|public.agent_step.tool_call_id"
+      ],
+      "reads": [
+        "n|tbl|public.agent_step",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_step",
+        "name": "tool_call_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -9,5 +9,5 @@
     "types": ["node", "bun"]
   },
   "include": ["src/**/*.ts", "tests/**/*.ts"],
-  "references": [{ "path": "../db" }, { "path": "../auth" }]
+  "references": [{ "path": "../db" }, { "path": "../auth" }, { "path": "../jobs" }]
 }

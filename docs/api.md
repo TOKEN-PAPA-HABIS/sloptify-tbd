@@ -47,7 +47,7 @@ In the client, `isDefinedError(error)` from `@orpc/client` narrows it, and then 
 
 ## Placeholder data
 
-Until uploads (#20) and the agent (#27, #28) exist, `media`, `brandKit`, `approval` and `agentRun` return fake data from `packages/api/src/placeholder.ts` and save nothing. `brand` is real. To choose what they return in local development, run this in the browser console and reload:
+Until uploads (#20) and the brand kit run (#28) exist, `media` and `brandKit` return fake data from `packages/api/src/placeholder.ts` and save nothing. `brand` is real. `approval` and `agentRun` are real too, but follow the fake data while you have chosen a state, because the ids in it do not exist in the database. To choose a state in local development, run this in the browser console and reload:
 
 ```js
 document.cookie = "visora-placeholder=reading; path=/";
@@ -61,6 +61,7 @@ The states are `no_brand`, `files_missing`, `files_ready`, `reading`, `ready`, `
 
 - `createTestDatabase()` from `@visora/db/testing` makes a migrated database for one test file and drops it afterwards. Your development data is never touched.
 - `signedInClient(db)` from `packages/api/tests/client.ts` signs up a new user and returns a client for that user. Call it twice to test that one user cannot reach another's data.
+- A procedure that queues an **Agent run** needs a queue: `signedInClient(db, { runs })`, as in `packages/api/tests/agent-run.test.ts`. No worker runs in tests, so the job stays queued.
 - Check what a caller can see: returned data and error codes, not SQL or internal functions.
 - Set `TEST_DATABASE_URL` when Postgres does not match `docker-compose.yml`.
 
