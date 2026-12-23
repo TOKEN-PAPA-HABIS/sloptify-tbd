@@ -81,10 +81,10 @@ const definition: RunDefinition = {
       inputSchema: z.object({ tone: z.string() }),
       execute: async ({ tone }, { db, run }) => {
         const color = { hex: "#2B1B12", name: "Espresso", share: null };
-        const values = {
+        const values: typeof brandKit.$inferInsert = {
           brandId: run.brandId,
           version: 1,
-          source: "agent" as const,
+          source: "agent",
           palette: {
             mainBackground: color,
             secondaryBackground: color,

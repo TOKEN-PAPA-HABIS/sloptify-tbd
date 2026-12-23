@@ -443,6 +443,7 @@ packages/
                           server PNG renderer (shared by editor and export)
   storage/                createStorage(config): S3-compatible client, presigned URLs
   imaging/                sharp: checks uploads, SVG to PNG; logo variants, palette ✚
+  fonts/                  the font catalogue (30 fonts), for the browser and the renderer
   jobs/                   createRunQueue(env), startRunWorker(env, handlers) (pg-boss)
 docker-compose.yml        web, worker, postgres, rustfs
 ```
@@ -452,7 +453,7 @@ Dependencies stay one-way:
 - `apps/web → api → {db, auth, jobs, storage, imaging}`
 - `apps/worker → {agent, jobs, db, storage}`
 - `agent → {db, design-doc, storage}`
-- `design-doc` depends on nothing internal.
+- `design-doc` depends on `fonts` only, and `db → fonts`; `fonts` depends on nothing internal.
 
 Record any graph change in `docs/architecture.md` and an ADR.
 

@@ -15,6 +15,7 @@ Standing context for every agent (Claude Code, Codex, Cursor, Hermes) working in
 | `packages/jobs`    | The pg-boss queue between the web app and the worker.                                                        |
 | `packages/storage` | Private files in S3-compatible object storage: signed links, read, write, delete.                            |
 | `packages/imaging` | Everything that opens an image file (`sharp`).                                                               |
+| `packages/fonts`   | The font catalogue a **Brand kit** chooses from, with the files for the browser and the server.              |
 | `packages/db`      | Drizzle schema, relations and migrations, plus the `createDb(env)` factory.                                  |
 | `packages/auth`    | Better Auth config, exposed as the `createAuth(env, db)` factory.                                            |
 | `packages/ui`      | The design system: tokens in `globals.css` and shadcn components (style `base-mira`, built on **Base UI**).  |

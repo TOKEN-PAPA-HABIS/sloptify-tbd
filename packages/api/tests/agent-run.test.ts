@@ -41,7 +41,7 @@ async function addRun(brandId: string, values: Partial<typeof agentRun.$inferIns
 }
 
 /** A proposed kit whose **Approval** a run is waiting for. */
-async function addProposal(brandId: string, heading: string | null = "fraunces") {
+async function addProposal(brandId: string, heading: "fraunces" | null = "fraunces") {
   const runId = await addRun(brandId, { status: "waiting_approval" });
   const [logo] = await db
     .insert(media)

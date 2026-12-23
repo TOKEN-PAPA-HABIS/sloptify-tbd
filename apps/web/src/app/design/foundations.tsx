@@ -1,3 +1,5 @@
+import { fonts, fontStyles } from "@visora/fonts";
+import "@visora/fonts/fonts.css";
 import { FolderIcon, HouseIcon, ImageIcon, PaletteIcon, SettingsIcon } from "lucide-react";
 
 import { AgentIcon } from "@/components/agent-icon";
@@ -138,6 +140,32 @@ function Icons() {
   );
 }
 
+function BrandFonts() {
+  return fontStyles.map((style) => (
+    <div key={style} className="flex flex-col gap-2">
+      <h4 className="text-muted-foreground capitalize">{style}</h4>
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        {fonts
+          .filter((font) => font.style === style)
+          .map((font) => (
+            <div key={font.id} className="flex min-w-0 flex-col gap-1">
+              <div lang="id" style={{ fontFamily: `"${font.name}"` }}>
+                <p className="text-xl" style={{ fontWeight: font.weights.at(-1) }}>
+                  Diskon 20% Rp15.000
+                </p>
+                <p className="text-sm">Kopi susu gula aren, cuma 3 hari!</p>
+              </div>
+              <Caption
+                name={font.id}
+                note={`${font.name} · ${font.weights.join(", ")} · ${font.suits.join(", ")}`}
+              />
+            </div>
+          ))}
+      </div>
+    </div>
+  ));
+}
+
 export const foundations = [
   {
     id: "colours",
@@ -170,4 +198,10 @@ export const foundations = [
     Content: Shadow,
   },
   { id: "icons", title: "Icons and logo", use: "Lucide icons at 14 px.", Content: Icons },
+  {
+    id: "brand-fonts",
+    title: "Brand fonts",
+    use: "The catalogue a seller's brand kit chooses from. Only for the seller's designs and previews, never for our own interface.",
+    Content: BrandFonts,
+  },
 ];
