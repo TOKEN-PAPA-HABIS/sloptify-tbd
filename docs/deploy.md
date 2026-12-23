@@ -11,7 +11,7 @@ The rules for production are in `docs/product-brief.md` 9 and ADR 0001. Producti
 | Checkout      | `/opt/apps/visora-staging`, separate from any development checkout                                                                                                                                |
 | Containers    | `docker-compose.staging.yml`: `web` on `127.0.0.1:3101`, `worker`, `migrate` (one-shot: migrations and storage bucket), `postgres`, `rustfs` on `127.0.0.1:3102`                                  |
 | Settings      | `.env` (`POSTGRES_PASSWORD`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`), `apps/web/.env` and `apps/worker/.env` (`ANTHROPIC_API_KEY`, `AGENT_MODEL`; optional) in that checkout, all git-ignored |
-| HTTPS, access | The `visora-staging.rugefx.dev` site in `/etc/caddy/Caddyfile`, with `basic_auth`                                                                                                                 |
+| HTTPS, access | In `/etc/caddy/Caddyfile`: `visora-staging.rugefx.dev`, with `basic_auth`, and `visora-staging-files.rugefx.dev` for the files, without it. Cloudflare proxies both                               |
 
 ### Update it
 
@@ -27,12 +27,12 @@ New migrations run before the web and worker containers start. If one fails, nei
 
 ### Object storage
 
-Browsers upload and load images straight from RustFS, so it needs its own subdomain, proxied by Caddy to `127.0.0.1:3102`. Leave `basic_auth` off that site: it would break the signed links, and the bucket is private anyway. `apps/web/.env` needs:
+Browsers upload and load images straight from RustFS, so it has its own subdomain, `visora-staging-files.rugefx.dev`, proxied by Caddy to `127.0.0.1:3102`. Leave `basic_auth` off that site: it would break the signed links, and the bucket is private anyway. `apps/web/.env` needs:
 
-- `S3_ENDPOINT=http://rustfs:9000` and `S3_PUBLIC_ENDPOINT=https://<the storage subdomain>`;
+- `S3_ENDPOINT=http://rustfs:9000` and `S3_PUBLIC_ENDPOINT=https://visora-staging-files.rugefx.dev`;
 - `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` with the same values as in `.env`. Generate the secret; never use the local defaults on a server.
 
-The subdomain and these values are not set up on staging yet (`docs/known-gaps.md`).
+Cloudflare may stay on for this subdomain: files are stored as `Cache-Control: private`, so it does not cache them. Do not add a cache rule for it, because a cached file would outlive its signed link.
 
 ### Good to know
 

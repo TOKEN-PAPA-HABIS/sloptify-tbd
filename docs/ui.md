@@ -98,6 +98,15 @@ A shared component that gets passed to `render` needs `"use client"`, as `button
 
 `packages/ui` has no translations and no data access. Text comes in through props.
 
+## Brand fonts
+
+Our own interface uses Geist. A seller's fonts come from the catalogue in `@visora/fonts` and appear only in that seller's designs and previews. `/design` shows all of them.
+
+- Import `@visora/fonts/fonts.css` in the component that shows them, and set `style={{ fontFamily: getFont(id).name }}`. The browser downloads a file only when text on the page uses it, so render the samples of a font picker only while it is open.
+- Use only the weights in the font's `weights`; another weight gives a fake bold.
+- To add a font: `bun add @fontsource/<id>` in `packages/fonts`, an entry in `src/index.ts` and its lines in `src/fonts.css`. The tests check the licence, the characters and that the digits do not hang below the line (as in Playfair Display and Raleway), which makes prices look broken.
+- Never rename or remove an id: saved **Brand kits** refer to it.
+
 ## Forms
 
 TanStack Form with a Zod schema, `revalidateLogic()` (validate on submit, then live) and `FormField`. Follow `components/auth/sign-in-form.tsx`:

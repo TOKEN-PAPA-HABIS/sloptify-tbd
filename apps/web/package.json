@@ -24,6 +24,7 @@
     "@visora/api": "workspace:*",
     "@visora/auth": "workspace:*",
     "@visora/db": "workspace:*",
+    "@visora/fonts": "workspace:*",
     "@visora/jobs": "workspace:*",
     "@visora/storage": "workspace:*",
     "@visora/ui": "workspace:*",

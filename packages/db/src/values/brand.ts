@@ -1,3 +1,4 @@
+import { fontIdSchema } from "@visora/fonts";
 import { z } from "zod";
 
 // Shapes of the values stored by schema/brand.ts. Keep Drizzle out of this folder: forms in the
@@ -63,9 +64,6 @@ export type PaletteRole = z.infer<typeof paletteRoleSchema>;
 /** One colour per role; a record with enum keys requires every key. */
 export const paletteSchema = z.record(paletteRoleSchema, paletteColorSchema);
 export type Palette = z.infer<typeof paletteSchema>;
-
-/** An id from the font catalogue. */
-export const fontIdSchema = z.string().min(1).max(80);
 
 /** A font is null while a proposed kit still needs the user to choose it. */
 export const brandFontsSchema = z.object({

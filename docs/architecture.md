@@ -7,12 +7,12 @@ apps/web ─────► @visora/api, @visora/ui
 apps/worker ──► @visora/agent, @visora/jobs
 
 @visora/api ──► @visora/auth, @visora/jobs, @visora/storage, @visora/imaging
-@visora/auth, @visora/agent, @visora/jobs ──► @visora/db
+@visora/auth, @visora/agent, @visora/jobs ──► @visora/db ──► @visora/fonts
 ```
 
-The apps also import `auth`, `jobs` and `db` directly, only to wire them. `storage` and `imaging` depend on nothing internal, so the worker can use them too. Every workspace extends the tsconfig of `@visora/config`.
+The apps also import `auth`, `jobs` and `db` directly, only to wire them. `storage` and `imaging` depend on nothing internal, so the worker can use them too. `fonts` is a plain list that any package may import. Every workspace extends the tsconfig of `@visora/config`.
 
-Dependencies point one way only, from top to bottom. `db` knows nothing about the packages above it, and `ui` knows nothing about data. `api` and `agent` do not know each other: they meet in the database and the queue, so the web app never loads the AI SDK.
+Dependencies point one way only, from top to bottom. `db` knows nothing about the packages above it (it uses `fonts` to accept only catalogue ids), and `ui` knows nothing about data. `api` and `agent` do not know each other: they meet in the database and the queue, so the web app never loads the AI SDK.
 
 - **`packages/db`** owns the Drizzle schema (`src/schema/`), relations (`src/relations.ts`) and migrations (`src/migrations/`). It exports `createDb(env)`, the `Database` type and, for tests, `createTestDatabase()`. `src/values/` holds the Zod schemas of enums and JSON columns. It imports no Drizzle, because the browser loads it through the API contracts.
 - **`packages/auth`** exports `createAuth(env, db)` and the `Session` type. It reads the auth tables from `@visora/db/schema/auth`.
@@ -21,6 +21,7 @@ Dependencies point one way only, from top to bottom. `db` knows nothing about th
 - **`packages/agent`** runs the agent. It exports `createAgent({ db, model, definitions })`, `createAgentModel(env)` and the types to define a kind of **Agent run**.
 - **`packages/storage`** keeps files in S3-compatible object storage (ADR 0013). It exports `createStorage(config)`, `setUpBucket(config, origin)` and, for tests, `createMemoryStorage()` from `@visora/storage/memory`.
 - **`packages/imaging`** is all code that opens an image file (`sharp`). `readUpload(bytes, accepts)` checks an uploaded file and turns an SVG into a PNG.
+- **`packages/fonts`** is the font catalogue: `fonts`, `getFont(id)` and `fontIdSchema`, safe for the browser. `@visora/fonts/fonts.css` gives the fonts to a page, and `fontFiles(id)` from `@visora/fonts/files` gives the same files to a server process that draws text.
 - **`packages/ui`** exports components, hooks, lib helpers and `globals.css` through subpath exports, e.g. `@visora/ui/components/button`.
 - **`apps/web`** composes everything and holds no domain logic.
 - **`apps/worker`** is a small Bun process that wires `jobs` to `agent`. It is the only place with a model API key.
@@ -84,7 +85,7 @@ To add a kind of run, write a `RunDefinition` (instructions, first messages, too
 
 ## TypeScript project references
 
-`api`, `auth`, `agent`, `jobs`, `storage`, `imaging` and `db` are composite projects that export `.ts` source directly. `apps/web` references `packages/api`, and its `build` and `check-types` scripts run `tsc -b ../../packages/api` first; `apps/worker` does the same with `agent` and `jobs`. A type error inside a package therefore surfaces as a failure of the app's checks too, so read the first error in the output.
+`api`, `auth`, `agent`, `jobs`, `storage`, `imaging`, `fonts` and `db` are composite projects that export `.ts` source directly. `apps/web` references `packages/api`, and its `build` and `check-types` scripts run `tsc -b ../../packages/api` first; `apps/worker` does the same with `agent` and `jobs`. A type error inside a package therefore surfaces as a failure of the app's checks too, so read the first error in the output.
 
 Path aliases in `apps/web`:
 
