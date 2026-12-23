@@ -27,5 +27,7 @@ jobs:
         run: bun x oxlint
       - name: Format
         run: bun x oxfmt --check
+      - name: Design gallery is complete
+        run: bun run check:gallery
       - name: Typecheck
         run: bun run check-types

@@ -60,22 +60,22 @@
   --destructive-hover: #dc3412; /* figma-red/700 */
 
   /* Status: tint, tint edge, text on the tint, solid */
-  --success: #cff7d3;
-  --success-border: #aff4c6;
-  --success-foreground: #009951;
-  --success-solid: #14ae5c;
-  --warning: #fff1c2;
-  --warning-border: #ffe8a3;
-  --warning-foreground: #b86200;
-  --warning-solid: #ffcd29;
-  --danger: #ffe2e0;
-  --danger-border: #ffc7c2;
-  --danger-foreground: #dc3412;
-  --danger-solid: #f24822;
-  --info: #e5f4ff;
-  --info-border: #bde3ff;
-  --info-foreground: #007be5;
-  --info-solid: #0d99ff;
+  --success: #cff7d3; /* success/bg */
+  --success-border: #aff4c6; /* success/border */
+  --success-foreground: #009951; /* success/text */
+  --success-solid: #14ae5c; /* success/solid */
+  --warning: #fff1c2; /* warning/bg */
+  --warning-border: #ffe8a3; /* warning/border */
+  --warning-foreground: #b86200; /* warning/text */
+  --warning-solid: #ffcd29; /* warning/solid */
+  --danger: #ffe2e0; /* danger/bg */
+  --danger-border: #ffc7c2; /* danger/border */
+  --danger-foreground: #dc3412; /* danger/text */
+  --danger-solid: #f24822; /* danger/solid */
+  --info: #e5f4ff; /* info/bg */
+  --info-border: #bde3ff; /* info/border */
+  --info-foreground: #007be5; /* info/text */
+  --info-solid: #0d99ff; /* info/solid */
 
   /* Shadows, for floating elements only */
   --shadow-key: rgb(0 0 0 / 15%);

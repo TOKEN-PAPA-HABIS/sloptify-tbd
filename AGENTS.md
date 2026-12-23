@@ -25,7 +25,7 @@ Scripts live in the root and workspace `package.json` files, so read those for t
 bun install            # also runs varlock codegen (postinstall)
 bun run db:start       # local Postgres 18 via docker compose
 bun run dev            # web on http://localhost:3001
-bun run check          # oxlint + oxfmt --write
+bun run check          # oxlint, oxfmt --write, /design gallery is complete
 bun run check-types    # tsc across all workspaces
 ```
 
