@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   reactCompiler: true,
   output: "standalone",
+  // The gallery reads these files at runtime to show their source
+  outputFileTracingIncludes: {
+    "/design": ["./src/app/design/examples/*.tsx", "../../packages/ui/src/styles/globals.css"],
+  },
 };
 
 export default withVarlock(withNextIntl(nextConfig));

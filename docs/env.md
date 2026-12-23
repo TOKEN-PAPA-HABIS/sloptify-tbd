@@ -24,7 +24,7 @@ Env is declared in a schema, validated, and typed by [Varlock](https://varlock.d
 2. Run `bun run env:generate`.
 3. If a package needs it, add it to that package's config type and pass it in from `services.ts`. If drizzle-kit needs it, add it to the `pick` list in `packages/db/.env.schema`.
 4. Add it to `turbo.json` `globalEnv` if it affects build output.
-5. Set it in `docker-compose.yml` if the container needs it.
+5. Set it in `docker-compose.yml` if the container needs it. A `@public` value is fixed when the image is built, so changing it needs a rebuild.
 6. Add a local-development line to `apps/web/.env.example`, leaving the value empty for secrets.
 
 ## Required local values

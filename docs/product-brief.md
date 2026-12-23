@@ -508,6 +508,7 @@ The official competition deployment runs on the **owner's VPS** (Docker Compose 
   `bun run dev` or `db:down` can therefore never touch the judges' demo data.
 
 - **HTTPS**: Caddy `reverse_proxy` from an app subdomain to `127.0.0.1:3100`. The RustFS S3 API gets a second subdomain, so browsers use presigned GET/PUT directly while buckets stay private. The domain is **[OPEN]**.
+- **Staging** [DONE 2026-12-23]: `visora-staging.rugefx.dev`, behind a shared password, for previews within the team (`docs/deploy.md`).
 - **Deploy**: every merge to `main` that passes `check` triggers a GitHub Actions `deploy` job. It SSHes into the VPS with a dedicated deploy key and runs `git pull`, then `docker compose up -d --build`, then the migration as a one-shot service. The deployed version therefore always matches `main`, and the video.
 - **Database**: Postgres 18 in compose, with a daily `pg_dump` via cron, keeping the last 7.
 - **Secrets**: prod API keys live only in the prod `.env` on the VPS and are never shared with members' dev keys.
