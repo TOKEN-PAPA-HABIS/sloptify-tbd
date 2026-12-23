@@ -1,0 +1,72 @@
+# The team preview at https://visora-staging.rugefx.dev. See docs/deploy.md.
+# Run it from its own checkout, never from the one you develop in.
+name: visora-staging
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      secrets:
+        - web_env
+    init: true
+    ports:
+      - "127.0.0.1:3101:3001"
+    env_file:
+      - apps/web/.env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3001/').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # Applies new migrations, then stops. The web container waits for it.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: builder
+      secrets:
+        - web_env
+    working_dir: /app/packages/db
+    command: ["bun", "run", "db:migrate"]
+    env_file:
+      - apps/web/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # Not published to the host: only the containers above reach it.
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: visora
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env next to this file}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+secrets:
+  web_env:
+    file: apps/web/.env

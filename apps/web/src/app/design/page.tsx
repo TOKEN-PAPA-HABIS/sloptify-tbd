@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 
 import { Logo } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
+import { ENV } from "@/env.server";
 
 import { catalog, type CatalogEntry } from "./catalog";
 import { CodeBlock } from "./code-block";
@@ -105,9 +106,9 @@ function NavGroup({ title, items }: { title: string; items: { id: string; title:
   );
 }
 
-/** The design system on one page, for development only. Its text is English and not translated. */
+/** The design system on one page, for development and staging. Its text is English and not translated. */
 export default function DesignPage() {
-  if (process.env.NODE_ENV === "production") {
+  if (ENV.NODE_ENV === "production" && !ENV.DESIGN_GALLERY) {
     notFound();
   }
 
