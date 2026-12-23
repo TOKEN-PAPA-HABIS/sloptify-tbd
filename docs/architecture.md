@@ -11,9 +11,9 @@ apps/web ──► @visora/api ──► @visora/auth ──► @visora/db
 
 Dependencies point one way only, from left to right. `db` knows nothing about `auth` or `api`, and `ui` knows nothing about data.
 
-- **`packages/db`** owns the Drizzle schema (`src/schema/`), relations (`src/relations.ts`) and migrations (`src/migrations/`). It exports `createDb(env)` and the `Database` type.
+- **`packages/db`** owns the Drizzle schema (`src/schema/`), relations (`src/relations.ts`) and migrations (`src/migrations/`). It exports `createDb(env)`, the `Database` type and, for tests, `createTestDatabase()`. `src/values/` holds the Zod schemas of enums and JSON columns. It imports no Drizzle, because the browser loads it through the API contracts.
 - **`packages/auth`** exports `createAuth(env, db)` and the `Session` type. It reads the auth tables from `@visora/db/schema/auth`.
-- **`packages/api`** exports `publicProcedure` and `protectedProcedure` from `src/index.ts`, the `Context` type from `src/context.ts`, and `appRouter`, `AppRouter` and `AppRouterClient` from `src/routers/index.ts`.
+- **`packages/api`** exports `publicProcedure` and `protectedProcedure` from `src/index.ts`, the `Context` type from `src/context.ts`, the Zod contracts from `src/contracts/`, and `appRouter`, `AppRouter` and `AppRouterClient` from `src/routers/index.ts`.
 - **`packages/ui`** exports components, hooks, lib helpers and `globals.css` through subpath exports, e.g. `@visora/ui/components/button`.
 - **`apps/web`** composes everything and holds no domain logic.
 

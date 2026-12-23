@@ -1,0 +1,194 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "08158961-8784-4b58-8fa6-b46681e700d1",
+  "prevIds": [
+    "a22aacf5-0770-4fa5-b0e6-4a079a332e86"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "brand_category"
+      ],
+      "writes": [
+        "s|enum|public.brand_category",
+        "n|enum|public.brand_category",
+        "e|enum|public.brand_category",
+        "n|type|public.brand_category"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "media_kind"
+      ],
+      "writes": [
+        "s|enum|public.media_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "brand",
+        "city"
+      ],
+      "writes": [
+        "s|col|public.brand.city",
+        "n|col|public.brand.city",
+        "e|col|public.brand.city"
+      ],
+      "reads": [
+        "n|tbl|public.brand",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "brand",
+        "main_customer"
+      ],
+      "writes": [
+        "s|col|public.brand.main_customer",
+        "n|col|public.brand.main_customer",
+        "e|col|public.brand.main_customer"
+      ],
+      "reads": [
+        "n|tbl|public.brand",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "brand",
+        "description"
+      ],
+      "writes": [
+        "s|col|public.brand.description",
+        "n|col|public.brand.description",
+        "e|col|public.brand.description"
+      ],
+      "reads": [
+        "n|tbl|public.brand",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "brand",
+        "category"
+      ],
+      "writes": [
+        "s|colprop|public.brand.category.notNull",
+        "s|colprop|public.brand.category.type",
+        "s|colprop|public.brand.category.default"
+      ],
+      "reads": [
+        "n|tbl|public.brand",
+        "n|sch|public",
+        "n|col|public.brand.category",
+        "n|enum|public.brand_category"
+      ],
+      "sqlHash": "216319b42f02c001"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "brand_category",
+        "values": [
+          "food_drink",
+          "fashion",
+          "beauty",
+          "crafts",
+          "services",
+          "other"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "city",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand",
+        "name": "main_customer",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"brand\",\"description\"]"
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"media_kind\"]",
+      "set": {
+        "values": [
+          "logo",
+          "logo_variant",
+          "product_photo",
+          "place_photo",
+          "past_post",
+          "asset_render"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"brand\",\"category\"]",
+      "set": {
+        "type": "brand_category",
+        "typeSchema": "public",
+        "notNull": true
+      }
+    }
+  ]
+}

@@ -27,15 +27,50 @@ export const featureRouter = {
 };
 ```
 
+Inputs and outputs that a screen or a second procedure also needs are **contracts**: Zod schemas in `packages/api/src/contracts/<feature>.ts`. A form or component imports them from `@visora/api/contracts/<feature>`, so these files stay free of server code. Give every procedure an `.output()`, which also keeps private columns out of the response.
+
 Mount each feature router in `appRouter` (`packages/api/src/routers/index.ts`) as a namespace: `feature: featureRouter`. One file per feature keeps the root router a short index.
+
+## Error codes
+
+An error the UI reacts to is a named code in `packages/api/src/contracts/errors.ts`. The procedure declares it and throws it from `errors`:
+
+```ts
+startReading: protectedProcedure
+  .errors(pickErrors("BRAND_REQUIRED", "FILES_MISSING"))
+  .handler(async ({ errors }) => {
+    throw errors.FILES_MISSING({ data: { missing: ["logo"] } });
+  }),
+```
+
+In the client, `isDefinedError(error)` from `@orpc/client` narrows it, and then `error.code` and `error.data` are typed. Translate the code; the message is for developers. Another user's row answers with the same "not found" code as a missing one.
+
+## Placeholder data
+
+Until uploads (#20) and the agent (#27, #28) exist, `media`, `brandKit`, `approval` and `agentRun` return fake data from `packages/api/src/placeholder.ts` and save nothing. `brand` is real. To choose what they return in local development, run this in the browser console and reload:
+
+```js
+document.cookie = "visora-placeholder=reading; path=/";
+```
+
+The states are `no_brand`, `files_missing`, `files_ready`, `reading`, `ready`, `font_missing`, `logo_missing`, `no_rereads`, `paused`, `failed` and `approved`. Without the cookie, and always outside local development, the state is `no_brand` or `files_missing`, depending on whether the user has a brand. A mutation does not move the state on: change the cookie to see the next screen.
+
+## Tests
+
+`bun run test` needs the local Postgres (`bun run db:start`). Tests call the procedures as a signed-in user, against a real database: see `packages/api/tests/brand.test.ts`.
+
+- `createTestDatabase()` from `@visora/db/testing` makes a migrated database for one test file and drops it afterwards. Your development data is never touched.
+- `signedInClient(db)` from `packages/api/tests/client.ts` signs up a new user and returns a client for that user. Call it twice to test that one user cannot reach another's data.
+- Check what a caller can see: returned data and error codes, not SQL or internal functions.
+- Set `TEST_DATABASE_URL` when Postgres does not match `docker-compose.yml`.
 
 ## Golden path: a feature end to end
 
 1. **Schema:** add tables to `packages/db/src/schema/<feature>.ts`, re-export them from `schema/index.ts`, add relations, then run `db:generate` and `db:migrate` (see `docs/database.md`).
-2. **Procedures:** create `packages/api/src/routers/<feature>.ts` and mount it in `appRouter`.
+2. **Procedures:** create `packages/api/src/contracts/<feature>.ts` and `packages/api/src/routers/<feature>.ts`, mount the router in `appRouter`, and test it.
 3. **Client:** in a `"use client"` component, call `useQuery(orpc.<feature>.<proc>.queryOptions({ input }))` for reads and `useMutation(orpc.<feature>.<proc>.mutationOptions())` for writes. After a mutation succeeds, invalidate the affected queries through `queryClient.invalidateQueries({ queryKey: orpc.<feature>.key() })`.
 4. **UI:** build with `@visora/ui` components (see `docs/ui.md`). For a form, follow its Forms section.
-5. **Verify:** `bun run check`, `bun run check-types`, then exercise the feature in the running app.
+5. **Verify:** `bun run check`, `bun run check-types`, `bun run test`, then exercise the feature in the running app.
 
 ## Server-side data
 
