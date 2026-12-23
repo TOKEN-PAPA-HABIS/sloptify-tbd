@@ -429,21 +429,21 @@ apps/
       (app)/calendar/     ✚
       (app)/media/        ✚
       (app)/settings/     ✚ incl. language preferences
-    src/services.ts       wire storage, queue, agent ✚
-  worker/ ✚               consumes the job queue, runs the agent loop
+    src/services.ts       wiring: db, auth, queue, storage ✚
+  worker/                 consumes the job queue, runs the agent loop
 packages/
   api/                    oRPC routers: brand, brandKit, product, campaign, asset,
                           approval, agentRun, export, schedule, media ✚
   db/                     Drizzle schema + migrations (domain tables ✚)
   auth/                   Better Auth
   ui/                     shadcn/Base UI + globals.css (Figma tokens)
-  agent/ ✚                createAgent(deps): tool-use loop, Zod tool definitions,
-                          prompts, run state machine, QC retry policy
+  agent/                  createAgent(deps): tool-use loop, run state machine;
+                          Zod tool definitions, prompts, QC retry policy ✚
   design-doc/ ✚           Zod "DesignDoc" (layered document), per-format Layouts,
                           server PNG renderer (shared by editor and export)
   storage/ ✚              createStorage(config): S3-compatible client, presigned URLs
-  jobs/ ✚                 createQueue(config): job definitions + payload types (pg-boss)
-docker-compose.yml        add rustfs + worker ✚
+  jobs/                   createRunQueue(env), startRunWorker(env, handlers) (pg-boss)
+docker-compose.yml        web, worker, postgres; rustfs ✚
 ```
 
 Dependencies stay one-way:

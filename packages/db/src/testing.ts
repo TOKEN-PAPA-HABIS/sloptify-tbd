@@ -30,6 +30,7 @@ export async function createTestDatabase() {
 
   return {
     db,
+    url: url.href,
     async drop() {
       await db.$client.end();
       await onServer(`drop database ${name}`);

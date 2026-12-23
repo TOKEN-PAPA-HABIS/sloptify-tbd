@@ -1,10 +1,20 @@
-FROM node:26-slim AS builder
+# Builds two images: the web app (the last stage) and, with `--target worker`, apps/worker.
+FROM node:26-slim AS install
 COPY --from=oven/bun:1.4.5 /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 
 COPY . .
 RUN --mount=type=secret,id=web_env,target=/app/apps/web/.env.local --mount=type=cache,target=/root/.bun/install/cache bun install
 
+# The worker runs from source, so it needs no build.
+FROM oven/bun:1.4.5-slim AS worker
+WORKDIR /app/apps/worker
+ENV NODE_ENV=production
+COPY --from=install /app /app
+USER bun
+CMD ["bun", "src/index.ts"]
+
+FROM install AS builder
 ENV NODE_ENV=production
 RUN --mount=type=secret,id=web_env,target=/app/apps/web/.env.local cd apps/web && bun run build && rm -f .next/standalone/.env* .next/standalone/apps/web/.env*
 # standalone output excludes public/; ensure it exists so the runner copy never fails

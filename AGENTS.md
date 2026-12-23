@@ -9,7 +9,10 @@ Standing context for every agent (Claude Code, Codex, Cursor, Hermes) working in
 | Workspace         | Role                                                                                                         |
 | ----------------- | ------------------------------------------------------------------------------------------------------------ |
 | `apps/web`        | Next.js 16 app. A thin shell for routing, pages, client components and wiring (`services.ts`, `context.ts`). |
-| `packages/api`    | oRPC router and procedures. **All business logic and DB access live here.**                                  |
+| `apps/worker`     | Bun process that runs queued **Agent runs**. Wiring only.                                                    |
+| `packages/api`    | oRPC router and procedures. **All business logic and DB access for the UI live here.**                       |
+| `packages/agent`  | The agent loop, its tools and prompts, and the model registry (AI SDK).                                      |
+| `packages/jobs`   | The pg-boss queue between the web app and the worker.                                                        |
 | `packages/db`     | Drizzle schema, relations and migrations, plus the `createDb(env)` factory.                                  |
 | `packages/auth`   | Better Auth config, exposed as the `createAuth(env, db)` factory.                                            |
 | `packages/ui`     | The design system: tokens in `globals.css` and shadcn components (style `base-mira`, built on **Base UI**).  |
@@ -24,7 +27,7 @@ Scripts live in the root and workspace `package.json` files, so read those for t
 ```sh
 bun install            # also runs varlock codegen (postinstall)
 bun run db:start       # local Postgres 18 via docker compose
-bun run dev            # web on http://localhost:3001
+bun run dev            # web on http://localhost:3001, and the worker
 bun run check          # oxlint, oxfmt --write, /design gallery is complete
 bun run check-types    # tsc across all workspaces
 bun run test           # bun test in every workspace that has tests; needs db:start
@@ -42,7 +45,7 @@ A change is **done** when `bun run check`, `bun run check-types` and `bun run te
 - **Every visible string is translated.** Add it to both `apps/web/src/messages/id.json` and `en.json`, and read it with `next-intl`.
 - **Env goes through Varlock.** Declare variables in `.env.schema` and read them through the generated `ENV`. See `docs/env.md`.
 - **Generated files are regenerated, never hand-edited:**
-  - `apps/web/src/env.ts` and `packages/db/src/env.ts` (`bun run env:generate`)
+  - `src/env.ts` in `apps/web`, `apps/worker` and `packages/db` (`bun run env:generate`)
   - `packages/db/src/schema/auth.ts` (`bun run auth:generate`)
   - `packages/db/src/migrations/*` (`bun run db:generate`)
 - **Next.js 16 differs from your training data.** Before writing Next code, read the relevant guide in `apps/web/node_modules/next/dist/docs/`. `next dev` rewrites `apps/web/AGENTS.md`, so commit that file as it is and keep your own edits out of it.
@@ -54,7 +57,7 @@ A change is **done** when `bun run check`, `bun run check-types` and `bun run te
 Read the doc that matches the area you are touching:
 
 - `docs/product-brief.md`: what the product does, competition rules and deadlines, and product, AI and infrastructure decisions. Read it before you build or change a product feature.
-- `docs/architecture.md`: workspace boundaries, dependency injection, request flow, TypeScript project references.
+- `docs/architecture.md`: workspace boundaries, dependency injection, request flow, how an **Agent run** executes, TypeScript project references. Read it before you touch `packages/agent`, `packages/jobs` or `apps/worker`.
 - `docs/api.md`: adding a procedure or feature end to end, contracts, error codes, placeholder data for screens, tests, server-side data in pages, OpenAPI.
 - `docs/data-model.md`: the domain tables, their relations and the rules behind them (ERD). Read it before you add or change a domain table.
 - `docs/database.md`: schema, relations, migrations, local Postgres.

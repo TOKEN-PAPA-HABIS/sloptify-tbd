@@ -7,8 +7,16 @@ import { appRouter } from "../src/routers/index";
 
 const BETTER_AUTH_URL = "http://localhost:3001";
 
+/** For tests that queue nothing. */
+const noQueue: Context["runs"] = {
+  enqueue: () => Promise.reject(new Error("This test has no queue; pass `runs`")),
+};
+
 /** Signs up a new user and returns a client that calls the procedures as that user. */
-export async function signedInClient(db: Database, context: Pick<Context, "placeholder"> = {}) {
+export async function signedInClient(
+  db: Database,
+  context: Partial<Pick<Context, "placeholder" | "runs">> = {},
+) {
   const auth = createAuth(
     { BETTER_AUTH_URL, BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret" },
     db,
@@ -28,9 +36,9 @@ export async function signedInClient(db: Database, context: Pick<Context, "place
   const session = await auth.api.getSession({ headers: new Headers({ cookie }) });
   if (!session) throw new Error("The test user has no session");
 
-  return createRouterClient(appRouter, { context: { db, session, ...context } });
+  return createRouterClient(appRouter, { context: { db, session, runs: noQueue, ...context } });
 }
 
 export function signedOutClient(db: Database) {
-  return createRouterClient(appRouter, { context: { db, session: null } });
+  return createRouterClient(appRouter, { context: { db, session: null, runs: noQueue } });
 }

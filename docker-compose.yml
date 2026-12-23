@@ -34,6 +34,27 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  # Runs the agent. Without ANTHROPIC_API_KEY in apps/worker/.env it starts, but runs fail.
+  worker:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: worker
+      secrets:
+        - web_env
+    init: true
+    env_file:
+      - path: apps/worker/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/visora
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # The worker waits up to 20 seconds for running jobs before it hands them back.
+    stop_grace_period: 30s
+    restart: unless-stopped
+
   postgres:
     image: postgres:18
     container_name: visora-postgres

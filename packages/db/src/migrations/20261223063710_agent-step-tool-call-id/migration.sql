@@ -1,0 +1,1 @@
+ALTER TABLE "agent_step" ADD COLUMN "tool_call_id" text NOT NULL;
