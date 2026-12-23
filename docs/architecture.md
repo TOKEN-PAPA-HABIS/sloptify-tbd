@@ -20,7 +20,7 @@ Dependencies point one way only, from top to bottom. `db` knows nothing about th
 - **`packages/jobs`** is the queue between the two apps (pg-boss, in the same Postgres, in its own `pgboss` schema that it creates and migrates itself). It exports `createRunQueue(env)` for the sender and `startRunWorker(env, handlers)` for the worker.
 - **`packages/agent`** runs the agent. It exports `createAgent({ db, model, definitions })`, `createAgentModel(env)` and the types to define a kind of **Agent run**.
 - **`packages/storage`** keeps files in S3-compatible object storage (ADR 0013). It exports `createStorage(config)`, `setUpBucket(config, origin)` and, for tests, `createMemoryStorage()` from `@visora/storage/memory`.
-- **`packages/imaging`** is all code that opens an image file (`sharp`). `readUpload(bytes, accepts)` checks an uploaded file and turns an SVG into a PNG.
+- **`packages/imaging`** is all code that opens an image file (`sharp`). `readUpload(bytes, accepts)` checks an uploaded file and turns an SVG into a PNG. `prepareLogo` (`@visora/imaging/logo`) tells which background a logo suits and makes the one-colour version for the other, and `extractPalette` (`@visora/imaging/palette`) measures the main colours. Neither uses AI, and the same files always give the same result.
 - **`packages/fonts`** is the font catalogue: `fonts`, `getFont(id)` and `fontIdSchema`, safe for the browser. `@visora/fonts/fonts.css` gives the fonts to a page, and `fontFiles(id)` from `@visora/fonts/files` gives the same files to a server process that draws text.
 - **`packages/ui`** exports components, hooks, lib helpers and `globals.css` through subpath exports, e.g. `@visora/ui/components/button`.
 - **`apps/web`** composes everything and holds no domain logic.

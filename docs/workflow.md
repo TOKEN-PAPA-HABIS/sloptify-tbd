@@ -4,12 +4,12 @@ How work moves from an idea to a merged PR. Specs and tickets live in GitHub Iss
 
 ## Who does what
 
-| Role                                        | Responsible for                                                                                  |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Product owner and designer (Bima)           | The backlog's content and priorities, Figma, accepting finished features                         |
-| Lead developer and architect (Zacky)        | Specs, issues, data contracts, the agent and worker, deployment, ADRs, reviewing the core        |
-| Full-stack developer (Nawaf), **imaging**   | Storage, backgrounds, Layouts, PNG rendering, cut-outs, colour and contrast checks, the editor   |
-| Full-stack developer (Anggara), **product** | App shell, onboarding, products and Media, approval cards, agent panel, review, export, calendar |
+| Role                                 | Responsible for                                                                                                                                     |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product owner and designer (Bima)    | The backlog's content and priorities, Figma, accepting finished features                                                                            |
+| Lead developer and architect (Zacky) | Specs, issues, data contracts, the agent and worker, storage and imaging, backgrounds, Layouts, PNG rendering, deployment, ADRs, reviewing the core |
+| Full-stack developer (Nawaf)         | The interview summary and the sample brands for the demo; further work as the backlog assigns it                                                    |
+| Full-stack developer (Anggara)       | App shell, onboarding, products and Media, approval cards, agent panel, review, export, calendar                                                    |
 
 ## From backlog to PR
 
