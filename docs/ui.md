@@ -2,7 +2,7 @@
 
 Figma owns the look (`docs/product-brief.md` 6), `packages/ui/src/styles/globals.css` holds it as **tokens**, and the shadcn components (style `base-mira` on **Base UI**) are adapted to those tokens. ADR 0014 records why.
 
-**`/design`** on the dev server is the gallery: every token and shared component in both themes, with when to use it, its Figma name and its code. Look there before you build a screen. Agents can read the same content in `apps/web/src/app/design/`: `catalog.ts` (when to use each component) and `examples/<name>.tsx` (working code to copy). The sign-in and sign-up pages (`apps/web/src/components/auth/`) are the reference for a finished screen: tokens, forms, translations and mobile layout.
+**`/design`** on the dev server and on staging (`docs/deploy.md`) is the gallery: every token and shared component in both themes, with when to use it, its Figma name and its code. Look there before you build a screen. Agents can read the same content in `apps/web/src/app/design/`: `catalog.ts` (when to use each component) and `examples/<name>.tsx` (working code to copy). The sign-in and sign-up pages (`apps/web/src/components/auth/`) are the reference for a finished screen: tokens, forms, translations and mobile layout.
 
 ## Building a screen
 

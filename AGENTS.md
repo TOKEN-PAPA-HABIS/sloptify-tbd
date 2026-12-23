@@ -60,6 +60,7 @@ Read the doc that matches the area you are touching:
 - `docs/auth.md`: sessions on the server and client, protected procedures, regenerating the auth schema.
 - `docs/ui.md`: the design system. Read it before you build a screen from Figma, use a token, add a component, write a form or add UI text.
 - `docs/env.md`: adding or changing environment variables.
+- `docs/deploy.md`: the staging site: updating it, its settings and its containers.
 - `docs/workflow.md`: team roles, how backlog rows become issues, the skill pipeline, branches, commits, PRs, and the pre-PR checklist.
 - `docs/known-gaps.md`: what is missing or stale. Check it before assuming something exists.
 - `docs/adr/`: recorded decisions. Read the ADRs in your area before you change direction.
