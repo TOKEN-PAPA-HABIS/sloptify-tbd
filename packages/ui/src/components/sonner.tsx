@@ -1,14 +1,14 @@
 "use client";
 
+import { useTheme } from "next-themes";
+import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
   CircleCheckIcon,
   InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
   TriangleAlertIcon,
+  CircleXIcon,
+  Loader2Icon,
 } from "lucide-react";
-import { useTheme } from "next-themes";
-import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
@@ -18,23 +18,23 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       icons={{
-        success: <CircleCheckIcon className="size-4" />,
-        info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
-        error: <OctagonXIcon className="size-4" />,
-        loading: <Loader2Icon className="size-4 animate-spin" />,
+        success: <CircleCheckIcon className="size-3.5 text-success-solid" />,
+        info: <InfoIcon className="size-3.5 text-info-solid" />,
+        warning: <TriangleAlertIcon className="size-3.5 text-warning-solid" />,
+        error: <CircleXIcon className="size-3.5 text-danger-solid" />,
+        loading: <Loader2Icon className="size-3.5 animate-spin text-primary-accent" />,
       }}
-      style={
-        {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
-        } as React.CSSProperties
-      }
       toastOptions={{
+        unstyled: true,
         classNames: {
-          toast: "cn-toast",
+          toast:
+            "flex w-(--width) items-start gap-2.5 rounded-lg border bg-popover px-3 py-2.5 font-sans text-xs text-popover-foreground shadow-lg",
+          icon: "relative mt-px size-3.5 shrink-0",
+          content: "flex min-w-0 flex-1 flex-col gap-0.5",
+          title: "font-medium",
+          description: "text-muted-foreground",
+          actionButton: "shrink-0 font-medium text-link",
+          cancelButton: "shrink-0 font-medium text-muted-foreground",
         },
       }}
       {...props}

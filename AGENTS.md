@@ -12,7 +12,7 @@ Standing context for every agent (Claude Code, Codex, Cursor, Hermes) working in
 | `packages/api`    | oRPC router and procedures. **All business logic and DB access live here.**                                  |
 | `packages/db`     | Drizzle schema, relations and migrations, plus the `createDb(env)` factory.                                  |
 | `packages/auth`   | Better Auth config, exposed as the `createAuth(env, db)` factory.                                            |
-| `packages/ui`     | Shared shadcn primitives (style `base-lyra`, built on **Base UI**) and `globals.css`.                        |
+| `packages/ui`     | The design system: tokens in `globals.css` and shadcn components (style `base-mira`, built on **Base UI**).  |
 | `packages/config` | Shared `tsconfig.base.json`.                                                                                 |
 
 Read `docs/architecture.md` before you add a workspace, move code between packages, or change how packages depend on each other.
@@ -36,7 +36,9 @@ A change is **done** when `bun run check` and `bun run check-types` both pass an
 - **Bun only.** Use `bun add` and `bun x`. A dependency shared by more than one workspace gets its version in the root `workspaces.catalog` and is referenced as `"catalog:"`.
 - **Logic lives in `packages/api`.** Every read and write from the UI goes through an oRPC procedure. Server actions are not used in this repo. Pages that need server-side data follow `docs/api.md`.
 - **Schema changes ship as migrations.** Run `db:generate`, commit the generated migration, then run `db:migrate`. `db:push` is for throwaway local experiments only, and a merged migration is never edited. See `docs/database.md`.
-- **UI is Base UI, not Radix.** Compose with the `render` prop (`<DropdownMenuTrigger render={<Button />}>`), never `asChild`. See `docs/ui.md`.
+- **UI is Base UI, not Radix.** Compose with the `render` prop (`<DropdownMenuTrigger render={<Button />}>`), never `asChild`.
+- **Style with design tokens.** Colours, text sizes and radii come from `packages/ui/src/styles/globals.css`, which follows Figma. Tailwind's own palette and scale are removed, so `bg-red-500` or `text-3xl` silently does nothing, and `text-xs` is 11 px. Build from `packages/ui` components, and read `docs/ui.md` before you write any UI.
+- **Every visible string is translated.** Add it to both `apps/web/src/messages/id.json` and `en.json`, and read it with `next-intl`.
 - **Env goes through Varlock.** Declare variables in `.env.schema` and read them through the generated `ENV`. See `docs/env.md`.
 - **Generated files are regenerated, never hand-edited:**
   - `apps/web/src/env.ts` and `packages/db/src/env.ts` (`bun run env:generate`)
@@ -56,7 +58,7 @@ Read the doc that matches the area you are touching:
 - `docs/data-model.md`: the domain tables, their relations and the rules behind them (ERD). Read it before you add or change a domain table.
 - `docs/database.md`: schema, relations, migrations, local Postgres.
 - `docs/auth.md`: sessions on the server and client, protected procedures, regenerating the auth schema.
-- `docs/ui.md`: adding shadcn components, Base UI composition, styling and theming.
+- `docs/ui.md`: the design system. Read it before you build a screen from Figma, use a token, add a component, write a form or add UI text.
 - `docs/env.md`: adding or changing environment variables.
 - `docs/workflow.md`: team roles, how backlog rows become issues, the skill pipeline, branches, commits, PRs, and the pre-PR checklist.
 - `docs/known-gaps.md`: what is missing or stale. Check it before assuming something exists.

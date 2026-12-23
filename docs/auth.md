@@ -4,18 +4,22 @@ Better Auth `1.7.30`, with email and password enabled, the Drizzle adapter (rela
 
 ## Getting the session
 
-| Where                     | How                                                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| oRPC procedure            | `context.session`. Use `protectedProcedure` when a user is required.                                         |
-| Server component / layout | `await auth.api.getSession({ headers: await headers() })`, then `redirect("/login")` if there is no session. |
-| Client component          | `authClient.useSession()` from `apps/web/src/lib/auth-client.ts`.                                            |
-| Type                      | `Session` from `@visora/auth` (server), `typeof authClient.$Infer.Session` (client).                         |
+| Where                     | How                                                                                                            |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| oRPC procedure            | `context.session`. Use `protectedProcedure` when a user is required.                                           |
+| Server component / layout | `await auth.api.getSession({ headers: await headers() })`, then `redirect("/sign-in")` if there is no session. |
+| Client component          | `authClient.useSession()` from `apps/web/src/lib/auth-client.ts`.                                              |
+| Type                      | `Session` from `@visora/auth` (server), `typeof authClient.$Infer.Session` (client).                           |
 
 Authorization (who may touch which row) is checked inside procedures, against `context.session.user.id`. Hiding UI is not an authorization check.
 
+## Pages
+
+`app/(auth)/layout.tsx` sends signed-in users to `/home`, and `app/(app)/layout.tsx` sends guests to `/sign-in`. Put every page that needs a user under `(app)`.
+
 ## User preferences
 
-`displayLanguage` and `contentLanguage` (`"id" | "en"`, default `"id"`) are `additionalFields`, so they arrive with `session.user`. Change them with Better Auth's `update-user` endpoint, which validates the value. `authClient` does not infer them yet: add the `inferAdditionalFields` client plugin with the Settings page.
+`displayLanguage` and `contentLanguage` (`"id" | "en"`, default `"id"`) are `additionalFields`, so they arrive with `session.user`. Change them with `authClient.updateUser`, which validates the value; `authClient` infers both fields from the server config. The page language itself is read from the `visora_locale` cookie, so after changing `displayLanguage` also call `saveLocale` (`apps/web/src/i18n/locale.ts`) and refresh the router.
 
 ## Changing the auth config
 
