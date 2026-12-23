@@ -2,7 +2,7 @@
 
 Figma owns the look (`docs/product-brief.md` 6), `packages/ui/src/styles/globals.css` holds it as **tokens**, and the shadcn components (style `base-mira` on **Base UI**) are adapted to those tokens. ADR 0014 records why.
 
-**`/design`** on the dev server shows every token and component in both themes. Look there before you build a screen. The sign-in and sign-up pages (`apps/web/src/components/auth/`) are the reference for a finished screen: tokens, forms, translations and mobile layout.
+**`/design`** on the dev server is the gallery: every token and shared component in both themes, with when to use it, its Figma name and its code. Look there before you build a screen. Agents can read the same content in `apps/web/src/app/design/`: `catalog.ts` (when to use each component) and `examples/<name>.tsx` (working code to copy). The sign-in and sign-up pages (`apps/web/src/components/auth/`) are the reference for a finished screen: tokens, forms, translations and mobile layout.
 
 ## Building a screen
 
@@ -43,24 +43,24 @@ Our names are shadcn's, and two of them collide with Figma's. **Figma `text/mute
 
 ### Type, radius, size and shadow
 
-| Class                | Size / line (px) | Use                                              |
-| -------------------- | ---------------- | ------------------------------------------------ |
-| `text-3xs`           | 9 / 12           | Tiny labels                                      |
-| `text-2xs`           | 10 / 14          | Dense rows, hints                                |
-| `text-xs`            | 11 / 16          | **Base text**; panel titles add `font-semibold`  |
-| `text-sm`            | 13 / 22          | Body text on pages with room, such as empty Home |
-| `text-base`          | 15 / 24          | Lead paragraph                                   |
-| `text-lg`, `text-xl` | 20 / 28, 24 / 32 | Page titles                                      |
-| `text-2xl`           | 32 / 40          | Brand panel headline                             |
+| Class                | Size / line (px) | Use                                                         |
+| -------------------- | ---------------- | ----------------------------------------------------------- |
+| `text-3xs`           | 9 / 12           | Captions, field hints                                       |
+| `text-2xs`           | 10 / 14          | Supporting text, badges, dense rows                         |
+| `text-xs`            | 11 / 16          | **Base text**; panel titles add `font-semibold`             |
+| `text-sm`            | 13 / 22          | Card and dialog titles (`font-semibold`), opening paragraph |
+| `text-base`          | 15 / 24          | Section titles (`font-semibold`)                            |
+| `text-lg`, `text-xl` | 20 / 28, 24 / 32 | Page titles                                                 |
+| `text-2xl`           | 32 / 40          | Brand panel headline                                        |
 
 - **Radius:** `rounded-sm` 4 (badges, menu items), `rounded-md` 5 (controls), `rounded-lg` 8 (cards, menus), `rounded-xl` 13 (dialogs). Figma calls 5, 8 and 13 `sm`, `md` and `lg`, so match by number.
 - **Control height:** 32 px by default, 24 px (`size="sm"`) in panels and toolbars. Rows are 32 px, asset rows 28 px.
 - **Icons:** Lucide at `size-3.5` (14 px). `globals.css` sets the 1.25 px stroke, so leave `strokeWidth` alone.
-- **Shadow:** only on elements that float (`shadow-md` menus, `shadow-lg` dialogs and toasts). Cards use a border.
+- **Shadow:** only on elements that float; menus, dialogs and toasts use `shadow-lg`. Cards use a border.
 
 ### Adding or changing a token
 
-Figma changes first (Bima owns it). Then edit `globals.css` in three places: `:root`, `.dark` and `@theme inline`, with the Figma variable in a comment. Update the table above and `/design`.
+Figma changes first (Bima owns it). Then edit `globals.css` in three places: `:root`, `.dark` and `@theme inline`, with the Figma variable in a comment on the `:root` line. `/design` reads its swatches from that block. Update the table above.
 
 ## Components
 
@@ -82,6 +82,8 @@ One `default` button per view: the action the user came for.
 
 Most training data assumes Radix. Base UI composes through `render`: `<DropdownMenuTrigger render={<Button variant="outline" />}>`. It has no `asChild`. Read the component source before you use it in a new way.
 
+A shared component that gets passed to `render` needs `"use client"`, as `button.tsx` has. Without it, a server component renders the button before the trigger adds its label, and the button comes out empty.
+
 ### Adding a component
 
 | Kind                                | Location                      | Add with                                                    |
@@ -91,7 +93,8 @@ Most training data assumes Radix. Base UI composes through `render`: `<DropdownM
 
 1. Check `packages/ui/src/components/` first. Answer **no** when the CLI offers to overwrite an existing file: those are adapted to Figma.
 2. Adapt the new file to the tokens. Stock `mira` assumes Tailwind's defaults, so go through every class: colours map to a token above, `dark:` overrides go (the tokens already switch), text and radius use our scale, and fixed English text such as "Close" becomes a prop.
-3. Compare it with the Figma page "Components" in both themes, and add it to `apps/web/src/app/design/gallery.tsx`.
+3. Add it to the gallery: an entry in `apps/web/src/app/design/catalog.ts` and `examples/<name>.tsx`, named after the component's file. The example shows every variant, and the page displays its source, so write it as code to copy. `bun run check` fails while either is missing.
+4. Compare it with the Figma page "Komponen" on `/design`, in both themes.
 
 `packages/ui` has no translations and no data access. Text comes in through props.
 
@@ -105,7 +108,7 @@ TanStack Form with a Zod schema, `revalidateLogic()` (validate on submit, then l
 
 ## Text and languages
 
-`next-intl`, with no locale in the URL (ADR 0009). Indonesian is the source; copy rules are in brief 6.5.
+`next-intl`, with no locale in the URL (ADR 0009). Indonesian is the source; copy rules are in brief 6.5. `/design` is for developers, so it is English only.
 
 - Messages live in `apps/web/src/messages/id.json` and `en.json`. **Add each key to both files in the same change.** Keys are typed from `id.json`, and `check-types` fails when `en.json` lacks one.
 - Client and synchronous server components use `useTranslations("auth")`; async server components and `generateMetadata` use `await getTranslations("auth")`.

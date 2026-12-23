@@ -1,3 +1,7 @@
+"use client";
+
+// A client component, so a trigger in a server component can pass it to `render` and keep its label.
+
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";

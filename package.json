@@ -49,7 +49,8 @@
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "auth:generate": "cd apps/web && bun run auth:generate",
-    "check": "oxlint && oxfmt --write",
+    "check": "oxlint && oxfmt --write && bun run check:gallery",
+    "check:gallery": "bun apps/web/scripts/check-design-gallery.ts",
     "prepare": "husky"
   },
   "dependencies": {
