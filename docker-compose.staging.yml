@@ -52,7 +52,7 @@ services:
     stop_grace_period: 30s
     restart: unless-stopped
 
-  # Applies new migrations, then stops. The web and worker containers wait for it.
+  # Applies new migrations and creates the storage bucket, then stops. The web and worker containers wait for it.
   migrate:
     build:
       context: .
@@ -60,12 +60,13 @@ services:
       target: builder
       secrets:
         - web_env
-    working_dir: /app/packages/db
-    command: ["bun", "run", "db:migrate"]
+    command: ["sh", "-c", "(cd packages/db && bun run db:migrate) && bun run storage:setup"]
     env_file:
       - apps/web/.env
     depends_on:
       postgres:
+        condition: service_healthy
+      rustfs:
         condition: service_healthy
     restart: "no"
 
@@ -85,8 +86,27 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # Caddy publishes this port as the storage subdomain; browsers upload and load images there.
+  rustfs:
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:?set it in .env next to this file}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:?set it in .env next to this file}
+      RUSTFS_CONSOLE_ENABLE: "false"
+    ports:
+      - "127.0.0.1:3102:9000"
+    volumes:
+      - rustfs_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
 volumes:
   postgres_data:
+  rustfs_data:
 
 secrets:
   web_env:

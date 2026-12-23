@@ -17,8 +17,11 @@ services:
       BETTER_AUTH_URL: http://localhost:3001
       CORS_ORIGIN: http://localhost:3001
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/visora
+      S3_ENDPOINT: http://rustfs:9000
     depends_on:
       postgres:
+        condition: service_healthy
+      rustfs:
         condition: service_healthy
     healthcheck:
       test:
@@ -73,8 +76,27 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # Object storage for uploads and renders (ADR 0013). `bun run storage:start` also creates the bucket.
+  rustfs:
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:-visora}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:-visora-local-secret}
+      RUSTFS_CONSOLE_ENABLE: "false"
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - rustfs_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
 volumes:
   visora_postgres_data:
+  rustfs_data:
 
 # BuildKit makes these available only while install/build commands run.
 secrets:

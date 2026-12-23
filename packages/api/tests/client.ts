@@ -1,6 +1,7 @@
 import { createRouterClient } from "@orpc/server";
 import { createAuth } from "@visora/auth";
 import type { Database } from "@visora/db";
+import { createMemoryStorage } from "@visora/storage/memory";
 
 import type { Context } from "../src/context";
 import { appRouter } from "../src/routers/index";
@@ -15,7 +16,7 @@ const noQueue: Context["runs"] = {
 /** Signs up a new user and returns a client that calls the procedures as that user. */
 export async function signedInClient(
   db: Database,
-  context: Partial<Pick<Context, "placeholder" | "runs">> = {},
+  context: Partial<Pick<Context, "placeholder" | "runs" | "storage">> = {},
 ) {
   const auth = createAuth(
     { BETTER_AUTH_URL, BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret" },
@@ -36,9 +37,13 @@ export async function signedInClient(
   const session = await auth.api.getSession({ headers: new Headers({ cookie }) });
   if (!session) throw new Error("The test user has no session");
 
-  return createRouterClient(appRouter, { context: { db, session, runs: noQueue, ...context } });
+  return createRouterClient(appRouter, {
+    context: { db, session, runs: noQueue, storage: createMemoryStorage(), ...context },
+  });
 }
 
 export function signedOutClient(db: Database) {
-  return createRouterClient(appRouter, { context: { db, session: null, runs: noQueue } });
+  return createRouterClient(appRouter, {
+    context: { db, session: null, runs: noQueue, storage: createMemoryStorage() },
+  });
 }

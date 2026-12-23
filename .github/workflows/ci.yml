@@ -27,6 +27,20 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Matches docker-compose.yml; packages/storage tests create their own bucket on it.
+      rustfs:
+        image: rustfs/rustfs:1.1.0
+        env:
+          RUSTFS_ACCESS_KEY: visora
+          RUSTFS_SECRET_KEY: visora-local-secret
+          RUSTFS_CONSOLE_ENABLE: "false"
+        ports:
+          - 9000:9000
+        options: >-
+          --health-cmd "curl -fsS http://localhost:9000/health"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

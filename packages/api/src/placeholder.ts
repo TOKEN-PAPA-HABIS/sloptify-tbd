@@ -1,6 +1,4 @@
 import { ORPCError } from "@orpc/server";
-import type { Session } from "@visora/auth";
-import type { Database } from "@visora/db";
 import { z } from "zod";
 
 import { type AgentRunProgress, brandKitTools } from "./contracts/agent-run";
@@ -9,19 +7,14 @@ import {
   type BrandKit,
   type BrandKitState,
   MAX_REREADS_PER_DAY,
-  missingFiles,
   missingParts,
 } from "./contracts/brand-kit";
 import type { MediaFile } from "./contracts/media";
-import { findBrand } from "./routers/brand";
 
-// Fake onboarding data, so screens can be built before uploads (#20) and the agent (#28) exist.
-// Nothing here is saved. Those issues replace the procedures that use this file, then delete it.
+// Fake onboarding data, so screens can be built before the agent (#28) exists. Nothing here is
+// saved. That issue replaces the procedures that use this file, then deletes it.
 
 export const placeholderSchema = z.enum([
-  "no_brand",
-  "files_missing",
-  "files_ready",
   "reading",
   "ready",
   "font_missing",
@@ -31,16 +24,13 @@ export const placeholderSchema = z.enum([
   "failed",
   "approved",
 ]);
-type Placeholder = z.infer<typeof placeholderSchema>;
 
-type PlaceholderContext = { db: Database; session: Session; placeholder?: string };
-
-async function chosen(context: PlaceholderContext): Promise<Placeholder> {
-  if (!context.placeholder) return (await findBrand(context)) ? "files_missing" : "no_brand";
-  const parsed = placeholderSchema.safeParse(context.placeholder);
+/** `name` comes from a cookie, so it can be anything. */
+function parse(name: string): z.infer<typeof placeholderSchema> {
+  const parsed = placeholderSchema.safeParse(name);
   if (parsed.success) return parsed.data;
   throw new ORPCError("BAD_REQUEST", {
-    message: `Unknown placeholder "${context.placeholder}". Use one of: ${placeholderSchema.options.join(", ")}`,
+    message: `Unknown placeholder "${name}". Use one of: ${placeholderSchema.options.join(", ")}`,
   });
 }
 
@@ -69,41 +59,6 @@ function logo(id: number, kind: MediaKind, color: string): MediaFile {
 const uploadedLogo = () => logo(1, "logo", "#2B1B12");
 const logoForDark = () => logo(2, "logo_variant", "#F5E6CC");
 
-function pastPosts(count: number): MediaFile[] {
-  const colors = ["#2B1B12", "#6B4226", "#E8833A"];
-  return Array.from({ length: count }, (_, index) => ({
-    id: uuid(10 + index),
-    kind: "past_post",
-    mime: "image/jpeg",
-    width: 1080,
-    height: 1350,
-    sizeBytes: 812_400,
-    url: svg(
-      1080,
-      1350,
-      `<rect width="1080" height="1350" fill="${colors[index % colors.length]}"/><text x="80" y="700" font-family="serif" font-size="140" fill="#F5E6CC">Kopi ${index + 1}</text>`,
-    ),
-    createdAt: now(),
-  }));
-}
-
-export async function files(context: PlaceholderContext, kind: MediaKind): Promise<MediaFile[]> {
-  const state = await chosen(context);
-  if (state === "no_brand") return [];
-  if (kind === "logo") return [uploadedLogo()];
-  if (kind === "past_post") return pastPosts(state === "files_missing" ? 1 : 8);
-  if (kind === "logo_variant" && !["files_missing", "files_ready"].includes(state)) {
-    return [logoForDark()];
-  }
-  return [];
-}
-
-export function uploadedFile(uploadId: string): MediaFile {
-  const [kind, id] = uploadId.split(":");
-  const file = kind === "past_post" ? pastPosts(1)[0]! : uploadedLogo();
-  return { ...file, kind: kind as MediaKind, id: id! };
-}
-
 const palette: Palette = {
   mainBackground: { hex: "#2B1B12", name: "Espresso", share: 42 },
   secondaryBackground: { hex: "#6B4226", name: "Kopi", share: 21 },
@@ -127,8 +82,8 @@ export function brandKit(parts: Partial<BrandKit> = {}): BrandKit {
       emoji: "1–2 per caption, tidak di judul",
       avoid: ["Huruf kapital semua, kecuali angka diskon"],
     },
-    logoDark: logoForDark(),
-    logoLight: uploadedLogo(),
+    logoOnDark: logoForDark(),
+    logoOnLight: uploadedLogo(),
     missing: [],
     approvedAt: null,
     ...parts,
@@ -165,8 +120,7 @@ export function run(status: AgentRunProgress["status"]): AgentRunProgress {
   };
 }
 
-export async function brandKitState(context: PlaceholderContext): Promise<BrandKitState> {
-  const state = await chosen(context);
+export function brandKitState(name: string): BrandKitState {
   const review = (kit: BrandKit, rereadsLeft = MAX_REREADS_PER_DAY): BrandKitState => ({
     state: "review",
     pastPostCount: 8,
@@ -175,32 +129,21 @@ export async function brandKitState(context: PlaceholderContext): Promise<BrandK
     rereadsLeft,
   });
 
-  switch (state) {
-    case "no_brand":
-      return { state: "profile" };
-    case "files_missing":
-    case "files_ready": {
-      const pastPostCount = state === "files_missing" ? 1 : 8;
-      return {
-        state: "upload",
-        pastPostCount,
-        missing: missingFiles({ hasLogo: true, pastPostCount }),
-      };
-    }
+  switch (parse(name)) {
     case "reading":
       return {
         state: "reading",
         pastPostCount: 8,
         run: run("running"),
         stage: "extract_palette",
-        found: { logoDark: logoForDark(), logoLight: uploadedLogo(), colors: null },
+        found: { logoOnDark: logoForDark(), logoOnLight: uploadedLogo(), colors: null },
       };
     case "ready":
       return review(brandKit());
     case "font_missing":
       return review(brandKit({ fonts: { heading: null, body: "plus-jakarta-sans" } }));
     case "logo_missing":
-      return review(brandKit({ logoDark: null }));
+      return review(brandKit({ logoOnDark: null }));
     case "no_rereads":
       return review(brandKit({ version: 4 }), 0);
     case "paused":

@@ -13,8 +13,8 @@ const domainRelations = defineRelations(schema, (r) => ({
   },
   brandKit: {
     brand: r.one.brand({ from: r.brandKit.brandId, to: r.brand.id, optional: false }),
-    logoDark: r.one.media({ from: r.brandKit.logoDarkMediaId, to: r.media.id }),
-    logoLight: r.one.media({ from: r.brandKit.logoLightMediaId, to: r.media.id }),
+    logoOnDark: r.one.media({ from: r.brandKit.logoOnDarkMediaId, to: r.media.id }),
+    logoOnLight: r.one.media({ from: r.brandKit.logoOnLightMediaId, to: r.media.id }),
     campaigns: r.many.campaign(),
     approvals: r.many.approval(),
   },

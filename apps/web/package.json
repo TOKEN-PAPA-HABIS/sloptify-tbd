@@ -8,6 +8,7 @@
     "check-types": "tsc -b ../../packages/api && tsc --noEmit",
     "start": "next start",
     "env:generate": "varlock codegen",
+    "storage:setup": "bun scripts/set-up-storage.ts",
     "auth:generate": "varlock run -- bun x auth@latest generate --config src/services.ts --output ../../packages/db/src/schema/auth.ts --yes"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "@visora/auth": "workspace:*",
     "@visora/db": "workspace:*",
     "@visora/jobs": "workspace:*",
+    "@visora/storage": "workspace:*",
     "@visora/ui": "workspace:*",
     "babel-plugin-react-compiler": "^1.0.0",
     "better-auth": "catalog:",

@@ -71,8 +71,8 @@ async function addProposal(brandId: string, heading: string | null = "fraunces")
       },
       fonts: { heading, body: "inter" },
       tone: { tone: "Hangat", address: "kamu", emoji: "jarang", avoid: [] },
-      logoDarkMediaId: logo!.id,
-      logoLightMediaId: logo!.id,
+      logoOnDarkMediaId: logo!.id,
+      logoOnLightMediaId: logo!.id,
     })
     .returning();
   const [pending] = await db

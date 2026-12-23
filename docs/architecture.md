@@ -6,11 +6,11 @@
 apps/web ─────► @visora/api, @visora/ui
 apps/worker ──► @visora/agent, @visora/jobs
 
-@visora/api ──► @visora/auth, @visora/jobs
+@visora/api ──► @visora/auth, @visora/jobs, @visora/storage, @visora/imaging
 @visora/auth, @visora/agent, @visora/jobs ──► @visora/db
 ```
 
-The apps also import `auth`, `jobs` and `db` directly, only to wire them. Every workspace extends the tsconfig of `@visora/config`.
+The apps also import `auth`, `jobs` and `db` directly, only to wire them. `storage` and `imaging` depend on nothing internal, so the worker can use them too. Every workspace extends the tsconfig of `@visora/config`.
 
 Dependencies point one way only, from top to bottom. `db` knows nothing about the packages above it, and `ui` knows nothing about data. `api` and `agent` do not know each other: they meet in the database and the queue, so the web app never loads the AI SDK.
 
@@ -19,6 +19,8 @@ Dependencies point one way only, from top to bottom. `db` knows nothing about th
 - **`packages/api`** exports `publicProcedure` and `protectedProcedure` from `src/index.ts`, the `Context` type from `src/context.ts`, the Zod contracts from `src/contracts/`, and `appRouter`, `AppRouter` and `AppRouterClient` from `src/routers/index.ts`.
 - **`packages/jobs`** is the queue between the two apps (pg-boss, in the same Postgres, in its own `pgboss` schema that it creates and migrates itself). It exports `createRunQueue(env)` for the sender and `startRunWorker(env, handlers)` for the worker.
 - **`packages/agent`** runs the agent. It exports `createAgent({ db, model, definitions })`, `createAgentModel(env)` and the types to define a kind of **Agent run**.
+- **`packages/storage`** keeps files in S3-compatible object storage (ADR 0013). It exports `createStorage(config)`, `setUpBucket(config, origin)` and, for tests, `createMemoryStorage()` from `@visora/storage/memory`.
+- **`packages/imaging`** is all code that opens an image file (`sharp`). `readUpload(bytes, accepts)` checks an uploaded file and turns an SVG into a PNG.
 - **`packages/ui`** exports components, hooks, lib helpers and `globals.css` through subpath exports, e.g. `@visora/ui/components/button`.
 - **`apps/web`** composes everything and holds no domain logic.
 - **`apps/worker`** is a small Bun process that wires `jobs` to `agent`. It is the only place with a model API key.
@@ -27,9 +29,9 @@ Dependencies point one way only, from top to bottom. `db` knows nothing about th
 
 Shared packages never read env or create singletons. The app owns configuration and wiring:
 
-1. `apps/web/src/services.ts` builds the singletons: `db = createDb(ENV)`, `auth = createAuth(ENV, db)`, `runs = createRunQueue(ENV)`. `apps/worker/src/index.ts` does the same for the worker.
-2. `apps/web/src/context.ts` builds the oRPC `Context` for each request: `{ db, session, runs }`.
-3. Procedures in `packages/api` receive `db`, `session` and `runs` only through `context`.
+1. `apps/web/src/services.ts` builds the singletons: `db = createDb(ENV)`, `auth = createAuth(ENV, db)`, `runs = createRunQueue(ENV)`, `storage = createStorage(ENV)`. `apps/worker/src/index.ts` does the same for the worker.
+2. `apps/web/src/context.ts` builds the oRPC `Context` for each request: `{ db, session, runs, storage }`.
+3. Procedures in `packages/api` receive `db`, `session`, `runs` and `storage` only through `context`.
 
 New packages follow the same shape. Export a `createX(config, deps)` factory plus a narrow config type (for example `DatabaseConfig` or `AuthConfig`), and wire it in the app that needs it.
 
@@ -39,6 +41,23 @@ New packages follow the same shape. Export a `createX(config, deps)` factory plu
 - **OpenAPI:** the same router is served as REST, with a reference UI, under `/api/rpc/api-reference`.
 - **Auth:** `/api/auth/*` is Better Auth's own handler (`app/api/auth/[...all]/route.ts`).
 - **Server components:** they read the session with `auth.api.getSession({ headers: await headers() })` for gating. For data, see `docs/api.md` → "Server-side data".
+
+## Files
+
+The browser talks to the storage server directly; files never pass through a Next.js request body.
+
+```
+media.requestUpload   → a signed link to tmp/<brand>/<kind>/<id>, for exactly one type and size
+browser               → PUT to that link
+media.completeUpload  → check the real content, write brands/<brand>/<kind>/<id>.<ext>,
+                        add the media row, delete the temporary file
+```
+
+- **The bucket is private.** Rows store keys; every response signs a new link. A view link stays the same for half an hour, so a polling page does not load its images again.
+- **Two addresses:** the app uses `S3_ENDPOINT`, and links are signed for `S3_PUBLIC_ENDPOINT`, because a link works only for the host it was signed for.
+- **A file never changes under its key.** Store a changed file under a new key, because browsers cache the old one.
+- **Uploads nobody completes** are deleted by the storage server after about a day (the `tmp/` rule in `setUpBucket`).
+- Never serve an SVG that a user uploaded: it can carry scripts.
 
 ## Agent runs
 
@@ -65,7 +84,7 @@ To add a kind of run, write a `RunDefinition` (instructions, first messages, too
 
 ## TypeScript project references
 
-`api`, `auth`, `agent`, `jobs` and `db` are composite projects that export `.ts` source directly. `apps/web` references `packages/api`, and its `build` and `check-types` scripts run `tsc -b ../../packages/api` first; `apps/worker` does the same with `agent` and `jobs`. A type error inside a package therefore surfaces as a failure of the app's checks too, so read the first error in the output.
+`api`, `auth`, `agent`, `jobs`, `storage`, `imaging` and `db` are composite projects that export `.ts` source directly. `apps/web` references `packages/api`, and its `build` and `check-types` scripts run `tsc -b ../../packages/api` first; `apps/worker` does the same with `agent` and `jobs`. A type error inside a package therefore surfaces as a failure of the app's checks too, so read the first error in the output.
 
 Path aliases in `apps/web`:
 

@@ -44,8 +44,8 @@ erDiagram
     enum source "agent, user"
     jsonb palette "role to hex, name, share"
     jsonb fonts "heading, body"
-    uuid logo_dark_media_id FK
-    uuid logo_light_media_id FK
+    uuid logo_on_dark_media_id FK
+    uuid logo_on_light_media_id FK
     jsonb tone "tone, address, emoji, avoid"
     timestamp approved_at
   }
@@ -73,7 +73,8 @@ erDiagram
 - `brand_kit.palette` has exactly one colour per role: `mainBackground`, `secondaryBackground`, `accent`, `headingOnDark`, `lightBackground`. **Layouts** and the **Brand check** look a colour up by its role. `share` is the percentage measured in the brand's files, and null for a colour the user chose.
 - `brand_kit.fonts` holds font catalogue ids. A font is null while a proposed kit still needs the user to choose it.
 - `brand_kit` rows are versions (ADR 0005). `status = proposed` is waiting for its **Approval**, and the user's changes are saved on that row; an approved version never changes; a version with `source = user` is created `approved`. The active kit is the brand's highest approved `version`.
-- `logo` is the one file the seller uploaded for the agent to read. `logo_variant` is a logo made or uploaded for one background only. A kit's two logos can be of either kind.
+- `logo` is the one file the seller uploaded for the agent to read. `logo_variant` is a logo made or uploaded for one background only. A kit's two logos can be of either kind. A new `logo` replaces the old one; an old one that a kit version uses becomes a `logo_variant`, so a brand always has at most one `logo`.
+- `brand_kit.logo_on_dark_media_id` is the logo to put **on a dark background**, and `logo_on_light_media_id` the one for a light background. The names are about the design, not the colour of the logo or the app theme.
 - `media` holds uploads and the PNG render of every **Asset version** (`kind = asset_render`), because the Media page lists both. `cutout_key` is the product photo with its background removed.
 - A **Product** is a product photo plus a name and an optional price, so `product.photo_media_id` is unique.
 - `user.display_language` and `user.content_language` are Better Auth `additionalFields`, read with the session. There is no preference table. They are declared in `createAuth`; both default to `id`.

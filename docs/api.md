@@ -47,21 +47,22 @@ In the client, `isDefinedError(error)` from `@orpc/client` narrows it, and then 
 
 ## Placeholder data
 
-Until uploads (#20) and the brand kit run (#28) exist, `media` and `brandKit` return fake data from `packages/api/src/placeholder.ts` and save nothing. `brand` is real. `approval` and `agentRun` are real too, but follow the fake data while you have chosen a state, because the ids in it do not exist in the database. To choose a state in local development, run this in the browser console and reload:
+Until the brand kit run (#28) exists, `brandKit` returns fake data from `packages/api/src/placeholder.ts` for everything after the uploads, and saves nothing. `brand` and `media` are real, so without a chosen state you go through steps 1 and 2 with your own data. `approval` and `agentRun` follow the fake data while you have chosen a state, because the ids in it do not exist in the database. To choose a state in local development, run this in the browser console and reload:
 
 ```js
 document.cookie = "visora-placeholder=reading; path=/";
 ```
 
-The states are `no_brand`, `files_missing`, `files_ready`, `reading`, `ready`, `font_missing`, `logo_missing`, `no_rereads`, `paused`, `failed` and `approved`. Without the cookie, and always outside local development, the state is `no_brand` or `files_missing`, depending on whether the user has a brand. A mutation does not move the state on: change the cookie to see the next screen.
+The states are `reading`, `ready`, `font_missing`, `logo_missing`, `no_rereads`, `paused`, `failed` and `approved`. The cookie works only in local development. A mutation does not move the state on: change the cookie to see the next screen. Without the cookie, starting to read real files answers `NOT_IMPLEMENTED`.
 
 ## Tests
 
-`bun run test` needs the local Postgres (`bun run db:start`). Tests call the procedures as a signed-in user, against a real database: see `packages/api/tests/brand.test.ts`.
+`bun run test` needs the local Postgres and object storage (`bun run db:start` and `bun run storage:start`). Tests call the procedures as a signed-in user, against a real database: see `packages/api/tests/brand.test.ts`.
 
 - `createTestDatabase()` from `@visora/db/testing` makes a migrated database for one test file and drops it afterwards. Your development data is never touched.
 - `signedInClient(db)` from `packages/api/tests/client.ts` signs up a new user and returns a client for that user. Call it twice to test that one user cannot reach another's data.
 - A procedure that queues an **Agent run** needs a queue: `signedInClient(db, { runs })`, as in `packages/api/tests/agent-run.test.ts`. No worker runs in tests, so the job stays queued.
+- Files go to `createMemoryStorage()` from `@visora/storage/memory`. Pass your own as `signedInClient(db, { storage })` to upload a file or look at what is stored, as in `packages/api/tests/media.test.ts`.
 - Check what a caller can see: returned data and error codes, not SQL or internal functions.
 - Set `TEST_DATABASE_URL` when Postgres does not match `docker-compose.yml`.
 

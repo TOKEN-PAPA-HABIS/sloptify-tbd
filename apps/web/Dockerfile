@@ -21,6 +21,8 @@ RUN --mount=type=secret,id=web_env,target=/app/apps/web/.env.local cd apps/web &
 RUN mkdir -p apps/web/public
 
 FROM node:26-slim AS runner
+# An SVG logo with live text needs some font to become a PNG; without any, the text disappears.
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig-config fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production
 
