@@ -17,17 +17,17 @@ import { MIN_PAST_POSTS, mediaFileSchema } from "./media";
 export const MAX_REREADS_PER_DAY = 3;
 
 /** What a **Brand kit** can still lack. It cannot be approved until nothing is missing. */
-export const brandKitPartSchema = z.enum(["logoDark", "logoLight", "headingFont", "bodyFont"]);
+export const brandKitPartSchema = z.enum(["logoOnDark", "logoOnLight", "headingFont", "bodyFont"]);
 export type BrandKitPart = z.infer<typeof brandKitPartSchema>;
 
 export function missingParts(kit: {
-  logoDark: unknown;
-  logoLight: unknown;
+  logoOnDark: unknown;
+  logoOnLight: unknown;
   fonts: BrandFonts;
 }): BrandKitPart[] {
   const missing: BrandKitPart[] = [];
-  if (!kit.logoDark) missing.push("logoDark");
-  if (!kit.logoLight) missing.push("logoLight");
+  if (!kit.logoOnDark) missing.push("logoOnDark");
+  if (!kit.logoOnLight) missing.push("logoOnLight");
   if (!kit.fonts.heading) missing.push("headingFont");
   if (!kit.fonts.body) missing.push("bodyFont");
   return missing;
@@ -52,9 +52,9 @@ export const brandKitSchema = z.object({
   fonts: brandFontsSchema,
   tone: brandToneSchema,
   /** The logo to put on a dark background. */
-  logoDark: mediaFileSchema.nullable(),
+  logoOnDark: mediaFileSchema.nullable(),
   /** The logo to put on a light background. */
-  logoLight: mediaFileSchema.nullable(),
+  logoOnLight: mediaFileSchema.nullable(),
   missing: z.array(brandKitPartSchema),
   approvedAt: z.date().nullable(),
 });
@@ -83,8 +83,8 @@ export const brandKitStateSchema = z.discriminatedUnion("state", [
     stage: brandKitToolSchema,
     /** Results the page can already show; null until the agent has them. */
     found: z.object({
-      logoDark: mediaFileSchema.nullable(),
-      logoLight: mediaFileSchema.nullable(),
+      logoOnDark: mediaFileSchema.nullable(),
+      logoOnLight: mediaFileSchema.nullable(),
       colors: z
         .array(z.object({ hex: hexColorSchema, share: z.number().min(0).max(100) }))
         .nullable(),
@@ -113,8 +113,8 @@ export const saveBrandKitSchema = z.object({
   palette: paletteInputSchema.optional(),
   fonts: brandFontsSchema.optional(),
   tone: brandToneSchema.optional(),
-  logoDarkMediaId: z.uuid().optional(),
-  logoLightMediaId: z.uuid().optional(),
+  logoOnDarkMediaId: z.uuid().optional(),
+  logoOnLightMediaId: z.uuid().optional(),
 });
 
 /** Everything is required, because the result is approved at once. Both logos may be the same file. */
@@ -122,6 +122,6 @@ export const createBrandKitSchema = z.object({
   palette: paletteInputSchema,
   fonts: completeFontsSchema,
   tone: brandToneSchema,
-  logoDarkMediaId: z.uuid(),
-  logoLightMediaId: z.uuid(),
+  logoOnDarkMediaId: z.uuid(),
+  logoOnLightMediaId: z.uuid(),
 });

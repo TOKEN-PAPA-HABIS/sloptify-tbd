@@ -1,15 +1,21 @@
+import { ORPCError } from "@orpc/server";
+import type { Session } from "@visora/auth";
 import { z } from "zod";
 
+import type { Context } from "../context";
 import type { Palette, PaletteInput, PaletteRole } from "../contracts/brand";
 import {
   brandKitSchema,
   brandKitStateSchema,
   createBrandKitSchema,
+  missingFiles,
   saveBrandKitSchema,
 } from "../contracts/brand-kit";
 import { pickErrors } from "../contracts/errors";
 import { protectedProcedure } from "../index";
 import * as placeholder from "../placeholder";
+import { findBrand } from "./brand";
+import { countMedia } from "./media";
 
 const startedRunSchema = z.object({ runId: z.uuid() });
 
@@ -29,19 +35,38 @@ function toPalette(input: PaletteInput, previous?: Palette): Palette {
   };
 }
 
+/** Real up to the uploads. The states after that are placeholder data until #28. */
+async function currentState(
+  context: Context & { session: Session },
+): Promise<z.infer<typeof brandKitStateSchema>> {
+  if (context.placeholder) return placeholder.brandKitState(context.placeholder);
+
+  const owner = await findBrand(context);
+  if (!owner) return { state: "profile" };
+  const [logos, pastPostCount] = await Promise.all([
+    countMedia(context.db, owner.id, "logo"),
+    countMedia(context.db, owner.id, "past_post"),
+  ]);
+  return {
+    state: "upload",
+    pastPostCount,
+    missing: missingFiles({ hasLogo: logos > 0, pastPostCount }),
+  };
+}
+
 /** Placeholder data until #26 (`createManually`) and #28 (the rest). */
 export const brandKitRouter = {
   /** What the brand kit page shows. Poll it while `state` is "reading". */
   current: protectedProcedure
     .output(brandKitStateSchema)
-    .handler(({ context }) => placeholder.brandKitState(context)),
+    .handler(({ context }) => currentState(context)),
 
   /** Starts an **Agent run** that proposes a **Brand kit**. Also retries after a failed run. */
   startReading: protectedProcedure
     .errors(pickErrors("BRAND_REQUIRED", "FILES_MISSING", "READ_ACTIVE", "BRAND_KIT_APPROVED"))
     .output(startedRunSchema)
     .handler(async ({ context, errors }) => {
-      const current = await placeholder.brandKitState(context);
+      const current = await currentState(context);
       switch (current.state) {
         case "profile":
           throw errors.BRAND_REQUIRED();
@@ -56,6 +81,8 @@ export const brandKitRouter = {
             throw errors.FILES_MISSING({ data: { missing: current.missing } });
           }
       }
+      // A failed run can start again with placeholder data; real files have to wait for #28.
+      if (current.state === "upload") throw new ORPCError("NOT_IMPLEMENTED");
       return { runId: placeholder.run("queued").id };
     }),
 
@@ -64,7 +91,7 @@ export const brandKitRouter = {
     .errors(pickErrors("NO_PROPOSAL", "REREAD_LIMIT"))
     .output(startedRunSchema)
     .handler(async ({ context, errors }) => {
-      const current = await placeholder.brandKitState(context);
+      const current = await currentState(context);
       if (current.state !== "review") throw errors.NO_PROPOSAL();
       if (current.rereadsLeft === 0) throw errors.REREAD_LIMIT();
       return { runId: placeholder.run("queued").id };
@@ -79,7 +106,7 @@ export const brandKitRouter = {
     .input(saveBrandKitSchema)
     .output(brandKitSchema)
     .handler(async ({ input, context, errors }) => {
-      const current = await placeholder.brandKitState(context);
+      const current = await currentState(context);
       if (!("brandKit" in current) || current.brandKit.id !== input.brandKitId) {
         throw errors.BRAND_KIT_NOT_CURRENT();
       }
@@ -89,8 +116,8 @@ export const brandKitRouter = {
         ...(input.palette && { palette: toPalette(input.palette, kit.palette) }),
         ...(input.fonts && { fonts: input.fonts }),
         ...(input.tone && { tone: input.tone }),
-        ...(input.logoDarkMediaId && { logoDark: placeholder.brandKit().logoDark }),
-        ...(input.logoLightMediaId && { logoLight: placeholder.brandKit().logoLight }),
+        ...(input.logoOnDarkMediaId && { logoOnDark: placeholder.brandKit().logoOnDark }),
+        ...(input.logoOnLightMediaId && { logoOnLight: placeholder.brandKit().logoOnLight }),
       });
       if (current.state === "review") return saved;
       if (saved.missing.length > 0) {
@@ -105,7 +132,7 @@ export const brandKitRouter = {
     .input(createBrandKitSchema)
     .output(brandKitSchema)
     .handler(async ({ input, context, errors }) => {
-      const { state } = await placeholder.brandKitState(context);
+      const { state } = await currentState(context);
       if (state === "profile") throw errors.BRAND_REQUIRED();
       return placeholder.brandKit({
         palette: toPalette(input.palette),

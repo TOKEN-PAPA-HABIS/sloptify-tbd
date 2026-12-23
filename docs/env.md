@@ -17,7 +17,7 @@ Env is declared in a schema, validated, and typed by [Varlock](https://varlock.d
 ## Reading env
 
 - In app code, import `ENV` from `apps/web/src/env.server.ts` (server-only values) and pass it into factories. Shared packages accept a typed config object (`DatabaseConfig`, `AuthConfig`) and never read env themselves (see `docs/architecture.md`).
-- `process.env` appears only in tool configs that run outside the app, such as `drizzle.config.ts`, and in `packages/db/src/testing.ts`, where the optional `TEST_DATABASE_URL` points tests at another Postgres server.
+- `process.env` appears only in tool configs that run outside the app, such as `drizzle.config.ts`, and in `packages/db/src/testing.ts`, where the optional `TEST_DATABASE_URL` points tests at another Postgres server. The tests of `packages/storage` read `TEST_S3_ENDPOINT` in the same way.
 - Variables are sensitive and required by default (`@defaultSensitive=true`, `@defaultRequired=true`). Mark a variable `@public` only when its value is not a secret (origins, public URLs, feature flags). Varlock's dev server scans responses, including client bundles and source maps, for the _values_ of sensitive variables and throws `DETECTED LEAKED SENSITIVE CONFIG` when it finds one. A public value left sensitive trips that check whenever the same string appears in client code, even as a hardcoded literal. `BETTER_AUTH_URL` is `@public` for exactly this reason: `utils/orpc.ts` falls back to `http://localhost:3001` during SSR.
 
 ## Adding a variable
@@ -26,11 +26,13 @@ Env is declared in a schema, validated, and typed by [Varlock](https://varlock.d
 2. Run `bun run env:generate`.
 3. If a package needs it, add it to that package's config type and pass it in from `services.ts` (or the worker's `index.ts`). If drizzle-kit needs it, add it to the `pick` list in `packages/db/.env.schema`.
 4. Add it to `turbo.json` `globalEnv` if it affects build output.
-5. Set it in `docker-compose.yml` if the container needs it. A `@public` value is fixed when the image is built, so changing it needs a rebuild.
+5. Set it in `docker-compose.yml` if the container needs it. A `@public` value is fixed when the image is built, so changing it needs a rebuild. Add `@dynamic` to read it when the server starts instead, as the `S3_*` variables do.
 6. Add a local-development line to the `.env.example` next to the schema, leaving the value empty for secrets.
 
 ## Required local values
 
 Run `cp apps/web/.env.example apps/web/.env`, then set `BETTER_AUTH_SECRET` (at least 32 random characters: `openssl rand -base64 32`). The other values already match the compose Postgres and the dev server port.
+
+The `S3_*` values match the compose RustFS (`bun run storage:start`). When you open the dev server from another machine, that browser needs port 9000 too, because it uploads and loads images straight from `S3_PUBLIC_ENDPOINT`.
 
 The worker starts without any setup, but its **Agent runs** then fail. To run the agent with a real model, `cp apps/worker/.env.example apps/worker/.env` and set `ANTHROPIC_API_KEY` to a key from the team's dev workspace; ask the lead. Always use an API key, never a Claude subscription token. Production keys exist only in the production `.env` on the VPS.

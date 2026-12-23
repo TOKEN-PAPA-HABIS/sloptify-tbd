@@ -82,8 +82,8 @@ export const brandKit = pgTable(
     palette: jsonb("palette").$type<Palette>().notNull(),
     fonts: jsonb("fonts").$type<BrandFonts>().notNull(),
     // No onDelete: a logo that a kit version uses cannot be removed from Media.
-    logoDarkMediaId: uuid("logo_dark_media_id").references(() => media.id),
-    logoLightMediaId: uuid("logo_light_media_id").references(() => media.id),
+    logoOnDarkMediaId: uuid("logo_on_dark_media_id").references(() => media.id),
+    logoOnLightMediaId: uuid("logo_on_light_media_id").references(() => media.id),
     tone: jsonb("tone").$type<BrandTone>().notNull(),
     approvedAt: timestamptz("approved_at"),
     createdAt: createdAt(),

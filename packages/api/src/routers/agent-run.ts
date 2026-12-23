@@ -49,7 +49,7 @@ export const agentRunRouter = {
     .output(agentRunProgressSchema)
     .handler(async ({ input, context, errors }) => {
       const run = context.placeholder
-        ? await placeholderRun(context)
+        ? placeholderRun(context.placeholder)
         : await findRun(context, input.runId);
       if (run?.id !== input.runId) throw errors.RUN_NOT_FOUND();
       return run;
@@ -62,7 +62,7 @@ export const agentRunRouter = {
     .output(agentRunProgressSchema)
     .handler(async ({ input, context, errors }) => {
       if (context.placeholder) {
-        const { state } = await placeholder.brandKitState(context);
+        const { state } = placeholder.brandKitState(context.placeholder);
         if (state !== "paused") throw errors.RUN_NOT_PAUSED();
         return placeholder.run("queued");
       }
@@ -76,10 +76,8 @@ export const agentRunRouter = {
     }),
 };
 
-async function placeholderRun(
-  context: Parameters<typeof placeholder.brandKitState>[0],
-): Promise<AgentRunProgress> {
-  const current = await placeholder.brandKitState(context);
+function placeholderRun(name: string): AgentRunProgress {
+  const current = placeholder.brandKitState(name);
   if ("run" in current) return current.run;
   return placeholder.run(current.state === "review" ? "waiting_approval" : "done");
 }

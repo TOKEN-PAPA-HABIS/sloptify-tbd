@@ -429,7 +429,7 @@ apps/
       (app)/calendar/     ✚
       (app)/media/        ✚
       (app)/settings/     ✚ incl. language preferences
-    src/services.ts       wiring: db, auth, queue, storage ✚
+    src/services.ts       wiring: db, auth, queue, storage
   worker/                 consumes the job queue, runs the agent loop
 packages/
   api/                    oRPC routers: brand, brandKit, product, campaign, asset,
@@ -441,14 +441,15 @@ packages/
                           Zod tool definitions, prompts, QC retry policy ✚
   design-doc/ ✚           Zod "DesignDoc" (layered document), per-format Layouts,
                           server PNG renderer (shared by editor and export)
-  storage/ ✚              createStorage(config): S3-compatible client, presigned URLs
+  storage/                createStorage(config): S3-compatible client, presigned URLs
+  imaging/                sharp: checks uploads, SVG to PNG; logo variants, palette ✚
   jobs/                   createRunQueue(env), startRunWorker(env, handlers) (pg-boss)
-docker-compose.yml        web, worker, postgres; rustfs ✚
+docker-compose.yml        web, worker, postgres, rustfs
 ```
 
 Dependencies stay one-way:
 
-- `apps/web → api → {db, auth, jobs, storage}`
+- `apps/web → api → {db, auth, jobs, storage, imaging}`
 - `apps/worker → {agent, jobs, db, storage}`
 - `agent → {db, design-doc, storage}`
 - `design-doc` depends on nothing internal.

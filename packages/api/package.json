@@ -17,13 +17,16 @@
     "@orpc/zod": "catalog:",
     "@visora/auth": "workspace:*",
     "@visora/db": "workspace:*",
+    "@visora/imaging": "workspace:*",
     "@visora/jobs": "workspace:*",
+    "@visora/storage": "workspace:*",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
     "@visora/config": "workspace:*",
+    "sharp": "0.35.6",
     "typescript": "catalog:"
   }
 }

@@ -6,12 +6,12 @@ The rules for production are in `docs/product-brief.md` 9 and ADR 0001. Producti
 
 `https://visora-staging.rugefx.dev` is a preview for the team, on the owner's VPS. It runs the production build with its own database, and it is the only production build that shows the `/design` gallery. One shared username and password protect the whole site; ask the lead for them.
 
-| Part          | Where                                                                                                                                                 |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Checkout      | `/opt/apps/visora-staging`, separate from any development checkout                                                                                    |
-| Containers    | `docker-compose.staging.yml`: `web` on `127.0.0.1:3101`, `worker`, `migrate` (one-shot), `postgres`                                                   |
-| Settings      | `.env` (`POSTGRES_PASSWORD`), `apps/web/.env` and `apps/worker/.env` (`ANTHROPIC_API_KEY`, `AGENT_MODEL`; optional) in that checkout, all git-ignored |
-| HTTPS, access | The `visora-staging.rugefx.dev` site in `/etc/caddy/Caddyfile`, with `basic_auth`                                                                     |
+| Part          | Where                                                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checkout      | `/opt/apps/visora-staging`, separate from any development checkout                                                                                                                                |
+| Containers    | `docker-compose.staging.yml`: `web` on `127.0.0.1:3101`, `worker`, `migrate` (one-shot: migrations and storage bucket), `postgres`, `rustfs` on `127.0.0.1:3102`                                  |
+| Settings      | `.env` (`POSTGRES_PASSWORD`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`), `apps/web/.env` and `apps/worker/.env` (`ANTHROPIC_API_KEY`, `AGENT_MODEL`; optional) in that checkout, all git-ignored |
+| HTTPS, access | The `visora-staging.rugefx.dev` site in `/etc/caddy/Caddyfile`, with `basic_auth`                                                                                                                 |
 
 ### Update it
 
@@ -24,6 +24,15 @@ docker compose -f docker-compose.staging.yml up -d --build
 ```
 
 New migrations run before the web and worker containers start. If one fails, neither starts; read `docker compose -f docker-compose.staging.yml logs migrate`.
+
+### Object storage
+
+Browsers upload and load images straight from RustFS, so it needs its own subdomain, proxied by Caddy to `127.0.0.1:3102`. Leave `basic_auth` off that site: it would break the signed links, and the bucket is private anyway. `apps/web/.env` needs:
+
+- `S3_ENDPOINT=http://rustfs:9000` and `S3_PUBLIC_ENDPOINT=https://<the storage subdomain>`;
+- `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` with the same values as in `.env`. Generate the secret; never use the local defaults on a server.
+
+The subdomain and these values are not set up on staging yet (`docs/known-gaps.md`).
 
 ### Good to know
 

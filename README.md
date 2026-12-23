@@ -12,7 +12,8 @@ Requires Bun 1.4+, Node 26 (`.nvmrc`) and Docker.
 bun install
 bun run db:start                      # Postgres 18 on :5432
 cp apps/web/.env.example apps/web/.env   # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
-bun run db:migrate                    # creates the auth tables
+bun run storage:start                 # file storage (RustFS) on :9000
+bun run db:migrate                    # creates the tables
 bun run dev                           # http://localhost:3001
 ```
 

@@ -1,0 +1,65 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "520e0606-45d8-461f-85c7-4fa7d47eeb5a",
+  "prevIds": [
+    "11b13b73-2678-451b-aafe-7fa03d0d04c5"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "brand_kit",
+        "logo_dark_media_id"
+      ],
+      "writes": [
+        "s|col|public.brand_kit.logo_dark_media_id",
+        "n|col|public.brand_kit.logo_dark_media_id",
+        "s|col|public.brand_kit.logo_on_dark_media_id",
+        "n|col|public.brand_kit.logo_on_dark_media_id"
+      ],
+      "reads": [
+        "n|tbl|public.brand_kit",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "brand_kit",
+        "logo_light_media_id"
+      ],
+      "writes": [
+        "s|col|public.brand_kit.logo_light_media_id",
+        "n|col|public.brand_kit.logo_light_media_id",
+        "s|col|public.brand_kit.logo_on_light_media_id",
+        "n|col|public.brand_kit.logo_on_light_media_id"
+      ],
+      "reads": [
+        "n|tbl|public.brand_kit",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"brand_kit\",\"logo_dark_media_id\"]",
+      "set": {
+        "name": "logo_on_dark_media_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"brand_kit\",\"logo_light_media_id\"]",
+      "set": {
+        "name": "logo_on_light_media_id"
+      }
+    }
+  ]
+}

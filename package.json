@@ -44,6 +44,8 @@
     "db:watch": "docker compose up postgres",
     "db:stop": "docker compose stop postgres",
     "db:down": "docker compose down postgres",
+    "storage:start": "docker compose up -d --wait rustfs && bun run storage:setup",
+    "storage:setup": "cd apps/web && bun run storage:setup",
     "docker:build": "docker compose build",
     "docker:up": "docker compose up -d --build",
     "docker:down": "docker compose down",

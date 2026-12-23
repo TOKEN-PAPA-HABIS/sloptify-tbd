@@ -18,7 +18,7 @@ export const approvalRouter = {
     .output(decidedApprovalSchema)
     .handler(async ({ input, context, errors }) => {
       if (context.placeholder) {
-        const current = await placeholder.brandKitState(context);
+        const current = placeholder.brandKitState(context.placeholder);
         if (current.state === "approved") throw errors.ALREADY_DECIDED();
         if (current.state !== "review" || current.approvalId !== input.approvalId) {
           throw errors.APPROVAL_NOT_FOUND();
@@ -51,8 +51,8 @@ export const approvalRouter = {
           .where(eq(brandKit.id, brandKitId))
           .returning();
         const missing = missingParts({
-          logoDark: kit!.logoDarkMediaId,
-          logoLight: kit!.logoLightMediaId,
+          logoOnDark: kit!.logoOnDarkMediaId,
+          logoOnLight: kit!.logoOnLightMediaId,
           fonts: kit!.fonts,
         });
         // Throwing undoes both updates.
