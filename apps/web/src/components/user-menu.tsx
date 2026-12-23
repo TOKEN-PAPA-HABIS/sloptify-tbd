@@ -1,4 +1,6 @@
-import { Button } from "@visora/ui/components/button";
+"use client";
+
+import { Avatar, AvatarFallback } from "@visora/ui/components/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,51 +10,58 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@visora/ui/components/dropdown-menu";
-import { Skeleton } from "@visora/ui/components/skeleton";
-import Link from "next/link";
+import { LogOutIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
 
-export default function UserMenu() {
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join("")
+    .toUpperCase();
+}
+
+export function UserMenu({ name, email }: { name: string; email: string }) {
+  const t = useTranslations("account");
   const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
 
-  if (isPending) {
-    return <Skeleton className="h-9 w-24" />;
-  }
+  async function signOut() {
+    const { error } = await authClient.signOut();
 
-  if (!session) {
-    return (
-      <Link href="/login">
-        <Button variant="outline">Sign In</Button>
-      </Link>
-    );
+    if (error) {
+      toast.error(t("signOutFailed"));
+      return;
+    }
+
+    router.replace("/sign-in");
+    router.refresh();
   }
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        {session.user.name}
+      <DropdownMenuTrigger
+        aria-label={t("menu")}
+        className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Avatar size="sm">
+          <AvatarFallback>{initials(name)}</AvatarFallback>
+        </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-card">
+      <DropdownMenuContent align="end" className="w-auto min-w-48">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>My Account</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            <p className="font-medium text-foreground">{name}</p>
+            <p>{email}</p>
+          </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>{session.user.email}</DropdownMenuItem>
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => {
-              authClient.signOut({
-                fetchOptions: {
-                  onSuccess: () => {
-                    router.push("/");
-                  },
-                },
-              });
-            }}
-          >
-            Sign Out
+          <DropdownMenuItem onClick={signOut}>
+            <LogOutIcon />
+            {t("signOut")}
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

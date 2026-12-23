@@ -34,14 +34,14 @@ Mount each feature router in `appRouter` (`packages/api/src/routers/index.ts`) a
 1. **Schema:** add tables to `packages/db/src/schema/<feature>.ts`, re-export them from `schema/index.ts`, add relations, then run `db:generate` and `db:migrate` (see `docs/database.md`).
 2. **Procedures:** create `packages/api/src/routers/<feature>.ts` and mount it in `appRouter`.
 3. **Client:** in a `"use client"` component, call `useQuery(orpc.<feature>.<proc>.queryOptions({ input }))` for reads and `useMutation(orpc.<feature>.<proc>.mutationOptions())` for writes. After a mutation succeeds, invalidate the affected queries through `queryClient.invalidateQueries({ queryKey: orpc.<feature>.key() })`.
-4. **UI:** build with `@visora/ui` components (see `docs/ui.md`). Use TanStack Form for forms, following `components/sign-in-form.tsx`.
+4. **UI:** build with `@visora/ui` components (see `docs/ui.md`). For a form, follow its Forms section.
 5. **Verify:** `bun run check`, `bun run check-types`, then exercise the feature in the running app.
 
 ## Server-side data
 
 When a server component needs data, it calls the router in-process through a server-side oRPC client, not by importing `db` into the page. That client does not exist yet. The first feature that needs it adds `apps/web/src/utils/orpc.server.ts`, built with `createRouterClient(appRouter, { context: ... })` from `@orpc/server`, with the context built from `services.ts` and the request headers. That feature also updates this section.
 
-Session gating alone (for example, redirect to `/login`) uses `auth.api.getSession` directly. See `docs/auth.md`.
+Session gating alone (for example, redirect to `/sign-in`) uses `auth.api.getSession` directly. See `docs/auth.md`.
 
 ## Client setup
 

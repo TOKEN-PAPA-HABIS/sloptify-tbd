@@ -1,0 +1,91 @@
+{
+  "metadata": {
+    "description": "Ubah tujuan kampanye menjadi materi visual yang sesuai brand Anda."
+  },
+  "language": {
+    "label": "Bahasa tampilan"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Masuk ke Visora",
+      "description": "Gunakan email dan kata sandi akun Anda.",
+      "submit": "Masuk",
+      "switchPrompt": "Belum punya akun?",
+      "switchLink": "Daftar gratis"
+    },
+    "signUp": {
+      "title": "Buat akun Visora",
+      "description": "Cukup nama, email, dan kata sandi.",
+      "submit": "Buat akun",
+      "switchPrompt": "Sudah punya akun?",
+      "switchLink": "Masuk"
+    },
+    "fields": {
+      "name": "Nama",
+      "namePlaceholder": "Nama Anda",
+      "email": "Email",
+      "emailPlaceholder": "nama@email.com",
+      "password": "Kata sandi",
+      "passwordHint": "Minimal {min} karakter.",
+      "showPassword": "Tampilkan kata sandi",
+      "hidePassword": "Sembunyikan kata sandi"
+    },
+    "errors": {
+      "nameRequired": "Nama belum diisi",
+      "emailInvalid": "Format email belum lengkap, contoh nama@gmail.com",
+      "passwordRequired": "Kata sandi belum diisi",
+      "passwordTooShort": "Kata sandi minimal {min} karakter",
+      "passwordTooLong": "Kata sandi maksimal {max} karakter",
+      "invalidCredentials": "Email atau kata sandi salah. Periksa lagi, lalu coba masuk.",
+      "emailTaken": "Email ini sudah terdaftar. Masuk dengan email ini, atau gunakan email lain.",
+      "tooManyRequests": "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.",
+      "unknown": "Kami tidak bisa memproses permintaan Anda. Periksa koneksi internet, lalu coba lagi."
+    }
+  },
+  "brandPanel": {
+    "headline": "Konten baru tiap minggu,",
+    "headlineEnd": "tampilan brand tetap sama.",
+    "learnTitle": "Belajar dari postingan lama",
+    "learnText": "Visora mempelajari warna, font, dan gaya bahasa dari logo dan postingan yang Anda unggah.",
+    "decideTitle": "Anda yang memutuskan",
+    "decideText": "Brand kit, rencana, dan setiap desain menunggu persetujuan Anda.",
+    "checkTitle": "Dicek sebelum diunduh",
+    "checkText": "Teks terbaca, warna sesuai, logo tidak tertutup."
+  },
+  "appPreview": {
+    "home": "Beranda",
+    "campaigns": "Kampanye",
+    "brandKit": "Brand Kit",
+    "calendar": "Kalender Konten",
+    "media": "Media",
+    "prompt": "Konten apa yang ingin Anda buat? Contoh: diskon 20% kopi susu, 12–14 Des",
+    "plan": "Susun rencana",
+    "hint": "Desain baru dibuat setelah Anda menyetujui rencananya.",
+    "setup": "Persiapan awal",
+    "setupProgress": "1 dari 2",
+    "brandKitDone": "Brand Kit disetujui",
+    "brandKitDoneText": "Logo, 5 warna, dan 2 font tersimpan.",
+    "firstCampaign": "Buat kampanye pertama",
+    "firstCampaignText": "Contoh: “diskon 20% kopi susu, 12–14 Des, feed + story”.",
+    "name": "Nama",
+    "status": "Status",
+    "stage": "Tahap",
+    "assets": "Aset",
+    "empty": "Belum ada kampanye",
+    "emptyText": "Mulai dengan menulis kebutuhan konten di kolom atas."
+  },
+  "home": {
+    "title": "Beranda",
+    "emptyTitle": "Belum ada kampanye",
+    "emptyText": "Kampanye Anda akan muncul di sini."
+  },
+  "account": {
+    "menu": "Akun",
+    "signOut": "Keluar",
+    "signOutFailed": "Kami tidak bisa mengeluarkan Anda. Coba lagi.",
+    "theme": "Tema tampilan",
+    "themeLight": "Terang",
+    "themeDark": "Gelap",
+    "themeSystem": "Ikuti perangkat"
+  }
+}

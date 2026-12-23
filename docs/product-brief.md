@@ -243,7 +243,7 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
 Figma design: https://www.figma.com/design/rr5aN1acKgBhSBmRuJvJ8a/Token-Papa-Habis
 Click-through prototype (29 screens): https://www.figma.com/proto/rr5aN1acKgBhSBmRuJvJ8a/Token-Papa-Habis?node-id=124-6312&starting-point-node-id=124%3A6312
 
-With the Figma MCP, pull screens with `get_design_context` / `get_screenshot` and tokens with `get_variable_defs`. The design is a **reference to adapt** to `packages/ui` (shadcn `base-lyra` on Base UI), not to copy pixel for pixel.
+With the Figma MCP, pull screens with `get_design_context` / `get_screenshot` and tokens with `get_variable_defs`. The design is a **reference to adapt** to `packages/ui` (shadcn `base-mira` on Base UI), not to copy pixel for pixel.
 
 ### 6.1 Screens
 
@@ -272,6 +272,14 @@ Design changes to request from the designer (domain 2026-12-21). These are hidde
 - Media shows Fraunces + Geist while the brand kit says Fraunces + Plus Jakarta Sans;
 - onboarding: the Instagram account field and "Ambil 9 postingan" go, and the upload step gets a separate logo field that also takes SVG;
 - gate 1: "Dari 8 caption" becomes "Dari 8 postingan", and "8 postingan Instagram" becomes "8 postingan".
+
+Found while building the design system (2026-12-23):
+
+- text contrast, to reach 4.5:1: dark `text/muted` 40% → 50% white; light `text/secondary` 50% → 60% black; light `text/muted` 30% → 55% black; darker light-mode status text on its tint;
+- light `bg/muted` equals `bg/canvas` (`#F5F5F5`), so fields and hover disappear on the page. The code adds a field border for now;
+- sign-in: email and password fields instead of Google and magic link, a show-password button, and a sign-up screen, which Figma does not have;
+- sign-in brand panel: the carousel's slides 2 and 3 mention the Instagram feed. The code shows one static panel;
+- sign-in footer: Privacy, Terms and Status link to pages that do not exist. The code leaves them out.
 
 ### 6.2 Routes [DECIDED, grill 2026-12-16]
 
@@ -340,7 +348,7 @@ URL paths are English and carry **no locale prefix**: `/sign-in`, `/home`, `/cam
   - left-panel asset rows 28 px, with 10 px text and 12 px icons.
 - **Icons**: 14 px, 1.25 px stroke (empty-state illustrations up to ~21 px).
 - **Shadows**: three subtle levels plus a 0.5 px line, only on floating elements (dropdowns, dialogs, toasts, toolbar, the active gate card). Plain cards use borders.
-- **Tokens to code [PROPOSED]**: export the Figma variables (`get_variable_defs`) and map them to CSS variables in `packages/ui/src/styles/globals.css`. Components reference the variables, never raw hex.
+- **Tokens to code [DECIDED 2026-12-23]**: the Figma variables are CSS variables in `packages/ui/src/styles/globals.css`, and components reference them, never raw hex (ADR 0014, `docs/ui.md`).
 - The 11 px base may be hard to read in a 720p video. Keep the tokens and record at 110 to 125% browser zoom.
 
 ### 6.5 Copy rules [DECIDED]
@@ -414,8 +422,8 @@ Items marked ✚ do not exist yet. Repo convention holds: **apps own env and wir
 apps/
   web/                    Next.js: pages, client components, wiring
     src/app/
-      (auth)/sign-in/     ✚ replaces the template /login
-      (app)/home/         ✚
+      (auth)/             /sign-in, /sign-up
+      (app)/home/         placeholder for now
       (app)/campaigns/    ✚ list + [id] workspace
       (app)/brand-kit/    ✚ onboarding + gate 1
       (app)/calendar/     ✚
@@ -428,7 +436,7 @@ packages/
                           approval, agentRun, export, schedule, media ✚
   db/                     Drizzle schema + migrations (domain tables ✚)
   auth/                   Better Auth
-  ui/                     shadcn/Base UI + globals.css (Figma tokens ✚)
+  ui/                     shadcn/Base UI + globals.css (Figma tokens)
   agent/ ✚                createAgent(deps): tool-use loop, Zod tool definitions,
                           prompts, run state machine, QC retry policy
   design-doc/ ✚           Zod "DesignDoc" (layered document), per-format Layouts,
@@ -512,7 +520,7 @@ Scaffold, engineering docs, agent skills, CI, `main` protection and the initial 
 
 - the router has only `healthCheck` and `privateData`;
 - the schema holds only the auth tables;
-- pages are still the template (`/login`, `/dashboard`).
+- the design system, sign-in, sign-up and an empty `/home` are the only pages.
 
 See `docs/known-gaps.md`.
 
