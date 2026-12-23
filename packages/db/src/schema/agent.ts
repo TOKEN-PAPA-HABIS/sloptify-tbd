@@ -11,21 +11,21 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import {
+  agentRunErrors,
+  agentRunKinds,
+  agentRunStatuses,
+  agentStepStatuses,
+  agentTools,
+} from "../values/agent";
 import { user } from "./auth";
 import { brand, brandKit } from "./brand";
 import { asset, assetVersion, campaign } from "./campaign";
 import { createdAt, id, timestamptz, updatedAt } from "./columns";
 
-export const agentRunKind = pgEnum("agent_run_kind", ["brand_kit", "campaign", "revision"]);
-export const agentRunStatus = pgEnum("agent_run_status", [
-  "queued",
-  "running",
-  "waiting_approval",
-  "paused",
-  "done",
-  "failed",
-]);
-export const agentStepStatus = pgEnum("agent_step_status", ["running", "ok", "error"]);
+export const agentRunKind = pgEnum("agent_run_kind", agentRunKinds);
+export const agentRunStatus = pgEnum("agent_run_status", agentRunStatuses);
+export const agentStepStatus = pgEnum("agent_step_status", agentStepStatuses);
 export const approvalKind = pgEnum("approval_kind", ["brand_kit", "plan", "asset"]);
 export const approvalDecision = pgEnum("approval_decision", ["pending", "approved", "rejected"]);
 
@@ -42,7 +42,7 @@ export const agentRun = pgTable(
     status: agentRunStatus("status").default("queued").notNull(),
     // AI SDK `ModelMessage[]`, the same for every model vendor; saved after every step (ADR 0010).
     messages: jsonb("messages").$type<unknown[]>().default([]).notNull(),
-    error: text("error"),
+    error: text("error", { enum: agentRunErrors }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -65,7 +65,7 @@ export const agentStep = pgTable(
       .notNull()
       .references(() => agentRun.id, { onDelete: "cascade" }),
     seq: integer("seq").notNull(),
-    tool: text("tool").notNull(),
+    tool: text("tool", { enum: agentTools }).notNull(),
     input: jsonb("input"),
     output: jsonb("output"),
     status: agentStepStatus("status").default("running").notNull(),

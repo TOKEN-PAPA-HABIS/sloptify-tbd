@@ -27,9 +27,10 @@ bun run db:start       # local Postgres 18 via docker compose
 bun run dev            # web on http://localhost:3001
 bun run check          # oxlint, oxfmt --write, /design gallery is complete
 bun run check-types    # tsc across all workspaces
+bun run test           # bun test in every workspace that has tests; needs db:start
 ```
 
-A change is **done** when `bun run check` and `bun run check-types` both pass and you have exercised the change in the running app.
+A change is **done** when `bun run check`, `bun run check-types` and `bun run test` pass and you have exercised the change in the running app.
 
 ## Hard rules
 
@@ -45,7 +46,7 @@ A change is **done** when `bun run check` and `bun run check-types` both pass an
   - `packages/db/src/schema/auth.ts` (`bun run auth:generate`)
   - `packages/db/src/migrations/*` (`bun run db:generate`)
 - **Next.js 16 differs from your training data.** Before writing Next code, read the relevant guide in `apps/web/node_modules/next/dist/docs/`. `next dev` rewrites `apps/web/AGENTS.md`, so commit that file as it is and keep your own edits out of it.
-- **Tests use `bun test`** (ADR 0008), but no tests or `test` task exist yet. The first PR that adds a test also adds the `test` task to `turbo.json` and the root scripts. Until then, validate with the done-criteria above, and never install another test framework.
+- **Tests use `bun test`** (ADR 0008), never another framework. Test the logic in `packages/*` by calling oRPC procedures as a signed-in user against a real Postgres. See `docs/api.md`.
 - **Docs move with the code.** A change to a convention, the workspace layout, a script, an env variable or a gotcha updates the matching `docs/` file (and this file, if a rule changes) in the same PR.
 
 ## Docs index
@@ -54,7 +55,7 @@ Read the doc that matches the area you are touching:
 
 - `docs/product-brief.md`: what the product does, competition rules and deadlines, and product, AI and infrastructure decisions. Read it before you build or change a product feature.
 - `docs/architecture.md`: workspace boundaries, dependency injection, request flow, TypeScript project references.
-- `docs/api.md`: adding a procedure or feature end to end, server-side data in pages, OpenAPI.
+- `docs/api.md`: adding a procedure or feature end to end, contracts, error codes, placeholder data for screens, tests, server-side data in pages, OpenAPI.
 - `docs/data-model.md`: the domain tables, their relations and the rules behind them (ERD). Read it before you add or change a domain table.
 - `docs/database.md`: schema, relations, migrations, local Postgres.
 - `docs/auth.md`: sessions on the server and client, protected procedures, regenerating the auth schema.

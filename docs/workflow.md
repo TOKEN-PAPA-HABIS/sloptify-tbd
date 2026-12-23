@@ -67,7 +67,7 @@ Stack skills cover their areas: `better-auth-*`, `shadcn`, `turborepo`, `next-*`
 GitHub enforces these through the `protect-main` ruleset (Settings → Rules):
 
 - Changes land only through a PR, with **1 approving review** from someone other than the author. A new push dismisses earlier approvals, and every review thread must be resolved before merging.
-- The CI job **`check`** (`.github/workflows/ci.yml`: oxlint, `oxfmt --check`, `check:gallery`, `check-types`) must pass.
+- The CI job **`check`** (`.github/workflows/ci.yml`: oxlint, `oxfmt --check`, `check:gallery`, `check-types`, `bun run test`) must pass.
 - History stays linear. Force-pushes and deleting `main` are blocked.
 - Repo admins may merge their own PR without an approval (bypass is allowed through PRs only, never by direct push). Use this for solo maintenance, not for feature work.
 
@@ -98,6 +98,7 @@ The pre-commit hook runs `lint-staged` (`oxlint`, then `oxfmt --write`) on stage
 
 - [ ] `bun run check` passes.
 - [ ] `bun run check-types` passes.
+- [ ] `bun run test` passes, and new procedures have tests (`docs/api.md`).
 - [ ] The change was exercised in the running app (`bun run dev`).
 - [ ] Schema changes ship with a generated migration (`docs/database.md`).
 - [ ] Docs updated in this PR if a convention, layout, script, env variable or gotcha changed (`AGENTS.md`, `docs/*`).

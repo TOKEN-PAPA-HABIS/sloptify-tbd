@@ -15,7 +15,7 @@ Env is declared in a schema, validated, and typed by [Varlock](https://varlock.d
 ## Reading env
 
 - In app code, import `ENV` from `apps/web/src/env.server.ts` (server-only values) and pass it into factories. Shared packages accept a typed config object (`DatabaseConfig`, `AuthConfig`) and never read env themselves (see `docs/architecture.md`).
-- `process.env` appears only in tool configs that run outside the app, such as `drizzle.config.ts`.
+- `process.env` appears only in tool configs that run outside the app, such as `drizzle.config.ts`, and in `packages/db/src/testing.ts`, where the optional `TEST_DATABASE_URL` points tests at another Postgres server.
 - Variables are sensitive and required by default (`@defaultSensitive=true`, `@defaultRequired=true`). Mark a variable `@public` only when its value is not a secret (origins, public URLs, feature flags). Varlock's dev server scans responses, including client bundles and source maps, for the _values_ of sensitive variables and throws `DETECTED LEAKED SENSITIVE CONFIG` when it finds one. A public value left sensitive trips that check whenever the same string appears in client code, even as a hardcoded literal. `BETTER_AUTH_URL` is `@public` for exactly this reason: `utils/orpc.ts` falls back to `http://localhost:3001` during SSR.
 
 ## Adding a variable

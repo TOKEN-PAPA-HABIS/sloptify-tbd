@@ -1,8 +1,11 @@
 import type { Context as ApiContext } from "@visora/api/context";
 import type { NextRequest } from "next/server";
 
-import { db } from "./services";
-import { auth } from "./services";
+import { ENV } from "./env.server";
+import { auth, db } from "./services";
+
+/** Holds the name of a placeholder state; see docs/api.md, "Placeholder data". */
+const PLACEHOLDER_COOKIE = "visora-placeholder";
 
 export async function createContext(req: NextRequest): Promise<ApiContext> {
   const session = await auth.api.getSession({
@@ -11,6 +14,8 @@ export async function createContext(req: NextRequest): Promise<ApiContext> {
   return {
     db,
     session,
+    placeholder:
+      ENV.NODE_ENV === "development" ? req.cookies.get(PLACEHOLDER_COOKIE)?.value : undefined,
   };
 }
 

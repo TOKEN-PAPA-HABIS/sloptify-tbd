@@ -11,36 +11,22 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import {
+  type BrandFonts,
+  type BrandTone,
+  type Palette,
+  brandCategories,
+  brandKitSources,
+  brandKitStatuses,
+  mediaKinds,
+} from "../values/brand";
 import { user } from "./auth";
 import { createdAt, id, timestamptz, updatedAt } from "./columns";
 
-export type PaletteColor = {
-  hex: string;
-  name: string;
-  role: string;
-  /** Percentage of a design this colour should cover. */
-  share: number;
-};
-
-export type BrandFonts = { heading: string; body: string };
-
-export type BrandTone = {
-  tone: string;
-  /** How the brand addresses its customers, e.g. "kamu". */
-  address: string;
-  emoji: string;
-  avoid: string[];
-};
-
-export const brandKitStatus = pgEnum("brand_kit_status", ["proposed", "approved", "rejected"]);
-export const brandKitSource = pgEnum("brand_kit_source", ["agent", "user"]);
-export const mediaKind = pgEnum("media_kind", [
-  "logo",
-  "product_photo",
-  "place_photo",
-  "past_post",
-  "asset_render",
-]);
+export const brandCategory = pgEnum("brand_category", brandCategories);
+export const brandKitStatus = pgEnum("brand_kit_status", brandKitStatuses);
+export const brandKitSource = pgEnum("brand_kit_source", brandKitSources);
+export const mediaKind = pgEnum("media_kind", mediaKinds);
 
 export const brand = pgTable("brand", {
   id: id(),
@@ -50,8 +36,9 @@ export const brand = pgTable("brand", {
     .unique()
     .references(() => user.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
-  category: text("category"),
-  description: text("description"),
+  category: brandCategory("category").notNull(),
+  city: text("city").notNull(),
+  mainCustomer: text("main_customer").notNull(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -92,7 +79,7 @@ export const brandKit = pgTable(
     version: integer("version").notNull(),
     status: brandKitStatus("status").default("proposed").notNull(),
     source: brandKitSource("source").notNull(),
-    palette: jsonb("palette").$type<PaletteColor[]>().notNull(),
+    palette: jsonb("palette").$type<Palette>().notNull(),
     fonts: jsonb("fonts").$type<BrandFonts>().notNull(),
     // No onDelete: a logo that a kit version uses cannot be removed from Media.
     logoDarkMediaId: uuid("logo_dark_media_id").references(() => media.id),

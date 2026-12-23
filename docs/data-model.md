@@ -8,7 +8,7 @@ The domain schema: what each table holds and how tables relate. Terms follow `GL
 - **Names**: `snake_case` in SQL, `camelCase` in TypeScript (`docs/database.md`). Table names are singular and match glossary terms (`scheduled_post`, not `schedule`).
 - **Money**: prices are whole rupiah in an `integer` column (`price_idr`). There is no currency column in the MVP.
 - **Enums**: Postgres enums for closed sets (statuses, kinds). The values in the diagrams are the full sets.
-- **JSON**: `jsonb` only for values that are read and written as a whole and never joined on (palette, plan summary, design document, QC report, agent message history). Anything queried or referenced gets a column or a table.
+- **JSON**: `jsonb` only for values that are read and written as a whole and never joined on (palette, plan summary, design document, QC report, agent message history). Anything queried or referenced gets a column or a table. The Zod schemas for these values and for the enums are in `packages/db/src/values/`.
 - **Timestamps**: domain tables use `timestamp with time zone` (Better Auth's tables do not). Every table has `created_at`; mutable tables also have `updated_at`. The diagrams omit both. Use the helpers in `schema/columns.ts`.
 - **Deletes**: everything below `brand` cascades from it, and `brand` cascades from `user`. Assets are never deleted, only discarded. Deleting a product photo deletes its **Product**; deleting a logo that any **Brand kit** version uses is rejected.
 
@@ -32,8 +32,9 @@ erDiagram
     uuid id PK
     text owner_user_id FK "unique"
     text name
-    text category
-    text description
+    enum category "food_drink, fashion, beauty, crafts, services, other"
+    text city
+    text main_customer
   }
   brand_kit {
     uuid id PK
@@ -41,7 +42,7 @@ erDiagram
     int version "unique per brand"
     enum status "proposed, approved, rejected"
     enum source "agent, user"
-    jsonb palette "hex, name, role, share"
+    jsonb palette "role to hex, name, share"
     jsonb fonts "heading, body"
     uuid logo_dark_media_id FK
     uuid logo_light_media_id FK
@@ -51,7 +52,7 @@ erDiagram
   media {
     uuid id PK
     uuid brand_id FK
-    enum kind "logo, product_photo, place_photo, past_post, asset_render"
+    enum kind "logo, logo_variant, product_photo, place_photo, past_post, asset_render"
     text storage_key
     text cutout_key "product_photo only"
     text mime
@@ -69,7 +70,10 @@ erDiagram
 ```
 
 - `brand.owner_user_id` is unique: one **Brand** per account (ADR 0006).
+- `brand_kit.palette` has exactly one colour per role: `mainBackground`, `secondaryBackground`, `accent`, `headingOnDark`, `lightBackground`. **Layouts** and the **Brand check** look a colour up by its role. `share` is the percentage measured in the brand's files, and null for a colour the user chose.
+- `brand_kit.fonts` holds font catalogue ids. A font is null while a proposed kit still needs the user to choose it.
 - `brand_kit` rows are versions (ADR 0005). `status = proposed` is waiting for its **Approval**, and the user's changes are saved on that row; an approved version never changes; a version with `source = user` is created `approved`. The active kit is the brand's highest approved `version`.
+- `logo` is the one file the seller uploaded for the agent to read. `logo_variant` is a logo made or uploaded for one background only. A kit's two logos can be of either kind.
 - `media` holds uploads and the PNG render of every **Asset version** (`kind = asset_render`), because the Media page lists both. `cutout_key` is the product photo with its background removed.
 - A **Product** is a product photo plus a name and an optional price, so `product.photo_media_id` is unique.
 - `user.display_language` and `user.content_language` are Better Auth `additionalFields`, read with the session. There is no preference table. They are declared in `createAuth`; both default to `id`.

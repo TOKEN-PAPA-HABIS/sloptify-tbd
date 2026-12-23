@@ -1,0 +1,36 @@
+import { createRouterClient } from "@orpc/server";
+import { createAuth } from "@visora/auth";
+import type { Database } from "@visora/db";
+
+import type { Context } from "../src/context";
+import { appRouter } from "../src/routers/index";
+
+const BETTER_AUTH_URL = "http://localhost:3001";
+
+/** Signs up a new user and returns a client that calls the procedures as that user. */
+export async function signedInClient(db: Database, context: Pick<Context, "placeholder"> = {}) {
+  const auth = createAuth(
+    { BETTER_AUTH_URL, BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret" },
+    db,
+  );
+  const response = await auth.api.signUpEmail({
+    body: {
+      name: "Test User",
+      email: `${crypto.randomUUID()}@example.com`,
+      password: crypto.randomUUID(),
+    },
+    asResponse: true,
+  });
+  const cookie = response.headers
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
+  const session = await auth.api.getSession({ headers: new Headers({ cookie }) });
+  if (!session) throw new Error("The test user has no session");
+
+  return createRouterClient(appRouter, { context: { db, session, ...context } });
+}
+
+export function signedOutClient(db: Database) {
+  return createRouterClient(appRouter, { context: { db, session: null } });
+}

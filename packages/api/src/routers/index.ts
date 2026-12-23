@@ -1,6 +1,11 @@
 import type { RouterClient } from "@orpc/server";
 
 import { protectedProcedure, publicProcedure } from "../index";
+import { agentRunRouter } from "./agent-run";
+import { approvalRouter } from "./approval";
+import { brandRouter } from "./brand";
+import { brandKitRouter } from "./brand-kit";
+import { mediaRouter } from "./media";
 
 export const appRouter = {
   healthCheck: publicProcedure.handler(() => {
@@ -12,6 +17,11 @@ export const appRouter = {
       user: context.session?.user,
     };
   }),
+  brand: brandRouter,
+  media: mediaRouter,
+  brandKit: brandKitRouter,
+  approval: approvalRouter,
+  agentRun: agentRunRouter,
 };
 export type AppRouter = typeof appRouter;
 export type AppRouterClient = RouterClient<typeof appRouter>;
