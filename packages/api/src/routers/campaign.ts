@@ -339,6 +339,7 @@ export const campaignRouter = {
             ...formatColumns(format),
             campaignId,
             position: (existing!.last ?? 0) + 1,
+            changedByUser: true,
           })
           .returning({ id: asset.id });
         return created!.id;
@@ -359,7 +360,7 @@ export const campaignRouter = {
         const { format, ...values } = changes;
         const [changed] = await tx
           .update(asset)
-          .set({ ...values, ...(format && formatColumns(format)), updatedAt: new Date() })
+          .set({ ...values, ...(format && formatColumns(format)), changedByUser: true })
           .where(and(eq(asset.id, itemId), eq(asset.campaignId, campaignId)))
           .returning({ id: asset.id });
         if (!changed) throw errors.PLAN_ITEM_NOT_FOUND();

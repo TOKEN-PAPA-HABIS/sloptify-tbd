@@ -1,11 +1,11 @@
 import type { Database } from "@visora/db";
 import { agentRun, agentStep, approval } from "@visora/db/schema/agent";
-import type { agentRunErrors } from "@visora/db/values/agent";
 import { type LanguageModel, type ModelMessage, type ToolSet, generateText, tool } from "ai";
 import { and, eq, inArray, max, notInArray } from "drizzle-orm";
 import { z } from "zod";
 
 import type {
+  AgentRunError,
   AgentRunKind,
   AgentToolName,
   ApprovalSubject,
@@ -15,9 +15,11 @@ import type {
 import { answer, asStored, countTurns, openToolCalls, toolCalls } from "./history";
 import { providerOptions } from "./model";
 import { describeError, isQuotaError } from "./provider-error";
+import type { Transaction } from "./run-state";
 
 export { createBackgrounds } from "./background";
 export { createBrandKitRun } from "./brand-kit";
+export { campaignRun } from "./campaign";
 export * from "./definition";
 export { type ImageConfig, createImageProvider } from "./image-provider";
 export { type ModelConfig, createAgentModel } from "./model";
@@ -31,14 +33,11 @@ type AgentDeps = {
   log?: Pick<Console, "info" | "error">;
 };
 
-type RunError = (typeof agentRunErrors)[number];
-type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
-
 export function createAgent({ db, model, definitions, log = console }: AgentDeps) {
   /** Ends the job's hold on the run, unless something else already changed the run's status. */
   async function stopRun(
     runId: string,
-    change: { status: "paused" | "failed"; error: RunError } | { status: "waiting_approval" },
+    change: { status: "paused" | "failed"; error: AgentRunError } | { status: "waiting_approval" },
   ) {
     await db
       .update(agentRun)
@@ -67,8 +66,10 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
       return stopRun(runId, { status: "failed", error: "unexpected" });
     }
 
-    const context: RunContext = { db, run, signal };
-    let messages = run.messages as ModelMessage[];
+    let failure: AgentRunError | undefined;
+    const context: RunContext = { db, run, signal, fail: (error) => void (failure = error) };
+    const history = run.messages as ModelMessage[];
+    let messages = history;
     if (messages.length === 0) messages = asStored(await definition.firstMessages(context));
 
     const waiting = openToolCalls(messages);
@@ -78,7 +79,8 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
         return stopRun(runId, { status: "waiting_approval" });
       }
       const { decision, note, quickReasons } = decided;
-      const value = { decision, note, quickReasons };
+      const facts = decision === "rejected" && (await definition.approval.whenRejected?.(context));
+      const value = { decision, note, quickReasons, ...facts };
       messages = [...messages, answer(waiting, { type: "json", value })];
 
       if (decision === "approved" && definition.approval.endsRun) {
@@ -88,6 +90,17 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
           .where(and(eq(agentRun.id, runId), eq(agentRun.status, "running")));
         return;
       }
+    }
+
+    // Saved before the model answers: these messages describe the database as it is now, and a tool
+    // may change that in a turn that has to run again.
+    if (messages !== history) {
+      const saved = await db
+        .update(agentRun)
+        .set({ messages })
+        .where(and(eq(agentRun.id, runId), eq(agentRun.status, "running")))
+        .returning({ id: agentRun.id });
+      if (saved.length === 0) return;
     }
 
     const steps = await openStepLog(db, runId, messages);
@@ -141,6 +154,10 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
       let problem: string | undefined;
       if (asked.length > 0) {
         try {
+          if (failure) throw new Error("This run has ended");
+          if (turn.content.some((part) => part.type === "tool-error")) {
+            throw new Error("Another call in this turn failed. Correct it first, then ask again");
+          }
           subject = await definition.approval.subject(context);
         } catch (error) {
           signal.throwIfAborted();
@@ -152,10 +169,11 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
       // Nobody approved anything, so there is no result to call done.
       const gaveUp = stopped && definition.approval.endsRun;
       if (gaveUp) log.error(`[agent] run ${runId}: the model stopped before the approval`);
-      const status = subject
-        ? "waiting_approval"
-        : gaveUp
-          ? "failed"
+      if (gaveUp) failure ??= "unexpected";
+      const status = failure
+        ? "failed"
+        : subject
+          ? "waiting_approval"
           : stopped
             ? "done"
             : "running";
@@ -164,7 +182,7 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
       const saved = await db.transaction(async (tx) => {
         const rows = await tx
           .update(agentRun)
-          .set({ messages, status, error: gaveUp ? "unexpected" : null })
+          .set({ messages, status, error: failure ?? null })
           .where(and(eq(agentRun.id, runId), eq(agentRun.status, "running")))
           .returning({ id: agentRun.id });
         if (rows.length === 0) return false;

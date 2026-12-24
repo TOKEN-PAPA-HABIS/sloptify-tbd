@@ -1,4 +1,5 @@
 import { type FormatKey, formats } from "@visora/design-doc/formats";
+import { assetCopySchema } from "@visora/design-doc/schema";
 import { z } from "zod";
 
 // Shapes of the values stored by schema/campaign.ts; the rules in values/brand.ts apply here too.
@@ -10,6 +11,18 @@ export const contentLanguageSchema = z.enum(contentLanguages);
 
 /** The preset **Formats**, the only ones the agent plans with. */
 export const formatKeySchema = z.enum(Object.keys(formats) as [FormatKey, ...FormatKey[]]);
+
+export const MAX_PLAN_ITEMS = 6;
+
+/** What a **Plan item** says and in which **Format**. */
+export const planItemContentSchema = z.object({
+  title: z.string().trim().min(1).max(80),
+  format: formatKeySchema,
+  /** The text inside the image. */
+  copy: assetCopySchema,
+  /** The text posted beside the image. */
+  caption: z.string().trim().max(2200).nullable(),
+});
 
 /** The part of a **Plan** that is about the whole **Campaign**. */
 export const planSummarySchema = z.object({

@@ -61,6 +61,8 @@ export const agentTools = [
   "get_brand_kit",
   "get_products",
   "plan_campaign",
+  /** Ends the run when the **Goal** does not fit. */
+  "decline_goal",
 ] as const;
 export const agentToolSchema = z.enum(agentTools);
 

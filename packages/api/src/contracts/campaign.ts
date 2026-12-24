@@ -1,7 +1,6 @@
 import {
-  assetCopySchema,
   contentLanguageSchema,
-  formatKeySchema,
+  planItemContentSchema,
   planSummarySchema,
 } from "@visora/db/values/campaign";
 import { z } from "zod";
@@ -11,7 +10,6 @@ import { agentRunProgressSchema } from "./agent-run";
 export * from "@visora/db/values/campaign";
 
 export const MAX_CAMPAIGNS_PER_MONTH = 5;
-export const MAX_PLAN_ITEMS = 6;
 /** How often a user can send a **Plan** back with a note. */
 export const MAX_PLAN_CHANGES = 2;
 
@@ -23,13 +21,7 @@ export const startCampaignSchema = z.object({
   contentLanguage: contentLanguageSchema.optional(),
 });
 
-export const planItemInputSchema = z.object({
-  title: z.string().trim().min(1).max(80),
-  format: formatKeySchema,
-  /** The text inside the image. */
-  copy: assetCopySchema,
-  /** The text posted beside the image. */
-  caption: z.string().trim().max(2200).nullable(),
+export const planItemInputSchema = planItemContentSchema.extend({
   /** Null for an item that is not tied to a moment. It then has no place in the calendar. */
   publishAt: z.date().nullable(),
   productId: z.uuid().nullable(),

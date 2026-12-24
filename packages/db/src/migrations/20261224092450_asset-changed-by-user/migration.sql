@@ -1,0 +1,1 @@
+ALTER TABLE "asset" ADD COLUMN "changed_by_user" boolean DEFAULT false NOT NULL;
