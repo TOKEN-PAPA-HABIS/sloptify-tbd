@@ -47,13 +47,18 @@ In the client, `isDefinedError(error)` from `@orpc/client` narrows it, and then 
 
 ## Placeholder data
 
-Onboarding is real. To build a screen for a state that is hard to reach, such as a **Paused run**, choose a placeholder state: `brandKit`, `approval` and `agentRun` then answer with fake data from `packages/api/src/placeholder.ts` and save nothing. Run this in the browser console of local development and reload:
+The procedures are real. To build a screen for a state that is hard to reach, such as a **Paused run**, choose a placeholder state: `brandKit`, `campaign`, `approval` and `agentRun` then answer with fake data from `packages/api/src/placeholder.ts` and `placeholder-campaign.ts`, and save nothing. Every `campaign` procedure except `list` does this. Run this in the browser console of local development and reload:
 
 ```js
 document.cookie = "visora-placeholder=reading; path=/";
 ```
 
-The states are `reading`, `ready`, `font_missing`, `logo_missing`, `no_rereads`, `paused`, `failed` and `approved`. The cookie works only in local development. A mutation does not move the state on: change the cookie to see the next screen, and delete it (`max-age=0`) to go back to real data.
+The states are:
+
+- **Brand kit** page: `reading`, `ready`, `font_missing`, `logo_missing`, `no_rereads`, `paused`, `failed` and `approved`.
+- **Plan** page: `plan_making`, `plan_changing`, `plan_ready`, `plan_no_dates`, `plan_no_changes_left`, `plan_empty`, `plan_paused`, `plan_failed`, `plan_goal_declined` and `plan_approved`. `campaign.get` answers for any id, and the brand kit counts as approved.
+
+The cookie works only in local development. A mutation does not move the state on: change the cookie to see the next screen, and delete it (`max-age=0`) to go back to real data.
 
 Reading real files needs the worker (`bun run dev` starts it) and a key in `apps/worker/.env` (`docs/env.md`). Without a key the run ends as `failed`. One read costs a few cents.
 

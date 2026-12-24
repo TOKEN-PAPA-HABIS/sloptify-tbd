@@ -12,6 +12,7 @@ import {
   type saveBrandKitSchema,
 } from "./contracts/brand-kit";
 import type { MediaFile } from "./contracts/media";
+import { campaignStates, isCampaignState } from "./placeholder-campaign";
 
 // Fake onboarding data for a developer who chose a state, so the screens of #25 and #26 can be built
 // without waiting for the agent or paying for it. Nothing here is saved. Delete it when they exist.
@@ -29,10 +30,12 @@ export const placeholderSchema = z.enum([
 
 /** `name` comes from a cookie, so it can be anything. */
 function parse(name: string): z.infer<typeof placeholderSchema> {
+  // A campaign needs an approved kit.
+  if (isCampaignState(name)) return "approved";
   const parsed = placeholderSchema.safeParse(name);
   if (parsed.success) return parsed.data;
   throw new ORPCError("BAD_REQUEST", {
-    message: `Unknown placeholder "${name}". Use one of: ${placeholderSchema.options.join(", ")}`,
+    message: `Unknown placeholder "${name}". Use one of: ${[...placeholderSchema.options, ...campaignStates].join(", ")}`,
   });
 }
 

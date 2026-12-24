@@ -5,6 +5,7 @@ import { agentRunRouter } from "./agent-run";
 import { approvalRouter } from "./approval";
 import { brandRouter } from "./brand";
 import { brandKitRouter } from "./brand-kit";
+import { campaignRouter } from "./campaign";
 import { mediaRouter } from "./media";
 
 export const appRouter = {
@@ -20,6 +21,7 @@ export const appRouter = {
   brand: brandRouter,
   media: mediaRouter,
   brandKit: brandKitRouter,
+  campaign: campaignRouter,
   approval: approvalRouter,
   agentRun: agentRunRouter,
 };

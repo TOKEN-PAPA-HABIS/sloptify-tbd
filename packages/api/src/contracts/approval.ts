@@ -1,12 +1,22 @@
 import { z } from "zod";
 
-/**
- * A **Brand kit** can only be approved here; `brandKit.reread` is how a user rejects one. The
- * **Plan** and **Asset** approvals add "rejected" with a note.
- */
-export const approvalDecisionSchema = z.object({
-  approvalId: z.uuid(),
-  decision: z.literal("approved"),
-});
+const approvalId = z.uuid();
 
-export const decidedApprovalSchema = approvalDecisionSchema.extend({ decidedAt: z.date() });
+/**
+ * Only a **Plan** can be rejected here, and the note tells the agent what to change. A user rejects a
+ * **Brand kit** with `brandKit.reread`. **Asset** approvals come with their own feature.
+ */
+export const approvalDecisionSchema = z.discriminatedUnion("decision", [
+  z.object({ approvalId, decision: z.literal("approved") }),
+  z.object({
+    approvalId,
+    decision: z.literal("rejected"),
+    note: z.string().trim().min(3).max(500),
+  }),
+]);
+
+export const decidedApprovalSchema = z.object({
+  approvalId,
+  decision: z.enum(["approved", "rejected"]),
+  decidedAt: z.date(),
+});
