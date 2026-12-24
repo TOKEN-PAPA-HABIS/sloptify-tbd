@@ -219,6 +219,12 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
   Claude cannot generate images, which is why a separate provider exists.
 
 - **Studio product photos** use cut-out + generated background + composite, never AI image editing, because editing models can alter the product's label or logo. All four required asset types therefore need only text-to-image.
+- **Making a background fit the product photo [DECIDED 2026-12-24, to be checked with more photos]**. Tried with two real photos of drinks: the camera angle decides whether the product looks pasted on. A glass photographed from above seems to float in a scene photographed from the front.
+  - The default behind a product photo is a background **without a surface**: blurred light, a plain studio wall, a soft texture. It fits a photo from any angle.
+  - A scene with a table or podium is only for a photo taken at eye level. The agent looks at the photo before it chooses, and the app draws a shadow under the product.
+  - A photo that cannot be cut out well (a hand holding the product, a see-through bag) is shown whole, in a frame.
+  - The upload screen asks for a photo at eye level, not held in a hand, with the whole product visible.
+  - Letting the image model redraw photo and scene together looked the most natural, but it changed the product (another straw, a darker layer of coffee), so ADR 0003 stands.
 - **Quality spike [DONE 2026-12-24]**: three scenes (café table, studio podium, playful pink) with each model. None drew stray text. **Klein 4B is the default**: good enough for an advert, about 4 seconds, 145 Neurons for a feed post. Klein 9B is slightly richer at ten times the cost (1,435), so the free tier gives only about 7 a day. `flux-1-schnell` costs more than Klein 4B (173) and followed the colours less well, so there is no adapter for it.
 - **Credentials and budget**: Anthropic usage runs on the monthly API credits of the owner's Claude Max plan, claimed into one team Console organisation with `prod` and `dev` workspaces, each with its own spend limit and API key (e.g. $60 / $40). Subscription OAuth tokens are never used in the app.
 
@@ -592,12 +598,12 @@ The team backlog (Google Sheets) groups work by week; `docs/workflow.md` explain
 
 ## 12. Still open
 
-| Item                    | Note                                                                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                                                                          |
-| Re-read limit           | Is 3 "Baca ulang" per day right? Decide from measured cost per read, and whether it should count towards the quota             |
-| Cut-out quality         | Test ISNet on 3 to 5 real product photos, including a drink in a clear glass, before building studio product photos (ADR 0012) |
-| Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)                                             |
+| Item                    | Note                                                                                                                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                                                                                                                                        |
+| Re-read limit           | Is 3 "Baca ulang" per day right? Decide from measured cost per read, and whether it should count towards the quota                                                                           |
+| Cut-out quality         | Two drinks in clear glasses came out clean, two bags of food held in a hand did not (2026-12-24). Still to test: food on a plate, a labelled package, a photo from straight above (ADR 0012) |
+| Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)                                                                                                           |
 
 ## 13. Links
 
