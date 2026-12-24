@@ -204,22 +204,22 @@ The UI shows five campaign stages [DECIDED]: **Tujuan → Rencana → Desain →
 
 Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_MODEL`), so dev and prod can use different models. `AGENT_MODEL` and `QC_MODEL` are `vendor:model` strings, e.g. `anthropic:claude-opus-5-5` (ADR 0010).
 
-| Role                      | Prod / demo                                                                                | Dev                    |
-| ------------------------- | ------------------------------------------------------------------------------------------ | ---------------------- |
-| Agent brain               | Claude Opus 5.5 (`claude-opus-5-5`)                                                        | A cheaper Claude model |
-| QC (spelling, stray text) | Claude Haiku 5.5 (`claude-haiku-5-5`)                                                      | Same                   |
-| Backgrounds               | Cloudflare Workers AI, `flux-2-klein-4b` (raise to `flux-2-klein-9b` for the demo account) | `stub` or Cloudflare   |
+| Role                      | Prod / demo                              | Dev                    |
+| ------------------------- | ---------------------------------------- | ---------------------- |
+| Agent brain               | Claude Opus 5.5 (`claude-opus-5-5`)      | A cheaper Claude model |
+| QC (spelling, stray text) | Claude Haiku 5.5 (`claude-haiku-5-5`)    | Same                   |
+| Backgrounds               | Cloudflare Workers AI, `flux-2-klein-4b` | `stub` or Cloudflare   |
 
 - **Agent loop**: a **hand-written tool-use loop** (no agent framework), so it can stop at gates and be explained to judges. Each turn is one AI SDK `generateText` call, so the vendor can change without touching the loop (ADR 0002, ADR 0010).
 - **Image provider**: one `ImageProvider` interface with three adapters, chosen by `IMAGE_PROVIDER`:
   - `stub`: deterministic gradient or shapes from the brand palette, free and text-free, for offline dev;
-  - `cloudflare`: the default for dev and prod; the free tier is 10,000 Neurons/day (about 95 images/day with Klein 4B);
+  - `cloudflare`: the default for dev and prod; the free tier is 10,000 Neurons/day (with Klein 4B about 45 stories or 70 feed posts a day, because a larger picture costs more);
   - `gemini` (`gemini-3.1-flash-image`): optional, only once billing is topped up.
 
   Claude cannot generate images, which is why a separate provider exists.
 
 - **Studio product photos** use cut-out + generated background + composite, never AI image editing, because editing models can alter the product's label or logo. All four required asset types therefore need only text-to-image.
-- **Quality spike [OPEN]**: before gate 3 is implemented, generate about 5 "Kopi Senja" backgrounds with Klein 4B, Klein 9B and `flux-1-schnell` and compare them side by side to lock the default model.
+- **Quality spike [DONE 2026-12-24]**: three scenes (café table, studio podium, playful pink) with each model. None drew stray text. **Klein 4B is the default**: good enough for an advert, about 4 seconds, 145 Neurons for a feed post. Klein 9B is slightly richer at ten times the cost (1,435), so the free tier gives only about 7 a day. `flux-1-schnell` costs more than Klein 4B (173) and followed the colours less well, so there is no adapter for it.
 - **Credentials and budget**: Anthropic usage runs on the monthly API credits of the owner's Claude Max plan, claimed into one team Console organisation with `prod` and `dev` workspaces, each with its own spend limit and API key (e.g. $60 / $40). Subscription OAuth tokens are never used in the app.
 
 ### 5.8 Onboarding and gate 1 [DECIDED 2026-12-22]
@@ -549,7 +549,7 @@ The team backlog (Google Sheets) groups work by week; `docs/workflow.md` explain
 4. Planner + **gate 2**; the agent panel reads `agent_step`.
 5. `design-doc` + Layouts for the 4 required preset formats + `generate_background` (`stub`, then `cloudflare`, with cache) + `render_template`.
 6. `run_brand_qc` (deterministic contrast first, then Haiku vision) + automatic retry.
-7. Image quality spike (5.7), then review + **gate 3** + per-asset revision; stage 1 of the canvas editor (6.3).
+7. Review + **gate 3** + per-asset revision; stage 1 of the canvas editor (6.3).
 8. `export_assets` + `schedule_post` + calendar.
 9. Prod deploy pipeline (section 9). Then UI polish to match Figma, i18n, empty and error states, and the nine-section README.
 
@@ -595,7 +595,6 @@ The team backlog (Google Sheets) groups work by week; `docs/workflow.md` explain
 | Item                    | Note                                                                                                                           |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                                                                          |
-| Default image model     | Locked after the quality spike (5.7)                                                                                           |
 | Re-read limit           | Is 3 "Baca ulang" per day right? Decide from measured cost per read, and whether it should count towards the quota             |
 | Cut-out quality         | Test ISNet on 3 to 5 real product photos, including a drink in a clear glass, before building studio product photos (ADR 0012) |
 | Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)                                             |

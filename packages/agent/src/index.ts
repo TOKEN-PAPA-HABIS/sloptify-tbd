@@ -16,8 +16,10 @@ import { answer, asStored, countTurns, openToolCalls, toolCalls } from "./histor
 import { providerOptions } from "./model";
 import { describeError, isQuotaError } from "./provider-error";
 
+export { createBackgrounds } from "./background";
 export { createBrandKitRun } from "./brand-kit";
 export * from "./definition";
+export { type ImageConfig, createImageProvider } from "./image-provider";
 export { type ModelConfig, createAgentModel } from "./model";
 
 const MAX_OUTPUT_TOKENS = 16_000;
@@ -108,9 +110,10 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
           maxRetries: 3,
           abortSignal: signal,
         });
+        steps.throwIfRefused();
       } catch (error) {
         signal.throwIfAborted();
-        log.error(`[agent] run ${runId}: model call failed: ${describeError(error)}`);
+        log.error(`[agent] run ${runId}: a provider call failed: ${describeError(error)}`);
         return stopRun(
           runId,
           isQuotaError(error)
@@ -229,6 +232,7 @@ async function openStepLog(db: Database, runId: string, messages: ModelMessage[]
     .where(eq(agentStep.runId, runId));
   let seq = last?.seq ?? 0;
   let broken: { error: unknown } | undefined;
+  let refused: { error: unknown } | undefined;
 
   const row = ({ toolCallId, toolName, input }: Call) => ({
     runId,
@@ -277,11 +281,20 @@ async function openStepLog(db: Database, runId: string, messages: ModelMessage[]
       try {
         output = await execute();
       } catch (error) {
+        if (isQuotaError(error)) refused ??= { error };
         await finish("error", { error: describeError(error) });
         throw error;
       }
       await finish("ok", output);
       return output;
+    },
+
+    /**
+     * A provider refused a tool for quota. The model cannot correct that, so the run pauses. The turn
+     * is not saved, and runs again on resume.
+     */
+    throwIfRefused() {
+      if (refused) throw refused.error;
     },
 
     throwIfBroken() {

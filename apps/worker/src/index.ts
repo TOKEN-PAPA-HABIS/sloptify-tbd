@@ -18,8 +18,14 @@ const agent = createAgent({
 });
 const worker = await startRunWorker(ENV, agent);
 
-console.info(`[worker] ready, model ${ENV.AGENT_MODEL}`);
+console.info(`[worker] ready, model ${ENV.AGENT_MODEL}, backgrounds from ${ENV.IMAGE_PROVIDER}`);
 if (!ENV.ANTHROPIC_API_KEY) console.warn("[worker] ANTHROPIC_API_KEY is not set: runs will fail");
+if (
+  ENV.IMAGE_PROVIDER === "cloudflare" &&
+  !(ENV.CLOUDFLARE_ACCOUNT_ID && ENV.CLOUDFLARE_API_TOKEN)
+) {
+  console.warn("[worker] CLOUDFLARE_* is not set: no background can be made");
+}
 
 let stopping = false;
 async function stop() {
