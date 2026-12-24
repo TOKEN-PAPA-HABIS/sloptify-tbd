@@ -73,7 +73,7 @@ Team **Token Papa Habis**, Cakrawala University.
 | -------------------------- | ----------------------------------------------------------------- |
 | Bima Turangga Bayu Pratama | Product owner, project manager, UI/UX designer                    |
 | Ahmad Zacky                | Lead software developer, system analyst, system architect, DevOps |
-| Nawaf Muhammad Fawaz       | Full-stack developer: storage, imaging, QC rules, editor          |
+| Nawaf Muhammad Fawaz       | Full-stack developer: interviews, sample brand data               |
 | Anggara Ramdhan Pramudita  | Full-stack developer: product features and UI                     |
 
 How the team works together is in `docs/workflow.md`.
@@ -230,7 +230,7 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
   - **Past posts**: 3 to 10 images; PNG, JPG or WebP.
   - Each file is at most 10 MB. There is no Instagram import.
 - **SVG logos** are converted to a PNG (2048 px on the long side) on the server and the SVG is thrown away, because an SVG can carry scripts. Text that was not converted to outlines may show in another font, so the user sees a preview and can upload a PNG instead.
-- **Logo on dark and light**: the brand kit keeps two logo variants. The uploaded logo is used on the background it suits. If it is transparent, the app makes a one-colour variant for the other background; if not, the user uploads a second file with "Ganti".
+- **Logo on dark and light**: the brand kit keeps two logo variants. The uploaded logo is used on the background it suits. If it is transparent, the app makes a one-colour variant for the other background (a drawing on a solid badge becomes a hole, so it stays readable); if not, the user uploads a second file with "Ganti".
 - **Tone of voice** is read from the text inside the past posts plus the brand profile, because captions are not collected.
 - **Fonts**: a font cannot be identified for certain from an image. The agent picks the closest of about 30 fonts the app provides. When it is unsure, the UI shows the "Pilih font manual" warning and the user chooses.
 - **Cost**: the images are shrunk to 1024 px and read once per proposal. Campaigns use the saved brand kit, never the images again.
@@ -382,24 +382,24 @@ The repo is the source of truth for stack and versions: see `package.json`, `bun
 
 ### 7.2 To add for this product [DECIDED, grill 2026-12-16]
 
-| Need                        | Choice                                                                                                                                                            |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Job queue and worker        | **pg-boss** in a separate **`apps/worker`** process (its own compose service, built from the monorepo), queueing in the existing Postgres                         |
-| Object storage              | **RustFS** locally and in prod, via `@aws-sdk/client-s3`; private buckets and presigned URLs (ADR 0013)                                                           |
-| i18n                        | `next-intl` 4.x (6.6)                                                                                                                                             |
-| Test runner                 | **`bun test`** for pure logic: QC rules (WCAG contrast is deterministic), the DesignDoc schema, the run state machine. React components are not tested in the MVP |
-| AI                          | AI SDK (`ai` + `@ai-sdk/anthropic`, ADR 0010), plus the image provider adapters (5.7)                                                                             |
-| Editor and PNG render       | `konva` + `react-konva` in the browser, `konva` + `skia-canvas` in the worker (ADR 0011)                                                                          |
-| Product cut-out             | ISNet on `onnxruntime-node` in the worker (ADR 0012)                                                                                                              |
-| Brand fonts                 | `@fontsource/*`, the same files in the editor and the worker                                                                                                      |
-| Image processing            | `sharp`: resizing, thumbnails, format conversion                                                                                                                  |
-| Colour maths                | `culori`: WCAG contrast and colour distance for the brand check                                                                                                   |
-| Palette extraction          | `node-vibrant` on the logo and past posts; the agent then assigns the colour roles                                                                                |
-| Editor state, undo and redo | `zustand` + `zundo`                                                                                                                                               |
-| ZIP export                  | `fflate`                                                                                                                                                          |
-| Upload checks               | `file-type`: the real file type, not the extension                                                                                                                |
-| Upload drop area            | `react-dropzone`                                                                                                                                                  |
-| Campaign table              | `@tanstack/react-table`                                                                                                                                           |
+| Need                        | Choice                                                                                                                                                                                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Job queue and worker        | **pg-boss** in a separate **`apps/worker`** process (its own compose service, built from the monorepo), queueing in the existing Postgres                                                                                                  |
+| Object storage              | **RustFS** locally and in prod, via `@aws-sdk/client-s3`; private buckets and presigned URLs (ADR 0013)                                                                                                                                    |
+| i18n                        | `next-intl` 4.x (6.6)                                                                                                                                                                                                                      |
+| Test runner                 | **`bun test`** for pure logic: QC rules (WCAG contrast is deterministic), the DesignDoc schema, the run state machine. React components are not tested in the MVP                                                                          |
+| AI                          | AI SDK (`ai` + `@ai-sdk/anthropic`, ADR 0010), plus the image provider adapters (5.7)                                                                                                                                                      |
+| Editor and PNG render       | `konva` + `react-konva` in the browser, `konva` + `skia-canvas` in the worker (ADR 0011)                                                                                                                                                   |
+| Product cut-out             | ISNet on `onnxruntime-node` in the worker (ADR 0012)                                                                                                                                                                                       |
+| Brand fonts                 | `@fontsource/*`, the same files in the editor and the worker                                                                                                                                                                               |
+| Image processing            | `sharp`: resizing, thumbnails, format conversion                                                                                                                                                                                           |
+| Colour maths                | `culori`: WCAG contrast and colour distance for the brand check                                                                                                                                                                            |
+| Palette extraction          | Our own count of similar colours (`sharp` + `culori`) on the logo and past posts; the agent then assigns the colour roles. `node-vibrant` prefers bright colours and missed a dark background that covered 78% of a test post (2026-12-23) |
+| Editor state, undo and redo | `zustand` + `zundo`                                                                                                                                                                                                                        |
+| ZIP export                  | `fflate`                                                                                                                                                                                                                                   |
+| Upload checks               | `file-type`: the real file type, not the extension                                                                                                                                                                                         |
+| Upload drop area            | `react-dropzone`                                                                                                                                                                                                                           |
+| Campaign table              | `@tanstack/react-table`                                                                                                                                                                                                                    |
 
 Add each library in the PR that first uses it. Check its licence first: no AGPL or non-commercial code or models inside the app.
 
