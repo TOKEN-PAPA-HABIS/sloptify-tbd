@@ -1,4 +1,4 @@
-import { createORPCClient } from "@orpc/client";
+import { createORPCClient, isDefinedError } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import type { AppRouterClient } from "@visora/api/routers/index";
@@ -7,8 +7,14 @@ import { toast } from "sonner";
 
 export function createQueryClient() {
   return new QueryClient({
+    defaultOptions: {
+      // Asking again does not change an error the procedure declared, such as "not found".
+      queries: { retry: (failures, error) => !isDefinedError(error) && failures < 3 },
+    },
     queryCache: new QueryCache({
       onError: (error, query) => {
+        // The screen handles the errors a procedure declares.
+        if (isDefinedError(error)) return;
         toast.error(`Error: ${error.message}`, {
           action: {
             label: "retry",

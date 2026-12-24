@@ -96,7 +96,7 @@ Session gating alone (for example, redirect to `/sign-in`) uses `auth.api.getSes
 - `orpc`, the TanStack Query helpers,
 - `getQueryClient()`.
 
-Query errors show a toast with a retry action globally, so component code does not need its own error toasts for queries.
+Query errors show a toast with a retry action globally, so component code does not need its own error toasts for queries. The exception is an error the procedure declares with `.errors()`: it is not retried and shows no toast, so the screen has to handle it. `components/campaign/campaign-workspace.tsx` is an example, and also shows how to poll while the agent works.
 
 ## OpenAPI
 

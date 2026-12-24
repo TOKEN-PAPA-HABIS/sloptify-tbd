@@ -76,8 +76,53 @@
   },
   "home": {
     "title": "Home",
+    "campaigns": "Campaigns",
     "emptyTitle": "No campaigns yet",
-    "emptyText": "Your campaigns will show up here."
+    "emptyText": "Start by writing what content you need in the box above."
+  },
+  "goalBox": {
+    "label": "The content you need",
+    "placeholder": "What content do you want to make? Example: 20% off iced coffee, 12–14 Dec",
+    "submit": "Make a plan",
+    "hint": "Designs are made only after you approve the plan.",
+    "hintWithKit": "Uses Brand Kit v{version}. Designs are made only after you approve the plan.",
+    "quota": "{left} of {limit} campaigns left this month.",
+    "tooShort": "Write what content you need first. Example: 20% off iced coffee, 12–14 Dec.",
+    "examplesLabel": "Example goals",
+    "examples": {
+      "discount": "20% off the whole menu, 3 days from Friday",
+      "newProduct": "Introduce our new product to regular customers",
+      "everyday": "Invite people to drop by on weekdays"
+    },
+    "problems": {
+      "BRAND_KIT_REQUIRED": "Approve your Brand Kit first. The agent uses its colours, fonts and tone of voice to make the plan.",
+      "CAMPAIGN_LIMIT": "You have used all {limit} campaigns for this month. You can make new ones next month.",
+      "unknown": "We could not start the campaign. Check your internet connection, then try again."
+    }
+  },
+  "campaign": {
+    "title": "Campaign",
+    "state": {
+      "planning": "Planning…",
+      "paused": "Paused",
+      "failed": "Failed",
+      "plan_review": "Plan ready",
+      "plan_approved": "Approved"
+    },
+    "agent": {
+      "title": "Visora agent"
+    },
+    "plan": {
+      "label": "Campaign plan",
+      "home": "Home",
+      "emptyTitle": "No plan yet",
+      "emptyText": "The agent has not finished this plan."
+    },
+    "notFound": {
+      "title": "Campaign not found",
+      "text": "The link may be wrong, or the campaign belongs to another account.",
+      "back": "Back to Home"
+    }
   },
   "account": {
     "menu": "Account",

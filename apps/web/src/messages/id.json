@@ -76,8 +76,53 @@
   },
   "home": {
     "title": "Beranda",
+    "campaigns": "Kampanye",
     "emptyTitle": "Belum ada kampanye",
-    "emptyText": "Kampanye Anda akan muncul di sini."
+    "emptyText": "Mulai dengan menulis kebutuhan konten di kolom atas."
+  },
+  "goalBox": {
+    "label": "Kebutuhan konten Anda",
+    "placeholder": "Konten apa yang ingin Anda buat? Contoh: diskon 20% kopi susu, 12–14 Des",
+    "submit": "Susun rencana",
+    "hint": "Desain baru dibuat setelah Anda menyetujui rencananya.",
+    "hintWithKit": "Pakai Brand Kit v{version}. Desain baru dibuat setelah Anda menyetujui rencananya.",
+    "quota": "Sisa {left} dari {limit} kampanye bulan ini.",
+    "tooShort": "Tulis dulu konten yang Anda butuhkan. Contoh: diskon 20% kopi susu, 12–14 Des.",
+    "examplesLabel": "Contoh kebutuhan konten",
+    "examples": {
+      "discount": "Diskon 20% semua menu, 3 hari mulai Jumat",
+      "newProduct": "Kenalkan menu baru kami ke pelanggan lama",
+      "everyday": "Ajak orang mampir di hari kerja"
+    },
+    "problems": {
+      "BRAND_KIT_REQUIRED": "Setujui Brand Kit Anda dulu. Agen memakai warna, font, dan gaya bahasanya untuk menyusun rencana.",
+      "CAMPAIGN_LIMIT": "Jatah {limit} kampanye bulan ini sudah terpakai. Anda bisa membuat kampanye lagi bulan depan.",
+      "unknown": "Kami tidak bisa memulai kampanye. Periksa koneksi internet, lalu coba lagi."
+    }
+  },
+  "campaign": {
+    "title": "Kampanye",
+    "state": {
+      "planning": "Menyusun…",
+      "paused": "Dijeda",
+      "failed": "Gagal",
+      "plan_review": "Rencana siap",
+      "plan_approved": "Disetujui"
+    },
+    "agent": {
+      "title": "Agen Visora"
+    },
+    "plan": {
+      "label": "Rencana kampanye",
+      "home": "Beranda",
+      "emptyTitle": "Belum ada rencana",
+      "emptyText": "Agen belum selesai menyusun rencana ini."
+    },
+    "notFound": {
+      "title": "Kampanye tidak ditemukan",
+      "text": "Mungkin tautannya salah, atau kampanye ini milik akun lain.",
+      "back": "Kembali ke Beranda"
+    }
   },
   "account": {
     "menu": "Akun",
