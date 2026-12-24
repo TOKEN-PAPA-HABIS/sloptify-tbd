@@ -27,7 +27,8 @@ Spikes on a server without a GPU (6 cores, 11 GB RAM), one 1080×1080 photo of a
 - Cut-outs are free and private, and need no network.
 - We own about 50 lines of pre- and post-processing.
 - The worker needs roughly 1.6 GB of RAM while the model is loaded, so cut-outs run one at a time.
-- **Still to check:** 3 to 5 real product photos, including a drink in a clear glass, which is hard for this kind of model. If the results are poor, a new ADR replaces this one.
+- **Checked on 2026-12-24** with four real phone photos: two drinks in clear glasses came out clean. Two see-through bags of food held in a hand did not: parts of the hand stayed or left holes. Such a photo is shown whole, in a frame.
+- **Still to check:** food on a plate, a labelled package, and a photo from straight above. If the results are poor, a new ADR replaces this one.
 
 ## Alternatives considered
 

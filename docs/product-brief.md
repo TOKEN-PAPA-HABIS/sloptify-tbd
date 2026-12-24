@@ -219,6 +219,12 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
   Claude cannot generate images, which is why a separate provider exists.
 
 - **Studio product photos** use cut-out + generated background + composite, never AI image editing, because editing models can alter the product's label or logo. All four required asset types therefore need only text-to-image.
+- **Making a background fit the product photo [DECIDED 2026-12-24, to be checked with more photos]**. Tried with two real photos of drinks: the camera angle decides whether the product looks pasted on. A glass photographed from above seems to float in a scene photographed from the front.
+  - The default behind a product photo is a background **without a surface**: blurred light, a plain studio wall, a soft texture. It fits a photo from any angle.
+  - A scene with a table or podium is only for a photo taken at eye level. The agent looks at the photo before it chooses, and the app draws a shadow under the product.
+  - A photo that cannot be cut out well (a hand holding the product, a see-through bag) is shown whole, in a frame.
+  - The upload screen asks for a photo at eye level, not held in a hand, with the whole product visible.
+  - Letting the image model redraw photo and scene together looked the most natural, but it changed the product (another straw, a darker layer of coffee), so ADR 0003 stands.
 - **Quality spike [DONE 2026-12-24]**: three scenes (café table, studio podium, playful pink) with each model. None drew stray text. **Klein 4B is the default**: good enough for an advert, about 4 seconds, 145 Neurons for a feed post. Klein 9B is slightly richer at ten times the cost (1,435), so the free tier gives only about 7 a day. `flux-1-schnell` costs more than Klein 4B (173) and followed the colours less well, so there is no adapter for it.
 - **Credentials and budget**: Anthropic usage runs on the monthly API credits of the owner's Claude Max plan, claimed into one team Console organisation with `prod` and `dev` workspaces, each with its own spend limit and API key (e.g. $60 / $40). Subscription OAuth tokens are never used in the app.
 
@@ -238,6 +244,17 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
 - **Changes at gate 1** are saved on the proposed version. Once approved, a version never changes, and every later change creates a new one (ADR 0005).
 - **"Baca ulang"** rejects the current proposal and creates the next brand kit version, within the daily limit in 5.6.
 - **"Isi manual"** (a brand kit filled in without the agent) is in the MVP. It is also the way forward when AI credit runs out.
+
+### 5.9 Campaign planner and gate 2 [DECIDED 2026-12-24]
+
+- **Dates are optional.** A **Goal** without a date gives a **Plan** without a period and without publish times. The agent never makes up a date, and then writes no text that depends on one, such as "last day" or a countdown. With a date in the goal, the agent fills in the period and suggests a publish time per item, in Jakarta time and never in the past. The user can add, change or remove a date on any item. Only an **Asset** with a publish time gets a place in the calendar.
+- **An unclear goal** ("promo kopi") still gives a sensible plan; the agent asks no questions. It lists what it assumed, so the user can correct it. A goal that has nothing to do with promotional content is declined with an example of a goal that works.
+- **Facts are never invented.** A price comes from the product list and a discount only from the goal. The app checks the amounts in the text when the agent saves the plan, and returns a wrong one to the agent before the user sees it.
+- **Items**: as many as the goal asks for, 4 when it does not say, at most 6. The agent uses only the four preset **Formats**. Figma's "Feed 1:1" is the `listing` format.
+- **Products**: an item can feature one product from the list, and the user can change it. Without a matching product the item gets a **Layout** without a photo, and the plan says so.
+- **Captions** are written with the plan. The user sees and edits one when editing an item.
+- **Changing the plan**: editing, adding or removing an item is saved at once, without AI and without a limit. The chat box and "Minta ubah" do the same thing: they reject the plan with a note, and the agent makes a new one that keeps the user's own edits. At most 2 per campaign (5.6).
+- **Quota**: a campaign counts from its first plan. One that never got a plan does not count.
 
 ## 6. UI/UX design and copy rules
 
@@ -592,12 +609,12 @@ The team backlog (Google Sheets) groups work by week; `docs/workflow.md` explain
 
 ## 12. Still open
 
-| Item                    | Note                                                                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                                                                          |
-| Re-read limit           | Is 3 "Baca ulang" per day right? Decide from measured cost per read, and whether it should count towards the quota             |
-| Cut-out quality         | Test ISNet on 3 to 5 real product photos, including a drink in a clear glass, before building studio product photos (ADR 0012) |
-| Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)                                             |
+| Item                    | Note                                                                                                                                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                                                                                                                                        |
+| Re-read limit           | Is 3 "Baca ulang" per day right? Decide from measured cost per read, and whether it should count towards the quota                                                                           |
+| Cut-out quality         | Two drinks in clear glasses came out clean, two bags of food held in a hand did not (2026-12-24). Still to test: food on a plate, a labelled package, a photo from straight above (ADR 0012) |
+| Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)                                                                                                           |
 
 ## 13. Links
 

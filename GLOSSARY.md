@@ -29,7 +29,7 @@ _Avoid_: Assets (for uploads), gallery, files
 ### Campaign
 
 **Campaign**:
-One promotional effort for a **Brand**, started from a **Goal** and producing a set of **Assets**. It has a name and a run period, and is pinned to the **Brand kit** version that was active when it started.
+One promotional effort for a **Brand**, started from a **Goal** and producing a set of **Assets**. It has a name and can have a run period, and is pinned to the **Brand kit** version that was active when it started.
 _Avoid_: Project, job, order
 
 **Goal**:
@@ -37,7 +37,7 @@ The user's free-text description of what a **Campaign** should achieve, e.g. "12
 _Avoid_: Prompt, brief, request
 
 **Plan**:
-The agent's proposal for a **Campaign**, awaiting **Approval**: a summary (period, audience, key message, call to action, tone) and a list of **Plan items**. A rejected **Plan** is re-proposed from the user's note.
+The agent's proposal for a **Campaign**, awaiting **Approval**: a summary (audience, key message, call to action, tone, and a period when the **Goal** gives one) and a list of **Plan items**. A rejected **Plan** is re-proposed from the user's note.
 _Avoid_: Brief, strategy, outline
 
 **Plan item**:

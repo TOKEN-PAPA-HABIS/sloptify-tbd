@@ -204,7 +204,7 @@ erDiagram
   }
 ```
 
-- `campaign.name`, `period_start`, `period_end` and `plan` are null until the agent proposes the **Plan**; only the **Goal** exists at the start.
+- `campaign.name` and `plan` are null until the agent proposes the **Plan**; only the **Goal** exists at the start. `period_start` and `period_end` stay null when the **Goal** gives no dates.
 - **Plan items are `asset` rows** in `planned` status; there is no plan-item table. The **Plan** summary lives in `campaign.plan`.
 - `asset.current_version_id` is nullable (no version exists until the first render) and points at the latest `asset_version`.
 - `asset_version.render_media_id` is null until the PNG is stored, and the `qc_*` columns are null until the **Brand check** has run on that version. An in-place edit clears the `qc_*` columns until the check runs again.
@@ -224,7 +224,7 @@ erDiagram
 
 - **Campaign stage** (goal, plan, design, review, export) is computed from the campaign's approvals and asset statuses.
 - **Quota** usage for the current period:
-  - campaigns: `campaign` rows the account created in the period;
+  - campaigns: `campaign` rows the account created in the period that have a **Plan**;
   - assets: `asset_version` rows with `reason = initial` rendered in the period. Planned but never generated assets do not count; discarded ones still do, because the image cost was spent.
   - The period is the calendar month, or the calendar day for the account whose email matches `DEMO_ACCOUNT_EMAIL` (declared in `.env.schema` when quotas are built).
 - **Home activity log**: a union of decided approvals, notable agent steps and exports, newest first. Add an `activity` table only if this query becomes too slow.
