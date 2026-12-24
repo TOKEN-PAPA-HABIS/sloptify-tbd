@@ -3,7 +3,7 @@
 import { isDefinedError } from "@orpc/client";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { goalSchema } from "@visora/api/contracts/campaign";
+import { MAX_CAMPAIGNS_PER_MONTH, goalSchema } from "@visora/api/contracts/campaign";
 import { Alert, AlertTitle } from "@visora/ui/components/alert";
 import { Button } from "@visora/ui/components/button";
 import { FieldError } from "@visora/ui/components/field";
@@ -51,9 +51,12 @@ export function GoalBox() {
     onSubmitInvalid: () => document.getElementById(FIELD)?.focus(),
   });
 
+  // The box stays busy until the page of the new campaign opens, so it cannot start two.
+  const starting = start.isPending || start.isSuccess;
   // Known before the user writes anything, so they do not write for nothing.
-  const blocked =
-    brandKit && brandKit.state !== "approved"
+  const blocked = starting
+    ? null
+    : brandKit && brandKit.state !== "approved"
       ? "BRAND_KIT_REQUIRED"
       : quota && quota.used >= quota.limit
         ? "CAMPAIGN_LIMIT"
@@ -70,6 +73,14 @@ export function GoalBox() {
         void form.handleSubmit();
       }}
     >
+      {problem && (
+        <Alert variant={blocked ? "warning" : "danger"}>
+          <CircleAlertIcon />
+          <AlertTitle className="font-normal">
+            {t(`problems.${problem}`, { limit: MAX_CAMPAIGNS_PER_MONTH })}
+          </AlertTitle>
+        </Alert>
+      )}
       <form.Field name={FIELD}>
         {(field) => {
           const { errors } = field.state.meta;
@@ -97,7 +108,7 @@ export function GoalBox() {
                       return;
                     }
                     event.preventDefault();
-                    if (!blocked && !start.isPending) void form.handleSubmit();
+                    if (!blocked && !starting) void form.handleSubmit();
                   }}
                 />
                 <Button
@@ -105,7 +116,7 @@ export function GoalBox() {
                   size="sm"
                   className="my-px"
                   disabled={!!blocked}
-                  loading={start.isPending || start.isSuccess}
+                  loading={starting}
                 >
                   {t("submit")}
                 </Button>
@@ -123,14 +134,7 @@ export function GoalBox() {
                 </p>
               )}
 
-              {problem ? (
-                <Alert variant={blocked ? "warning" : "danger"}>
-                  <CircleAlertIcon />
-                  <AlertTitle className="font-normal">
-                    {t(`problems.${problem}`, { limit: quota?.limit ?? 0 })}
-                  </AlertTitle>
-                </Alert>
-              ) : (
+              {!blocked && (
                 <ul aria-label={t("examplesLabel")} className="flex flex-wrap gap-2 pt-1">
                   {examples.map((example) => (
                     <li key={example} className="max-w-full">

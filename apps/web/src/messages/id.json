@@ -132,5 +132,10 @@
     "themeLight": "Terang",
     "themeDark": "Gelap",
     "themeSystem": "Ikuti perangkat"
+  },
+  "loadError": {
+    "title": "Data belum bisa dimuat",
+    "text": "Periksa koneksi internet Anda, lalu coba lagi.",
+    "retry": "Coba lagi"
   }
 }

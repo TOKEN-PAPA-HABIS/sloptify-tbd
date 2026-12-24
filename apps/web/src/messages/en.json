@@ -91,7 +91,7 @@
     "examplesLabel": "Example goals",
     "examples": {
       "discount": "20% off the whole menu, 3 days from Friday",
-      "newProduct": "Introduce our new product to regular customers",
+      "newProduct": "Introduce our new menu to regular customers",
       "everyday": "Invite people to drop by on weekdays"
     },
     "problems": {
@@ -132,5 +132,10 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "Match device"
+  },
+  "loadError": {
+    "title": "This could not be loaded",
+    "text": "Check your internet connection, then try again.",
+    "retry": "Try again"
   }
 }

@@ -21,7 +21,8 @@ export function AgentPanel({ campaign }: { campaign: Campaign | undefined }) {
         <h2 id="agent-panel-title" className="mr-auto font-semibold">
           {t("title")}
         </h2>
-        {campaign && <CampaignStatus state={campaign.state} />}
+        {/* Tells a screen reader when the agent is done. */}
+        <div role="status">{campaign && <CampaignStatus state={campaign.state} />}</div>
       </header>
       <div className="flex flex-col gap-3.5 px-4 pt-2 pb-4 lg:overflow-y-auto">
         {campaign ? (

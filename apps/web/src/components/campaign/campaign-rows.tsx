@@ -13,17 +13,25 @@ import { FolderIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
+import { LoadError } from "@/components/load-error";
 import { orpc } from "@/utils/orpc";
 
 import { CampaignStatus } from "./campaign-status";
 
+const POLL_MS = 5000;
+
 /** The way back to a **Campaign**, until the campaign table of the design exists. */
 export function CampaignRows() {
   const t = useTranslations("home");
-  const { data, isPending } = useQuery(orpc.campaign.list.queryOptions());
+  const { data, isPending, refetch, isFetching } = useQuery(
+    orpc.campaign.list.queryOptions({
+      refetchInterval: ({ state }) =>
+        state.data?.campaigns.some((campaign) => campaign.state === "planning") ? POLL_MS : false,
+    }),
+  );
 
-  if (isPending) return <Skeleton className="h-9 w-full" />;
-  if (!data) return null;
+  if (isPending) return <Skeleton className="h-8 w-full" />;
+  if (!data) return <LoadError onRetry={() => void refetch()} retrying={isFetching} />;
   if (data.campaigns.length === 0) {
     return (
       <Empty>
@@ -43,7 +51,7 @@ export function CampaignRows() {
         <li key={id}>
           <Link
             href={`/campaigns/${id}`}
-            className="flex h-9 items-center gap-3 px-3.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="flex h-8 items-center gap-3 px-3.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
             <span className="min-w-0 flex-1 truncate font-medium">{name ?? goal}</span>
             <CampaignStatus state={state} />

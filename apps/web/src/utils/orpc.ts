@@ -19,7 +19,7 @@ export function createQueryClient() {
           action: {
             label: "retry",
             onClick: () => {
-              query.invalidate();
+              void query.fetch();
             },
           },
         });
