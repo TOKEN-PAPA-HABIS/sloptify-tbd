@@ -5,7 +5,7 @@ import { create, type Font as FontFile } from "fontkit";
 import { makeWidths } from "../scripts/make-widths";
 import { fontFiles } from "../src/files";
 import { fonts } from "../src/index";
-import { fontWeight, textWidth } from "../src/text-width";
+import { baselineOffset, fontWeight, textWidth } from "../src/text-width";
 import table from "../src/widths.json";
 
 test("the width table is up to date (if not: bun run widths:generate)", () => {
@@ -32,12 +32,21 @@ test.each(fonts.map((font) => [font.id] as const))("%s: close to the drawn width
   }
 });
 
+test("both weights of a font have the same baseline", () => {
+  for (const { id } of fonts) {
+    for (const { path } of fontFiles(id)) {
+      const { ascent, descent, unitsPerEm } = create(readFileSync(path)) as FontFile;
+      expect(baselineOffset(id)).toBeCloseTo((ascent + descent) / 2 / unitsPerEm, 2);
+    }
+  }
+});
+
 test("a font with one weight is measured with that weight", () => {
   expect(fontWeight("lobster", 700)).toBe(400);
   expect(fontWeight("inter", 700)).toBe(700);
   expect(textWidth("lobster", 700, "Promo")).toBe(textWidth("lobster", 400, "Promo"));
 });
 
-test("a character outside the table counts as a full square", () => {
-  expect(textWidth("inter", 400, "🔥")).toBe(1);
+test("an emoji takes the space an emoji font needs", () => {
+  expect(textWidth("inter", 400, "🔥")).toBe(1.25);
 });

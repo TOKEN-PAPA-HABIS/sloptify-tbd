@@ -440,8 +440,8 @@ packages/
   ui/                     shadcn/Base UI + globals.css (Figma tokens)
   agent/                  createAgent(deps): tool-use loop, run state machine;
                           Zod tool definitions, prompts, QC retry policy ✚
-  design-doc/             Zod "DesignDoc" (layered document), per-format Layouts;
-                          drawing for the editor and the PNG ✚
+  design-doc/             Zod "DesignDoc" (layered document), per-format Layouts,
+                          drawing for the browser and the PNG
   storage/                createStorage(config): S3-compatible client, presigned URLs
   imaging/                sharp: checks uploads, SVG to PNG; logo variants, palette ✚
   fonts/                  the font catalogue (30 fonts), for the browser and the renderer

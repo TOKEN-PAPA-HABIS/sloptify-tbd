@@ -1,3 +1,4 @@
+import { formats, layouts } from "@visora/design-doc";
 import { ArrowUpRightIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
@@ -9,6 +10,7 @@ import { ENV } from "@/env.server";
 import { catalog, type CatalogEntry } from "./catalog";
 import { CodeBlock } from "./code-block";
 import { foundations } from "./foundations";
+import { LayoutPreview } from "./layout-preview";
 import { readExample } from "./source";
 
 export const metadata = { title: "Design system" };
@@ -128,6 +130,7 @@ export default function DesignPage() {
               items={group.entries.map(({ name, title }) => ({ id: name, title }))}
             />
           ))}
+          <NavGroup title="Layouts" items={layouts.map(({ key }) => ({ id: key, title: key }))} />
         </nav>
       </aside>
 
@@ -147,6 +150,23 @@ export default function DesignPage() {
             ))}
           </Section>
         ))}
+        <Section title="Layouts">
+          {layouts.map(({ key, format, description }) => (
+            <Entry
+              key={key}
+              id={key}
+              title={key}
+              use={description}
+              aside={
+                <code className="font-mono text-2xs text-muted-foreground">
+                  {format}, {formats[format].width}×{formats[format].height}
+                </code>
+              }
+            >
+              <LayoutPreview layoutKey={key} />
+            </Entry>
+          ))}
+        </Section>
       </main>
     </div>
   );

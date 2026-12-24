@@ -51,7 +51,8 @@ describe.each(layouts.map((layout) => [layout.key, layout] as const))("%s", (lay
   };
 
   // Each font in turn as the heading font, with short and long copy, two photos and two logos.
-  const designs = Object.entries(sampleCopies).flatMap(([name, copy]) =>
+  const { tooLong: _, ...copies } = sampleCopies;
+  const designs = Object.entries(copies).flatMap(([name, copy]) =>
     fonts.flatMap((font, index) => {
       const content: DesignContent = {
         copy,

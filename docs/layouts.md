@@ -19,6 +19,17 @@ brand kit (palette, fonts, logos) ─┘
 - **`fits: false`** means the text is too long at the smallest size. All its words are still there, possibly over other elements. Show a warning; the **Brand check** has to fail it.
 - Saved designs must stay readable. A change that breaks old ones raises `version` and converts them.
 
+## Draw a design
+
+`drawDesign(doc, { brand, imageFor })` from `@visora/design-doc/draw` turns a design into Konva nodes, one for each layer. Everything that shows a design goes through it:
+
+- **In the browser**: `components/design-canvas.tsx` in `apps/web` shows a design that cannot be edited. It loads the fonts and images first, because a canvas does not wait for them. Import `draw` with a dynamic `import()` in an effect, so that the server never loads Konva.
+- **On the server**: `renderPng(doc, { brand, readImage })` from `@visora/design-doc/png` gives the PNG, in about 0.1 s. It loads the native module `skia-canvas`, so use it in the worker only, never in code that Next.js bundles.
+
+The two differ only in the smoothing of edges, and in emoji: the server draws them with Noto, a browser with the emoji of the device.
+
+## Formats
+
 The four presets and their margins are in `src/formats.ts`. No text is smaller than `MIN_TEXT_SIZE` (28 px).
 
 ## Add a Layout
@@ -27,19 +38,20 @@ The four presets and their margins are in `src/formats.ts`. No text is smaller t
 2. Set `format`, `photo` (does it show a product photo?) and `description`. The agent chooses by the description, so say in English what it looks like and when it suits.
 3. Write `arrange`. It returns layers from back to front, built with the functions below.
 4. Add it to `layouts` in `src/index.ts`.
-5. Run `bun test` in `packages/design-doc`. Every registered **Layout** is tried with short, long and missing text in all 30 fonts, with a tall and a wide photo and logo. You do not write a test for it.
+5. Look at it on `/design`, at the bottom: it appears there by itself, in two brands and with short, long and too long text.
+6. Run `bun test` in `packages/design-doc`. Every registered **Layout** is tried with short, long and missing text in all 30 fonts, with a tall and a wide photo and logo. Its texts also have to be readable (4.5:1) on a completely white and a completely black picture. You do not write a test for it.
 
-| Function                                  | Gives                                                                                                              |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `canvas`, `safe`                          | The whole canvas, and the part inside the margins. Texts, logo, photo and button stay inside `safe`                |
-| `background(role)`                        | A plain colour with the generated picture over it. The picture can be missing, so it must look good without        |
-| `fill(box, role, { opacity, fadeTo, … })` | A rectangle. With `fadeTo` it is shade: put it between the background and a text                                   |
-| `text(slot, { … })`                       | A text as large as `width` × `height` and `sizes` allow                                                            |
-| `button({ … })`                           | The call to action. Its text gets the colour that reads best on the button                                         |
-| `logo("dark" or "light", box)`            | The logo version for that kind of background                                                                       |
-| `photo(box)`                              | The cut-out product, as large as the box allows                                                                    |
-| `stack(blocks, { top or bottom, gap })`   | The blocks under each other. Empty ones take no space, and `top` and `bottom` of the result tell you where it ends |
-| `readableOn(role)`                        | The palette role that reads best on that colour                                                                    |
+| Function                                | Gives                                                                                                              |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `canvas`, `safe`                        | The whole canvas, and the part inside the margins. Texts, logo, photo and button stay inside `safe`                |
+| `background(role)`                      | A plain colour with the generated picture over it. The picture can be missing, so it must look good without        |
+| `fill(box, role, { opacity, fade, … })` | A rectangle. With `fade` it is shade: put it between the background and a text                                     |
+| `text(slot, { … })`                     | A text as large as `width` × `height` and `sizes` allow                                                            |
+| `button({ … })`                         | The call to action. Its text gets the colour that reads best on the button                                         |
+| `logo("dark" or "light", box)`          | The logo version for that kind of background                                                                       |
+| `photo(box)`                            | The cut-out product, as large as the box allows                                                                    |
+| `stack(blocks, { top or bottom, gap })` | The blocks under each other. Empty ones take no space, and `top` and `bottom` of the result tell you where it ends |
+| `readableOn(role)`                      | The palette role that reads best on that colour                                                                    |
 
 Good to know:
 

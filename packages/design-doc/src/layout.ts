@@ -76,11 +76,11 @@ export function createLayoutKit(format: FormatKey, content: DesignContent, brand
     );
   }
 
-  /** A filled rectangle. With `fadeTo` it becomes shade that keeps text on a picture readable. */
+  /** A filled rectangle. With `fade` it becomes shade that keeps text on a picture readable. */
   function fill(
     box: Box,
     color: PaletteRole,
-    options: Partial<Pick<ShapeLayer, "opacity" | "radius" | "fadeTo">> = {},
+    options: Partial<Pick<ShapeLayer, "opacity" | "radius" | "fade">> = {},
   ): Layer[] {
     return [{ type: "shape", purpose: "fill", ...box, color, opacity: 1, radius: 0, ...options }];
   }

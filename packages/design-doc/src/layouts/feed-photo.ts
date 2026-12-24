@@ -37,9 +37,11 @@ export const feedPhoto = {
     const photoBottom = bottom.layers.length > 0 ? bottom.top - 40 : bottom.bottom;
     return [
       ...background("mainBackground"),
-      ...fill({ ...canvas, height: photoTop + 200 }, "mainBackground", {
-        opacity: 0.9,
-        fadeTo: "bottom",
+      // Shade behind the texts, which only fades below them: the picture can have any colour.
+      // Shade behind the texts, which only fades below them: the picture can have any colour.
+      ...fill({ ...canvas, height: photoTop + 240 }, "mainBackground", {
+        opacity: 0.8,
+        fade: { to: "bottom", length: 240 },
       }),
       ...photo({ ...safe, y: photoTop, height: photoBottom - photoTop }),
       ...top.layers,

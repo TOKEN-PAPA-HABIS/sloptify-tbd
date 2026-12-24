@@ -8,6 +8,8 @@ RUN --mount=type=secret,id=web_env,target=/app/apps/web/.env.local --mount=type=
 
 # The worker runs from source, so it needs no build.
 FROM oven/bun:1.4.5-slim AS worker
+# The brand fonts have no emoji; without a system font for them, a design would show empty boxes.
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig-config fonts-noto-color-emoji && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/apps/worker
 ENV NODE_ENV=production
 COPY --from=install /app /app

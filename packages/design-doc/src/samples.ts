@@ -13,6 +13,11 @@ export const sampleCopies = {
     cta: "Pesan sebelum kehabisan",
   },
   headlineOnly: { headline: "Buka lagi besok pagi" },
+  /** Longer than a **Layout** can hold, to see what happens then. */
+  tooLong: {
+    headline:
+      "Promo akhir tahun untuk semua pelanggan setia yang sudah menemani dari awal buka, diskon sampai 50% untuk semua menu kopi, teh dan camilan selama persediaan masih ada, jangan sampai kehabisan ya",
+  },
 } satisfies Record<string, AssetCopy>;
 
 export const samplePhoto: NonNullable<DesignContent["photo"]> = {
@@ -31,4 +36,17 @@ export const sampleBrand: DesignBrand = {
   },
   fonts: { heading: "fraunces", body: "plus-jakarta-sans" },
   logos: { onDark: { width: 1024, height: 1024 }, onLight: { width: 1024, height: 1024 } },
+};
+
+/** A second brand that has little in common with the first: bright, round and with a wide logo. */
+export const sampleBrightBrand: DesignBrand = {
+  palette: {
+    mainBackground: { hex: "#8E2F55" },
+    secondaryBackground: { hex: "#F4A6C0" },
+    accent: { hex: "#F7C948" },
+    headingOnDark: { hex: "#FFF4F7" },
+    lightBackground: { hex: "#FFF9F0" },
+  },
+  fonts: { heading: "baloo-2", body: "nunito" },
+  logos: { onDark: { width: 1600, height: 500 }, onLight: { width: 1600, height: 500 } },
 };

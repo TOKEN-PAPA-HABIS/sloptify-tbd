@@ -67,8 +67,10 @@ const shapeLayerSchema = boxSchema.extend({
   opacity: z.number().min(0).max(1),
   /** Corner radius. */
   radius: z.number().min(0),
-  /** The side where the shape fades out completely, if it does. */
-  fadeTo: z.enum(["top", "right", "bottom", "left"]).optional(),
+  /** Fades out completely towards one side, over the last `length` pixels. */
+  fade: z
+    .object({ to: z.enum(["top", "right", "bottom", "left"]), length: z.number().positive() })
+    .optional(),
 });
 export type ShapeLayer = z.infer<typeof shapeLayerSchema>;
 
