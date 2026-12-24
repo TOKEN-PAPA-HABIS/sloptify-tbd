@@ -1,3 +1,4 @@
+import type { AssetCopy, DesignDoc } from "@visora/design-doc/schema";
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
@@ -23,9 +24,6 @@ export type PlanSummary = {
   cta: string;
   tone: string;
 };
-
-/** The text inside the image. Prices only ever appear within these strings. */
-export type AssetCopy = { headline: string; subline?: string; cta?: string };
 
 export const contentLanguage = pgEnum("content_language", ["id", "en"]);
 export const assetStatus = pgEnum("asset_status", [
@@ -110,8 +108,7 @@ export const assetVersion = pgTable(
       .references(() => asset.id, { onDelete: "cascade" }),
     version: integer("version").notNull(),
     reason: assetVersionReason("reason").notNull(),
-    // Typed by the Zod DesignDoc once packages/design-doc exists.
-    designDoc: jsonb("design_doc").notNull(),
+    designDoc: jsonb("design_doc").$type<DesignDoc>().notNull(),
     // Set null, not restrict: deleting a brand removes its media before its asset versions.
     renderMediaId: uuid("render_media_id")
       .unique()

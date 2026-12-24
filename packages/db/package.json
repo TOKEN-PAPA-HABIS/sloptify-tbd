@@ -15,6 +15,7 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@visora/design-doc": "workspace:*",
     "@visora/fonts": "workspace:*",
     "drizzle-orm": "catalog:",
     "pg": "^8.23.1",

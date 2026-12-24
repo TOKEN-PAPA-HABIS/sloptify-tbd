@@ -1,3 +1,4 @@
+import { type PaletteRole, paletteRoleSchema } from "@visora/design-doc/schema";
 import { fontIdSchema } from "@visora/fonts";
 import { z } from "zod";
 
@@ -50,16 +51,8 @@ export const paletteColorSchema = z.object({
 });
 export type PaletteColor = z.infer<typeof paletteColorSchema>;
 
-/** The roles in display order. Layouts and the Brand check look a colour up by its role. */
-export const paletteRoles = [
-  "mainBackground",
-  "secondaryBackground",
-  "accent",
-  "headingOnDark",
-  "lightBackground",
-] as const;
-export const paletteRoleSchema = z.enum(paletteRoles);
-export type PaletteRole = z.infer<typeof paletteRoleSchema>;
+// The roles belong to the design format, because every design stores its colours as roles.
+export { type PaletteRole, paletteRoles, paletteRoleSchema } from "@visora/design-doc/schema";
 
 /** One colour per role; a record with enum keys requires every key. */
 export const paletteSchema = z.record(paletteRoleSchema, paletteColorSchema);
