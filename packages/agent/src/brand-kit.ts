@@ -113,7 +113,7 @@ export function createBrandKitRun({ storage }: { storage: Storage }): RunDefinit
       const image = await shrinkForModel(await readFile(file));
       content.push(
         { type: "text", text: label },
-        { type: "file", data: Buffer.from(image).toString("base64"), mediaType: "image/jpeg" },
+        { type: "file", data: image, mediaType: "image/jpeg" },
       );
     };
     await addImage("Logo (a transparent background is shown as grey):", logo);

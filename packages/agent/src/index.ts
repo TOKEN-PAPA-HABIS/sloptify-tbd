@@ -12,7 +12,7 @@ import type {
   RunContext,
   RunDefinition,
 } from "./definition";
-import { answer, countTurns, openToolCalls, toolCalls } from "./history";
+import { answer, asStored, countTurns, openToolCalls, toolCalls } from "./history";
 import { providerOptions } from "./model";
 import { describeError, isQuotaError } from "./provider-error";
 
@@ -67,10 +67,7 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
 
     const context: RunContext = { db, run, signal };
     let messages = run.messages as ModelMessage[];
-    if (messages.length === 0) {
-      // Sent the way it will be read back later, so a value that JSON cannot hold fails at once.
-      messages = JSON.parse(JSON.stringify(await definition.firstMessages(context)));
-    }
+    if (messages.length === 0) messages = asStored(await definition.firstMessages(context));
 
     const waiting = openToolCalls(messages);
     if (waiting.length > 0) {

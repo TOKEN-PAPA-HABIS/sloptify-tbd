@@ -200,6 +200,24 @@ test("the run stops at the approval and a different worker continues it", async 
   });
 });
 
+test("an image given as bytes is the same after the run continues", async () => {
+  const image = { type: "file" as const, mediaType: "image/png", data: Buffer.from("png") };
+  const firstMessages = async () => [{ role: "user" as const, content: [image] }];
+  const runId = await newRun();
+  const first = scripted(
+    uses(["propose_brand_kit", { tone: "Hangat" }]),
+    uses(["request_approval"]),
+  );
+  await agentWith(first, { firstMessages }).continueRun(runId, notStopped());
+  await decide(runId, "rejected");
+  const second = scripted(says("Selesai"));
+  await agentWith(second, { firstMessages }).continueRun(runId, notStopped());
+
+  const sent = [first, second].map((model) => model.doGenerateCalls[0]!.prompt.at(1));
+  expect(sent[1]).toEqual(sent[0]);
+  expect(JSON.stringify(sent[0])).toContain(image.data.toString("base64"));
+});
+
 test("while the approval is undecided, an extra job does not call the model", async () => {
   const runId = await newRun();
   await agentWith(

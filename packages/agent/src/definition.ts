@@ -39,7 +39,6 @@ export type RunDefinition = {
   instructions: string;
   /** Model calls allowed in the whole run. */
   maxTurns: number;
-  /** Stored as JSON, so an image has to be a base64 string, never bytes. */
   firstMessages(context: RunContext): Promise<ModelMessage[]>;
   tools: Partial<Record<Exclude<AgentToolName, "request_approval">, AgentTool>>;
   approval: {
