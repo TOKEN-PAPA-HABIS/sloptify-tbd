@@ -31,7 +31,7 @@ test("a new text is fitted again and keeps the rest of the content", () => {
 });
 
 test("a text that is too long keeps every word and says that it does not fit", () => {
-  const headline = Array.from({ length: 33 }, () => "promo").join(" ");
+  const { headline } = sampleCopies.tooLong;
   const layer = textOf(design({ copy: { headline } }), "headline");
   expect(layer.fits).toBe(false);
   expect(layer.lines.join(" ")).toBe(headline);

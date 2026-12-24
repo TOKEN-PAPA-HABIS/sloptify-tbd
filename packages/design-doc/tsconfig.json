@@ -6,6 +6,7 @@
     "declarationMap": true,
     "emitDeclarationOnly": true,
     "outDir": "dist",
+    "lib": ["ESNext", "DOM"],
     "types": ["node", "bun"]
   },
   "include": ["src/**/*.ts", "tests/**/*.ts"],
