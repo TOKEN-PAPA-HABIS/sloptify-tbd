@@ -1,7 +1,8 @@
 import "varlock/auto-load";
-import { createAgent, createAgentModel } from "@visora/agent";
+import { createAgent, createAgentModel, createBrandKitRun } from "@visora/agent";
 import { createDb } from "@visora/db";
 import { startRunWorker } from "@visora/jobs";
+import { createStorage } from "@visora/storage";
 
 import { ENV } from "./env";
 
@@ -12,8 +13,8 @@ const db = createDb(ENV);
 const agent = createAgent({
   db,
   model: createAgentModel(ENV),
-  // #28 adds `brand_kit`. Until then every run fails with a clear line in the log.
-  definitions: {},
+  // A kind that is not listed fails with a clear line in the log.
+  definitions: { brand_kit: createBrandKitRun({ storage: createStorage(ENV) }) },
 });
 const worker = await startRunWorker(ENV, agent);
 

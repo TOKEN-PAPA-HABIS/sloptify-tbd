@@ -38,6 +38,6 @@ Cloudflare may stay on for this subdomain: files are stored as `Cache-Control: p
 
 - `@public` variables such as `DESIGN_GALLERY` and `BETTER_AUTH_URL` are fixed when the image is **built**. After you change one in `apps/web/.env`, rebuild; a restart is not enough.
 - `apps/web/Dockerfile` builds both images. The worker is its `worker` stage and runs from source with Bun.
-- The worker gets `DATABASE_URL` from `POSTGRES_PASSWORD`, so that password has to be safe in a URL (letters and digits).
+- The worker gets `DATABASE_URL` from `POSTGRES_PASSWORD`, so that password has to be safe in a URL (letters and digits). Its storage settings come from the same `.env`.
 - Stopping the worker gives running **Agent runs** 20 seconds. After that they go back to the queue, and the new container continues them.
 - Staging data is disposable. Never put real customer data or production API keys there.

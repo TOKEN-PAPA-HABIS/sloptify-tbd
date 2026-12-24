@@ -45,6 +45,11 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?set it in .env next to this file}@postgres:5432/visora
+      S3_ENDPOINT: http://rustfs:9000
+      # Not used by the worker, but part of the storage settings.
+      S3_PUBLIC_ENDPOINT: http://rustfs:9000
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set it in .env next to this file}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set it in .env next to this file}
     depends_on:
       migrate:
         condition: service_completed_successfully

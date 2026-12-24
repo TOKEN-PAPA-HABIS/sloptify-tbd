@@ -70,7 +70,7 @@ erDiagram
 ```
 
 - `brand.owner_user_id` is unique: one **Brand** per account (ADR 0006).
-- `brand_kit.palette` has exactly one colour per role: `mainBackground`, `secondaryBackground`, `accent`, `headingOnDark`, `lightBackground`. **Layouts** and the **Brand check** look a colour up by its role. `share` is the percentage measured in the brand's files, and null for a colour the user chose.
+- `brand_kit.palette` has exactly one colour per role: `mainBackground`, `secondaryBackground`, `accent`, `headingOnDark`, `lightBackground`. **Layouts** and the **Brand check** look a colour up by its role. `share` is the percentage measured in the brand's files. It belongs to the colour, so it stays when a colour moves to another role, and is null only for a colour that is not in the files.
 - `brand_kit.fonts` holds font catalogue ids. A font is null while a proposed kit still needs the user to choose it.
 - `brand_kit` rows are versions (ADR 0005). `status = proposed` is waiting for its **Approval**, and the user's changes are saved on that row; an approved version never changes; a version with `source = user` is created `approved`. The active kit is the brand's highest approved `version`.
 - `logo` is the one file the seller uploaded for the agent to read. `logo_variant` is a logo made or uploaded for one background only. A kit's two logos can be of either kind. A new `logo` replaces the old one; an old one that a kit version uses becomes a `logo_variant`, so a brand always has at most one `logo`.

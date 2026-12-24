@@ -39,6 +39,7 @@ export type RunDefinition = {
   instructions: string;
   /** Model calls allowed in the whole run. */
   maxTurns: number;
+  /** Stored as JSON, so an image has to be a base64 string, never bytes. */
   firstMessages(context: RunContext): Promise<ModelMessage[]>;
   tools: Partial<Record<Exclude<AgentToolName, "request_approval">, AgentTool>>;
   approval: {
@@ -46,5 +47,10 @@ export type RunDefinition = {
     description: string;
     /** Finds what the user should decide on. Throw when nothing is ready; the model is told why. */
     subject(context: RunContext): Promise<ApprovalSubject>;
+    /**
+     * True when nothing is left to do once the user approves: the run then ends without another
+     * model call. Ending without ever asking for the **Approval** makes such a run fail.
+     */
+    endsRun?: boolean;
   };
 };

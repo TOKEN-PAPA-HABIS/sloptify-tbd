@@ -190,7 +190,7 @@ The UI shows five campaign stages [DECIDED]: **Tujuan → Rencana → Desain →
   - a monthly **quota** per account: **5 campaigns** and **60 assets**, reset on the 1st; exports unlimited (domain 2026-12-21, following Figma)
   - the shared judges' demo account resets its quota **daily**, so one judge cannot use it up for the rest
   - max **2 gate-3 revisions per asset**, max **2 re-plans per campaign**
-  - max **3 brand kit re-reads ("Baca ulang") per day** (2026-12-22, to be revisited, see 12)
+  - max **3 brand kit re-reads ("Baca ulang") per day** in Jakarta time; failed reads do not count (2026-12-22, to be revisited, see 12)
   - provider spend limits stay the last line of defence
 - **Quota exhausted**: when an AI provider rejects a request for quota or credit, the run stops in a resumable state and the UI shows the "quota exhausted" state from Figma. It never crashes.
 - **Demo safety net**: the demo account holds a campaign already filled up to gate 3, which needs no API calls.
@@ -233,6 +233,7 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
 - **Logo on dark and light**: the brand kit keeps two logo variants. The uploaded logo is used on the background it suits. If it is transparent, the app makes a one-colour variant for the other background (a drawing on a solid badge becomes a hole, so it stays readable); if not, the user uploads a second file with "Ganti".
 - **Tone of voice** is read from the text inside the past posts plus the brand profile, because captions are not collected.
 - **Fonts**: a font cannot be identified for certain from an image. The agent picks the closest of about 30 fonts the app provides. When it is unsure, the UI shows the "Pilih font manual" warning and the user chooses.
+- **Readable headings**: the agent may only propose a heading colour with a contrast of at least 4.5:1 on the main background, because the brand check would fail every asset otherwise (2026-12-24).
 - **Cost**: the images are shrunk to 1024 px and read once per proposal. Campaigns use the saved brand kit, never the images again.
 - **Changes at gate 1** are saved on the proposed version. Once approved, a version never changes, and every later change creates a new one (ADR 0005).
 - **"Baca ulang"** rejects the current proposal and creates the next brand kit version, within the daily limit in 5.6.

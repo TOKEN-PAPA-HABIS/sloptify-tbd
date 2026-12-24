@@ -47,13 +47,15 @@ In the client, `isDefinedError(error)` from `@orpc/client` narrows it, and then 
 
 ## Placeholder data
 
-Until the brand kit run (#28) exists, `brandKit` returns fake data from `packages/api/src/placeholder.ts` for everything after the uploads, and saves nothing. `brand` and `media` are real, so without a chosen state you go through steps 1 and 2 with your own data. `approval` and `agentRun` follow the fake data while you have chosen a state, because the ids in it do not exist in the database. To choose a state in local development, run this in the browser console and reload:
+Onboarding is real. To build a screen for a state that is hard to reach, such as a **Paused run**, choose a placeholder state: `brandKit`, `approval` and `agentRun` then answer with fake data from `packages/api/src/placeholder.ts` and save nothing. Run this in the browser console of local development and reload:
 
 ```js
 document.cookie = "visora-placeholder=reading; path=/";
 ```
 
-The states are `reading`, `ready`, `font_missing`, `logo_missing`, `no_rereads`, `paused`, `failed` and `approved`. The cookie works only in local development. A mutation does not move the state on: change the cookie to see the next screen. Without the cookie, starting to read real files answers `NOT_IMPLEMENTED`.
+The states are `reading`, `ready`, `font_missing`, `logo_missing`, `no_rereads`, `paused`, `failed` and `approved`. The cookie works only in local development. A mutation does not move the state on: change the cookie to see the next screen, and delete it (`max-age=0`) to go back to real data.
+
+Reading real files needs the worker (`bun run dev` starts it) and a key in `apps/worker/.env` (`docs/env.md`). Without a key the run ends as `failed`. One read costs a few cents.
 
 ## Tests
 
@@ -63,6 +65,7 @@ The states are `reading`, `ready`, `font_missing`, `logo_missing`, `no_rereads`,
 - `signedInClient(db)` from `packages/api/tests/client.ts` signs up a new user and returns a client for that user. Call it twice to test that one user cannot reach another's data.
 - A procedure that queues an **Agent run** needs a queue: `signedInClient(db, { runs })`, as in `packages/api/tests/agent-run.test.ts`. No worker runs in tests, so the job stays queued.
 - Files go to `createMemoryStorage()` from `@visora/storage/memory`. Pass your own as `signedInClient(db, { storage })` to upload a file or look at what is stored, as in `packages/api/tests/media.test.ts`.
+- `toMatchObject` with `expect.any(…)` writes the matcher into the object it checks (Bun 1.4). Read what you still need from the object first.
 - Check what a caller can see: returned data and error codes, not SQL or internal functions.
 - Set `TEST_DATABASE_URL` when Postgres does not match `docker-compose.yml`.
 

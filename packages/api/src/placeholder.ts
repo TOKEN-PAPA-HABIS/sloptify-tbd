@@ -2,17 +2,19 @@ import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 
 import { type AgentRunProgress, brandKitTools } from "./contracts/agent-run";
-import type { BrandFonts, MediaKind, Palette } from "./contracts/brand";
+import { type BrandFonts, type MediaKind, type Palette, withShares } from "./contracts/brand";
 import {
   type BrandKit,
   type BrandKitState,
   MAX_REREADS_PER_DAY,
+  type createBrandKitSchema,
   missingParts,
+  type saveBrandKitSchema,
 } from "./contracts/brand-kit";
 import type { MediaFile } from "./contracts/media";
 
-// Fake onboarding data, so screens can be built before the agent (#28) exists. Nothing here is
-// saved. That issue replaces the procedures that use this file, then deletes it.
+// Fake onboarding data for a developer who chose a state, so the screens of #25 and #26 can be built
+// without waiting for the agent or paying for it. Nothing here is saved. Delete it when they exist.
 
 export const placeholderSchema = z.enum([
   "reading",
@@ -89,6 +91,34 @@ export function brandKit(parts: Partial<BrandKit> = {}): BrandKit {
     ...parts,
   };
   return { ...kit, missing: missingParts(kit) };
+}
+
+const measured = Object.values(palette).map(({ hex, share }) => ({ hex, share: share! }));
+
+/** What `brandKit.save` answers: the kit of the chosen state with the changes, saved nowhere. */
+export function savedBrandKit(name: string, input: z.infer<typeof saveBrandKitSchema>): BrandKit {
+  const current = brandKitState(name);
+  const kit = "brandKit" in current ? current.brandKit : brandKit();
+  return brandKit({
+    ...kit,
+    ...(input.palette && { palette: withShares(input.palette, measured) }),
+    ...(input.fonts && { fonts: input.fonts }),
+    ...(input.tone && { tone: input.tone }),
+    ...(input.logoOnDarkMediaId && { logoOnDark: logoForDark() }),
+    ...(input.logoOnLightMediaId && { logoOnLight: uploadedLogo() }),
+    ...(current.state === "approved" && { version: kit.version + 1, source: "user" }),
+  });
+}
+
+export function createdBrandKit(input: z.infer<typeof createBrandKitSchema>): BrandKit {
+  return brandKit({
+    palette: withShares(input.palette, []),
+    fonts: input.fonts,
+    tone: input.tone,
+    status: "approved",
+    source: "user",
+    approvedAt: now(),
+  });
 }
 
 type StepStatus = AgentRunProgress["steps"][number]["status"];

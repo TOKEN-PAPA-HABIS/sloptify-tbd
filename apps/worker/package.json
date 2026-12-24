@@ -13,6 +13,7 @@
     "@visora/agent": "workspace:*",
     "@visora/db": "workspace:*",
     "@visora/jobs": "workspace:*",
+    "@visora/storage": "workspace:*",
     "varlock": "catalog:"
   },
   "devDependencies": {

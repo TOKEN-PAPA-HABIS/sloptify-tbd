@@ -9,5 +9,18 @@
     "types": ["node", "bun"]
   },
   "include": ["src/**/*.ts", "tests/**/*.ts"],
-  "references": [{ "path": "../db" }]
+  "references": [
+    {
+      "path": "../db"
+    },
+    {
+      "path": "../fonts"
+    },
+    {
+      "path": "../imaging"
+    },
+    {
+      "path": "../storage"
+    }
+  ]
 }

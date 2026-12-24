@@ -5,5 +5,15 @@
     "types": ["node", "bun"]
   },
   "include": ["src/**/*.ts"],
-  "references": [{ "path": "../../packages/agent" }, { "path": "../../packages/jobs" }]
+  "references": [
+    {
+      "path": "../../packages/agent"
+    },
+    {
+      "path": "../../packages/jobs"
+    },
+    {
+      "path": "../../packages/storage"
+    }
+  ]
 }
