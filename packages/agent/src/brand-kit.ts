@@ -1,5 +1,4 @@
 import type { Database } from "@visora/db";
-import { agentRun } from "@visora/db/schema/agent";
 import { brand, brandKit, media } from "@visora/db/schema/brand";
 import { measuredPaletteSchema, preparedLogoSchema } from "@visora/db/values/agent";
 import {
@@ -15,10 +14,11 @@ import { contrast, extractPalette } from "@visora/imaging/palette";
 import { shrinkForModel } from "@visora/imaging/shrink";
 import type { Storage } from "@visora/storage";
 import type { ModelMessage, UserContent } from "ai";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { type AgentToolName, type RunContext, type RunDefinition, defineTool } from "./definition";
+import { assertRunning, findStep } from "./run-state";
 
 const categories: Record<BrandCategory, string> = {
   food_drink: "food and drink",
@@ -219,11 +219,7 @@ export function createBrandKitRun({ storage }: { storage: Storage }): RunDefinit
           return db.transaction(async (tx) => {
             // Everything that adds a version takes this lock, so versions are numbered one by one.
             await tx.select().from(brand).where(eq(brand.id, run.brandId)).for("update");
-            const [active] = await tx
-              .select({ id: agentRun.id })
-              .from(agentRun)
-              .where(and(eq(agentRun.id, run.id), eq(agentRun.status, "running")));
-            if (!active) throw new Error("This run has ended");
+            await assertRunning(tx, run.id);
 
             const latest = await tx.query.brandKit.findFirst({
               where: { brandId: run.brandId },
@@ -258,13 +254,6 @@ export function createBrandKitRun({ storage }: { storage: Storage }): RunDefinit
     },
   };
 }
-
-/** The latest successful call of a tool in this run. */
-const findStep = (db: Database, runId: string, tool: AgentToolName) =>
-  db.query.agentStep.findFirst({
-    where: { runId, tool, status: "ok" },
-    orderBy: { seq: "desc" },
-  });
 
 async function stepOutput<T>(
   db: Database,

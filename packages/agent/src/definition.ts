@@ -1,9 +1,10 @@
 import type { Database } from "@visora/db";
-import type { agentRunKinds, agentTools } from "@visora/db/values/agent";
+import type { agentRunErrors, agentRunKinds, agentTools } from "@visora/db/values/agent";
 import type { JSONValue, ModelMessage } from "ai";
 import type { z } from "zod";
 
 export type AgentRunKind = (typeof agentRunKinds)[number];
+export type AgentRunError = (typeof agentRunErrors)[number];
 export type AgentToolName = (typeof agentTools)[number];
 
 export type RunContext = {
@@ -11,6 +12,11 @@ export type RunContext = {
   run: { id: string; brandId: string; campaignId: string | null; assetId: string | null };
   /** Aborts when the worker stops or the job takes too long. Pass it to slow work. */
   signal: AbortSignal;
+  /**
+   * Ends the run as failed once this turn is saved. For a reason the user can act on; throw from a
+   * tool for a mistake the model can correct.
+   */
+  fail(error: AgentRunError): void;
 };
 
 export type AgentTool<Input = unknown> = {
@@ -46,6 +52,8 @@ export type RunDefinition = {
     description: string;
     /** Finds what the user should decide on. Throw when nothing is ready; the model is told why. */
     subject(context: RunContext): Promise<ApprovalSubject>;
+    /** What the model should know after a rejection, besides the decision and the note. */
+    whenRejected?(context: RunContext): Promise<Record<string, JSONValue>>;
     /**
      * True when nothing is left to do once the user approves: the run then ends without another
      * model call. Ending without ever asking for the **Approval** makes such a run fail.

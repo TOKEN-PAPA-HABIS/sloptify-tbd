@@ -86,6 +86,8 @@ export const asset = pgTable(
     currentVersionId: uuid("current_version_id").references((): AnyPgColumn => assetVersion.id, {
       onDelete: "set null",
     }),
+    // The agent keeps what the user wrote when it makes the plan again.
+    changedByUser: boolean("changed_by_user").default(false).notNull(),
     revisionCount: integer("revision_count").default(0).notNull(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

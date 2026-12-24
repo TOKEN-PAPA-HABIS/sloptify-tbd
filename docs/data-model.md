@@ -112,7 +112,7 @@ erDiagram
     text goal
     date period_start
     date period_end
-    jsonb plan "audience, key message, cta, tone"
+    jsonb plan "audience, key message, cta, tone, discount, assumptions"
     int replan_count
     enum content_language "id, en"
   }
@@ -131,6 +131,7 @@ erDiagram
     uuid product_id FK "nullable"
     enum status "planned, generating, qc_failed, ready, approved, rejected, discarded"
     uuid current_version_id FK
+    bool changed_by_user
     int revision_count
   }
   asset_version {
@@ -206,6 +207,7 @@ erDiagram
 
 - `campaign.name` and `plan` are null until the agent proposes the **Plan**; only the **Goal** exists at the start. `period_start` and `period_end` stay null when the **Goal** gives no dates.
 - **Plan items are `asset` rows** in `planned` status; there is no plan-item table. The **Plan** summary lives in `campaign.plan`.
+- `asset.changed_by_user` marks a **Plan item** the user added or edited. The agent has to keep it when it makes the **Plan** again, and the flag stays while the texts do.
 - `asset.current_version_id` is nullable (no version exists until the first render) and points at the latest `asset_version`.
 - `asset_version.render_media_id` is null until the PNG is stored, and the `qc_*` columns are null until the **Brand check** has run on that version. An in-place edit clears the `qc_*` columns until the check runs again.
 - `asset_version.design_doc` is a `DesignDoc` (`docs/layouts.md`). It keeps the text and photo it was made from, so an old version stays complete. `asset.copy` is the text the **Plan** asked for.

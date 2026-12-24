@@ -1,5 +1,5 @@
 import "varlock/auto-load";
-import { createAgent, createAgentModel, createBrandKitRun } from "@visora/agent";
+import { campaignRun, createAgent, createAgentModel, createBrandKitRun } from "@visora/agent";
 import { createDb } from "@visora/db";
 import { startRunWorker } from "@visora/jobs";
 import { createStorage } from "@visora/storage";
@@ -14,7 +14,10 @@ const agent = createAgent({
   db,
   model: createAgentModel(ENV),
   // A kind that is not listed fails with a clear line in the log.
-  definitions: { brand_kit: createBrandKitRun({ storage: createStorage(ENV) }) },
+  definitions: {
+    brand_kit: createBrandKitRun({ storage: createStorage(ENV) }),
+    campaign: campaignRun,
+  },
 });
 const worker = await startRunWorker(ENV, agent);
 

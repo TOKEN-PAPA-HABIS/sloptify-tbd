@@ -81,12 +81,21 @@ web:    approval.decide or agentRun.resume queues the next job
 - **Jobs of one run never overlap.** A worker that stops hands its jobs back at once. One that is killed is noticed after about 40 seconds. After four retries the run becomes `failed`.
 - **Errors:** a quota or credit refusal makes a **Paused run** (`provider_quota`). Other model errors make it `failed`, with the detail in the worker's log. A problem with our own database throws, and the queue retries.
 - **A tool that throws does not end the run.** The model reads the message and can correct itself, so write that message for the model. The exception is an error that `isQuotaError` recognises: it makes a **Paused run**, and the turn runs again on resume.
+- **A tool can end the run** with `context.fail(code)`, for a reason the user can act on, such as `goal_declined`. The code is one of `agentRunErrors`, which the UI translates.
+- **An Approval is asked for only when every other call of that turn worked**, so a tool that saves something and `request_approval` can share one turn.
 - **The history is JSON.** The loop turns the images of the first messages into base64 strings before the first call, because bytes would come back broken after an **Approval**.
 - **The history only grows.** Never edit, reorder or drop saved messages: Claude rejects a thinking block when anything before it changed.
 
 **The brand kit run** (`packages/agent/src/brand-kit.ts`) calls `prepare_logo`, `extract_palette`, `propose_brand_kit` and `request_approval`. The outputs of the first two stay on their **Agent steps**, in the shapes of `packages/db/src/values/agent.ts`: `brandKit.current` shows them while the agent still reads, and the measured percentages of later colour changes come from there. A proposal is refused, with the reason for the model, when it breaks the schema or when its headings are below 4.5:1 on the main background. The run ends when the user approves (`approval.endsRun`), without another model call. "Baca ulang" starts a new run, which is told what was rejected.
 
-**Backgrounds** (`packages/agent/src/background.ts`): `createBackgrounds({ db, storage, provider })` turns a scene and the brand palette into a picture. It adds the colours and the rule against text to the prompt itself, and never pays twice for the same request. `createImageProvider(env)` chooses between `stub` and `cloudflare` (ADR 0004). Providers may round the size to a multiple of 16, so a **Layout** scales the picture to cover its box. No run uses it yet: the `generate_background` tool comes with the campaign run.
+**The campaign run** (`packages/agent/src/campaign.ts`) calls `get_brand_kit` and `get_products`, then `plan_campaign` and `request_approval` in one turn. The rules for a **Plan** are in `docs/product-brief.md` 5.9.
+
+- `plan_campaign` replaces the whole **Plan**. It is refused, with every reason at once, for an unknown product or format, too many items, a publish time in the past, or a fact nobody gave. The model has to quote the seller's words (`goalSays`) for a period and a discount, and the app looks for that quote in the **Goal** and the notes. Every amount in rupiah and every percentage in the texts must come from the product list, the discount or something the seller wrote (`plan-facts.ts`). Claims without a number are only covered by the instructions.
+- A rejected **Plan** continues the same run. The model gets the note and the **Plan** as it is now, with the items the seller changed marked (`asset.changed_by_user`).
+- `decline_goal` ends the run as `goal_declined`.
+- For now the run ends when the user approves, like the brand kit run.
+
+**Backgrounds** (`packages/agent/src/background.ts`): `createBackgrounds({ db, storage, provider })` turns a scene and the brand palette into a picture. It adds the colours and the rule against text to the prompt itself, and never pays twice for the same request. `createImageProvider(env)` chooses between `stub` and `cloudflare` (ADR 0004). Providers may round the size to a multiple of 16, so a **Layout** scales the picture to cover its box. No run uses it yet: the `generate_background` tool comes with the designs.
 
 To add a kind of run, write a `RunDefinition` (instructions, first messages, tools, what its **Approval** is about, `maxTurns`) and pass it to `createAgent` in `apps/worker/src/index.ts`. Test it with a scripted `MockLanguageModelV4`, as `packages/agent/tests/loop.test.ts` does; tests never call a real model.
 

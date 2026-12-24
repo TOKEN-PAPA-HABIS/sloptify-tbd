@@ -385,6 +385,69 @@ test("the model hears about its mistakes and can correct them", async () => {
   expect(JSON.stringify(model.doGenerateCalls[2]!.prompt)).toContain("tone");
 });
 
+test("an approval is not asked for in a turn where another call failed", async () => {
+  const runId = await newRun();
+  const model = scripted(
+    uses(["propose_brand_kit", { tone: "Hangat" }]),
+    uses(["propose_brand_kit", { tone: 5 }], ["request_approval"]),
+    uses(["propose_brand_kit", { tone: "Santai" }], ["request_approval"]),
+  );
+  await agentWith(model).continueRun(runId, notStopped());
+
+  expect(await readRun(runId)).toMatchObject({
+    status: "waiting_approval",
+    approvals: [{ decision: "pending" }],
+  });
+  expect(JSON.stringify(model.doGenerateCalls[2]!.prompt)).toContain("Another call in this turn");
+});
+
+test("a tool can end the run with a reason for the user", async () => {
+  const runId = await newRun();
+  const prepare_logo = defineTool({
+    description: "Give up",
+    inputSchema: z.object({}),
+    execute: async (_, context) => {
+      context.fail("goal_declined");
+      return {};
+    },
+  });
+  const model = scripted(uses(["prepare_logo"], ["request_approval"]));
+  await agentWith(model, { tools: { prepare_logo } }).continueRun(runId, notStopped());
+
+  expect(await readRun(runId)).toMatchObject({
+    status: "failed",
+    error: "goal_declined",
+    steps: ["prepare_logo ok", "request_approval error"],
+    approvals: [],
+  });
+});
+
+test("what the model is told after a rejection stays the same when its turn runs again", async () => {
+  const runId = await newRun();
+  let version = 1;
+  const approval = { ...definition.approval, whenRejected: async () => ({ version: version++ }) };
+  await agentWith(
+    scripted(uses(["propose_brand_kit", { tone: "Hangat" }]), uses(["request_approval"])),
+    { approval },
+  ).continueRun(runId, notStopped());
+  await decide(runId, "rejected", "Terlalu gelap");
+
+  const stop = new AbortController();
+  const stopped = new MockLanguageModelV4({
+    doGenerate: async () => {
+      stop.abort();
+      return says("Terlambat");
+    },
+  });
+  await expect(agentWith(stopped, { approval }).continueRun(runId, stop.signal)).rejects.toThrow();
+  const second = scripted(says("Selesai"));
+  await agentWith(second, { approval }).continueRun(runId, notStopped());
+
+  expect(second.doGenerateCalls[0]!.prompt.at(-1)).toMatchObject({
+    content: [{ output: { value: { decision: "rejected", note: "Terlalu gelap", version: 1 } } }],
+  });
+});
+
 test("a run cancelled while the model answers stays cancelled", async () => {
   const runId = await newRun();
   const model = new MockLanguageModelV4({
@@ -394,7 +457,9 @@ test("a run cancelled while the model answers stays cancelled", async () => {
     },
   });
   await agentWith(model).continueRun(runId, notStopped());
-  expect(await readRun(runId)).toMatchObject({ status: "done", messages: [] });
+  const { status, messages } = await readRun(runId);
+  expect(status).toBe("done");
+  expect(messages.map(({ role }) => role)).toEqual(["user"]);
 });
 
 test("a lost step write is not hidden from the queue", async () => {
@@ -409,7 +474,9 @@ test("a lost step write is not hidden from the queue", async () => {
     },
   });
   await expect(agentWith(model).continueRun(runId, notStopped())).rejects.toThrow();
-  expect(await readRun(runId)).toMatchObject({ status: "running", messages: [] });
+  const { status, messages } = await readRun(runId);
+  expect(status).toBe("running");
+  expect(messages.map(({ role }) => role)).toEqual(["user"]);
 });
 
 test("a run whose job was given up is failed, unless it already ended", async () => {

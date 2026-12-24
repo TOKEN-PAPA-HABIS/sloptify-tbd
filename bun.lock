@@ -84,6 +84,7 @@
       "dependencies": {
         "@ai-sdk/anthropic": "4.0.127",
         "@visora/db": "workspace:*",
+        "@visora/design-doc": "workspace:*",
         "@visora/fonts": "workspace:*",
         "@visora/imaging": "workspace:*",
         "@visora/storage": "workspace:*",

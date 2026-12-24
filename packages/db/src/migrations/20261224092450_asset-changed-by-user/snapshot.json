@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2251a129-8d9d-418c-b6b6-7e228ee8622a",
+  "prevIds": [
+    "520e0606-45d8-461f-85c7-4fa7d47eeb5a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "asset",
+        "changed_by_user"
+      ],
+      "writes": [
+        "s|col|public.asset.changed_by_user",
+        "n|col|public.asset.changed_by_user",
+        "e|col|public.asset.changed_by_user"
+      ],
+      "reads": [
+        "n|tbl|public.asset",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "asset",
+        "name": "changed_by_user",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

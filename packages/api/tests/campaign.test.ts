@@ -219,6 +219,10 @@ test("items are added, changed and removed while the plan waits", async () => {
   });
   expect(undated).toMatchObject({ publishAt: null, format: "story" });
 
+  // The agent keeps the items marked like this when it makes the plan again.
+  const items = await db.query.asset.findMany({ where: { campaignId } });
+  expect(items.filter((row) => row.changedByUser).map(({ id }) => id)).toEqual([added.id]);
+
   const [first] = (await client.campaign.get({ campaignId })).plan!.items;
   await client.campaign.removeItem({ campaignId, itemId: first!.id });
   const { plan } = await client.campaign.get({ campaignId });
