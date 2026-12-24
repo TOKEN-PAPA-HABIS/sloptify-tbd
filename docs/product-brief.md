@@ -245,6 +245,17 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
 - **"Baca ulang"** rejects the current proposal and creates the next brand kit version, within the daily limit in 5.6.
 - **"Isi manual"** (a brand kit filled in without the agent) is in the MVP. It is also the way forward when AI credit runs out.
 
+### 5.9 Campaign planner and gate 2 [DECIDED 2026-12-24]
+
+- **Dates are optional.** A **Goal** without a date gives a **Plan** without a period and without publish times. The agent never makes up a date, and then writes no text that depends on one, such as "last day" or a countdown. With a date in the goal, the agent fills in the period and suggests a publish time per item, in Jakarta time and never in the past. The user can add, change or remove a date on any item. Only an **Asset** with a publish time gets a place in the calendar.
+- **An unclear goal** ("promo kopi") still gives a sensible plan; the agent asks no questions. It lists what it assumed, so the user can correct it. A goal that has nothing to do with promotional content is declined with an example of a goal that works.
+- **Facts are never invented.** A price comes from the product list and a discount only from the goal. The app checks the amounts in the text when the agent saves the plan, and returns a wrong one to the agent before the user sees it.
+- **Items**: as many as the goal asks for, 4 when it does not say, at most 6. The agent uses only the four preset **Formats**. Figma's "Feed 1:1" is the `listing` format.
+- **Products**: an item can feature one product from the list, and the user can change it. Without a matching product the item gets a **Layout** without a photo, and the plan says so.
+- **Captions** are written with the plan. The user sees and edits one when editing an item.
+- **Changing the plan**: editing, adding or removing an item is saved at once, without AI and without a limit. The chat box and "Minta ubah" do the same thing: they reject the plan with a note, and the agent makes a new one that keeps the user's own edits. At most 2 per campaign (5.6).
+- **Quota**: a campaign counts from its first plan. One that never got a plan does not count.
+
 ## 6. UI/UX design and copy rules
 
 Figma design: https://www.figma.com/design/rr5aN1acKgBhSBmRuJvJ8a/Token-Papa-Habis
