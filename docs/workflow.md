@@ -4,12 +4,12 @@ How work moves from an idea to a merged PR. Specs and tickets live in GitHub Iss
 
 ## Who does what
 
-| Role                                 | Responsible for                                                                                                                                               |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Product owner and designer (Bima)    | The backlog's content and priorities, Figma, accepting finished features                                                                                      |
-| Lead developer and architect (Zacky) | Specs, issues, data contracts, the agent and worker, storage and imaging, backgrounds, the design format, PNG rendering, deployment, ADRs, reviewing the core |
-| Full-stack developer (Nawaf)         | The interview summary and the sample brands for the demo; further work as the backlog assigns it                                                              |
-| Full-stack developer (Anggara)       | App shell, onboarding, products and Media, Layouts, approval cards, agent panel, review, export, calendar                                                     |
+| Role                                 | Responsible for                                                                                                                                          |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product owner and designer (Bima)    | The backlog's content and priorities, Figma, accepting finished features                                                                                 |
+| Lead developer and architect (Zacky) | Specs, issues, data contracts, the agent and worker, storage and imaging, backgrounds, the design format, PNG rendering, deployment, ADRs, reviewing PRs |
+| Full-stack developer (Nawaf)         | The interview summary and the sample brands for the demo; further work as the backlog assigns it                                                         |
+| Full-stack developer (Anggara)       | App shell, onboarding, products and Media, Layouts, approval cards, agent panel, review, export, calendar                                                |
 
 ## From backlog to PR
 
@@ -27,17 +27,17 @@ Authors must be able to explain every line they merge, whoever or whatever wrote
 
 ### Who reviews a PR
 
-These rules hold until the submission on 6 January 2027.
+These rules hold until the submission on 6 January 2027. After that the team decides again.
 
-| PR by                     | Reviewed by                                                                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Anggara or Nawaf          | The lead approves it                                                                                                                  |
-| The lead                  | The lead runs `code-review`, writes its result in the PR body under Evidence, and may then merge without an approval once CI is green |
-| The lead, contract change | If it changes an API contract that Anggara's screens use, Anggara approves it first                                                   |
+| PR by                                                                 | Before the merge                                                                                        |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Anggara or Nawaf                                                      | The lead approves it                                                                                    |
+| The lead                                                              | The lead runs `code-review` and writes its result in the PR body, under Evidence. No approval is needed |
+| The lead, changing an API contract that Anggara's screens already use | The same, and Anggara approves it                                                                       |
 
 ## Skill pipeline
 
-The official path for a feature. The lead runs steps 1 to 3, and developers run steps 4 to 6:
+The official path for a feature. The lead runs steps 1 to 3, and whoever builds the change runs steps 4 to 6:
 
 1. **`grilling`** or **`grill-with-docs`**: stress-test the idea until the decisions are settled. Use `grill-with-docs` when the work touches domain language, because it also updates `GLOSSARY.md` and ADRs.
 2. **`to-spec`**: turn the settled conversation into a spec issue.
