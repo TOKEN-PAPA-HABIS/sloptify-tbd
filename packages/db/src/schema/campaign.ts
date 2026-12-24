@@ -15,17 +15,11 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { type PlanSummary, contentLanguages } from "../values/campaign";
 import { brand, brandKit, media, product } from "./brand";
 import { createdAt, id, timestamptz, updatedAt } from "./columns";
 
-export type PlanSummary = {
-  audience: string;
-  keyMessage: string;
-  cta: string;
-  tone: string;
-};
-
-export const contentLanguage = pgEnum("content_language", ["id", "en"]);
+export const contentLanguage = pgEnum("content_language", contentLanguages);
 export const assetStatus = pgEnum("asset_status", [
   "planned",
   "generating",

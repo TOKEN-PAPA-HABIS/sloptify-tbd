@@ -9,6 +9,7 @@ import { type AgentRunProgress, agentRunProgressSchema } from "../contracts/agen
 import { pickErrors } from "../contracts/errors";
 import { protectedProcedure } from "../index";
 import * as placeholder from "../placeholder";
+import { campaign, isCampaignState } from "../placeholder-campaign";
 
 const runInputSchema = z.object({ runId: z.uuid() });
 
@@ -62,9 +63,9 @@ export const agentRunRouter = {
     .output(agentRunProgressSchema)
     .handler(async ({ input, context, errors }) => {
       if (context.placeholder) {
-        const { state } = placeholder.brandKitState(context.placeholder);
-        if (state !== "paused") throw errors.RUN_NOT_PAUSED();
-        return placeholder.run("queued");
+        const run = placeholderRun(context.placeholder);
+        if (run.status !== "paused") throw errors.RUN_NOT_PAUSED();
+        return { ...run, status: "queued", error: null };
       }
       const run = await findRun(context, input.runId);
       if (!run) throw errors.RUN_NOT_FOUND();
@@ -77,6 +78,7 @@ export const agentRunRouter = {
 };
 
 function placeholderRun(name: string): AgentRunProgress {
+  if (isCampaignState(name)) return campaign(name).run;
   const current = placeholder.brandKitState(name);
   if ("run" in current) return current.run;
   return placeholder.run(current.state === "review" ? "waiting_approval" : "done");

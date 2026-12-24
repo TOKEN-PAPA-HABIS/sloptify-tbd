@@ -2,6 +2,7 @@ import type { ErrorMap } from "@orpc/server";
 import { z } from "zod";
 
 import { brandKitPartSchema, requiredFileSchema } from "./brand-kit";
+import { MAX_PLAN_ITEMS } from "./campaign";
 import { MAX_PAST_POSTS, MAX_UPLOAD_BYTES } from "./media";
 
 /**
@@ -33,6 +34,18 @@ export const errors = {
     message: "The brand kit still misses a font or logo",
     data: z.object({ missing: z.array(brandKitPartSchema) }),
   },
+
+  BRAND_KIT_REQUIRED: { status: 409, message: "Approve a brand kit first" },
+  CAMPAIGN_LIMIT: { status: 429, message: "No campaigns left this month" },
+  CAMPAIGN_NOT_FOUND: { status: 404, message: "No such campaign in this brand" },
+  CAMPAIGN_NOT_FAILED: { status: 409, message: "Only a failed plan can be tried again" },
+  PLAN_NOT_IN_REVIEW: { status: 409, message: "The plan is not waiting for an approval" },
+  PLAN_ITEM_NOT_FOUND: { status: 404, message: "No such item in this plan" },
+  PLAN_FULL: { status: 409, message: `A plan has at most ${MAX_PLAN_ITEMS} items` },
+  PLAN_EMPTY: { status: 409, message: "A plan needs at least one item" },
+  PLAN_CHANGE_LIMIT: { status: 429, message: "No change requests left for this plan" },
+  PRODUCT_NOT_FOUND: { status: 404, message: "No such product in this brand" },
+  PUBLISH_TIME_PAST: { status: 400, message: "The publish time is in the past" },
 
   APPROVAL_NOT_FOUND: { status: 404, message: "No such approval in this brand" },
   ALREADY_DECIDED: { status: 409, message: "This approval already has a decision" },

@@ -6,7 +6,7 @@
 apps/web ─────► @visora/api, @visora/ui
 apps/worker ──► @visora/agent, @visora/jobs
 
-@visora/api ──► @visora/auth, @visora/jobs, @visora/storage, @visora/imaging
+@visora/api ──► @visora/auth, @visora/jobs, @visora/storage, @visora/imaging, @visora/design-doc
 @visora/agent ──► @visora/storage, @visora/imaging, @visora/fonts
 @visora/auth, @visora/agent, @visora/jobs ──► @visora/db ──► @visora/design-doc ──► @visora/fonts
 ```

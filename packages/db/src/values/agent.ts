@@ -18,7 +18,13 @@ export const agentRunStatuses = [
 export const agentRunStatusSchema = z.enum(agentRunStatuses);
 
 /** Why a run is paused or failed. The UI translates the code; details belong in the logs. */
-export const agentRunErrors = ["provider_quota", "turn_limit", "unexpected"] as const;
+export const agentRunErrors = [
+  "provider_quota",
+  "turn_limit",
+  /** The **Goal** has nothing to do with promotional content. */
+  "goal_declined",
+  "unexpected",
+] as const;
 export const agentRunErrorSchema = z.enum(agentRunErrors);
 
 /** The tools of a `brand_kit` run, in order. The UI shows them as its four stages. */
@@ -41,8 +47,21 @@ export const preparedLogoSchema = z.object({
 });
 export const measuredPaletteSchema = z.object({ colors: z.array(measuredColorSchema) });
 
-/** Every tool an Agent step can record. Campaign tools join this list when they are built. */
-export const agentTools = [...brandKitTools] as const;
+/** The tools of a `campaign` run up to the approved **Plan**, in order. */
+export const planTools = [
+  "get_brand_kit",
+  "get_products",
+  "plan_campaign",
+  "request_approval",
+] as const;
+
+/** Every tool an Agent step can record. The tools that make the designs join when they are built. */
+export const agentTools = [
+  ...brandKitTools,
+  "get_brand_kit",
+  "get_products",
+  "plan_campaign",
+] as const;
 export const agentToolSchema = z.enum(agentTools);
 
 export const agentStepStatuses = ["running", "ok", "error"] as const;

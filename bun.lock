@@ -107,6 +107,7 @@
         "@orpc/zod": "catalog:",
         "@visora/auth": "workspace:*",
         "@visora/db": "workspace:*",
+        "@visora/design-doc": "workspace:*",
         "@visora/imaging": "workspace:*",
         "@visora/jobs": "workspace:*",
         "@visora/storage": "workspace:*",
