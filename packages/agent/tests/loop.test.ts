@@ -298,6 +298,43 @@ test.each([
   });
 });
 
+test("a tool refused for quota pauses the run, and its turn runs again on resume", async () => {
+  const runId = await newRun();
+  let refused = true;
+  const tools: RunDefinition["tools"] = {
+    ...definition.tools,
+    prepare_logo: defineTool({
+      description: "Prepare the logo",
+      inputSchema: z.object({}),
+      execute: async () => {
+        if (refused) throw refuses(429, "The free daily allowance is used up");
+        return { ready: true };
+      },
+    }),
+  };
+  const model = scripted(
+    uses(["propose_brand_kit", { tone: "Hangat" }]),
+    uses(["prepare_logo"]),
+    uses(["prepare_logo"]),
+    says("Selesai"),
+  );
+  await agentWith(model, { tools }).continueRun(runId, notStopped());
+  expect(await readRun(runId)).toMatchObject({
+    status: "paused",
+    error: "provider_quota",
+    steps: ["propose_brand_kit ok", "prepare_logo error"],
+  });
+
+  refused = false;
+  await db.update(agentRun).set({ status: "queued" }).where(eq(agentRun.id, runId));
+  await agentWith(model, { tools }).continueRun(runId, notStopped());
+  expect(await readRun(runId)).toMatchObject({
+    status: "done",
+    error: null,
+    steps: ["propose_brand_kit ok", "prepare_logo ok"],
+  });
+});
+
 test.each([
   ["another provider error", refuses(400, "messages: invalid")],
   ["an answer that was cut off", says("Ini usul", "length")],

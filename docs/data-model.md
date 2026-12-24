@@ -218,7 +218,7 @@ erDiagram
 - The `export` table is `campaignExport` in TypeScript, because `export` is a reserved word.
 - `export_item` links an export to the exact versions it contains.
 - `scheduled_post.asset_id` is unique: one reminder per **Asset**, created when an asset with a `publish_at` is approved.
-- `background_cache` is keyed by a hash of the prompt, provider, model and size, and is shared by all brands.
+- `background_cache` is keyed by a hash of the prompt, provider, model and size, and is shared by all brands. Its files are under `backgrounds/`. A brand that uses a background stores its own copy, because removing a Media file also deletes what is behind its key.
 
 ## Derived values (no table)
 
