@@ -1,7 +1,14 @@
 import type { FormatKey } from "./formats";
 import { formats } from "./formats";
 import { createLayoutKit, type DesignBrand, type Layout } from "./layout";
+import { bannerPhoto } from "./layouts/banner-photo";
+import { bannerText } from "./layouts/banner-text";
 import { feedPhoto } from "./layouts/feed-photo";
+import { feedText } from "./layouts/feed-text";
+import { listingPhoto } from "./layouts/listing-photo";
+import { listingText } from "./layouts/listing-text";
+import { storyPhoto } from "./layouts/story-photo";
+import { storyText } from "./layouts/story-text";
 import type { DesignContent, DesignDoc } from "./schema";
 
 export * from "./formats";
@@ -9,7 +16,16 @@ export type { DesignBrand, Layout, LayoutKit } from "./layout";
 export * from "./schema";
 
 /** Every **Layout**. A key that was ever released must stay, because **Assets** store it. */
-export const layouts: readonly Layout[] = [feedPhoto];
+export const layouts: readonly Layout[] = [
+  feedPhoto,
+  feedText,
+  storyPhoto,
+  storyText,
+  listingPhoto,
+  listingText,
+  bannerPhoto,
+  bannerText,
+];
 
 export function getLayout(key: string): Layout {
   const layout = layouts.find((candidate) => candidate.key === key);
