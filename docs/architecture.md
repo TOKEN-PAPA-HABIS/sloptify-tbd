@@ -7,10 +7,11 @@ apps/web ─────► @visora/api, @visora/ui
 apps/worker ──► @visora/agent, @visora/jobs
 
 @visora/api ──► @visora/auth, @visora/jobs, @visora/storage, @visora/imaging
+@visora/agent ──► @visora/storage, @visora/imaging, @visora/fonts
 @visora/auth, @visora/agent, @visora/jobs ──► @visora/db ──► @visora/fonts
 ```
 
-The apps also import `auth`, `jobs` and `db` directly, only to wire them. `storage` and `imaging` depend on nothing internal, so the worker can use them too. `fonts` is a plain list that any package may import. Every workspace extends the tsconfig of `@visora/config`.
+The apps also import `auth`, `jobs` and `db` directly, only to wire them. `storage` and `imaging` depend on nothing internal, so both sides use them. `fonts` is a plain list that any package may import. Every workspace extends the tsconfig of `@visora/config`.
 
 Dependencies point one way only, from top to bottom. `db` knows nothing about the packages above it (it uses `fonts` to accept only catalogue ids), and `ui` knows nothing about data. `api` and `agent` do not know each other: they meet in the database and the queue, so the web app never loads the AI SDK.
 
@@ -18,9 +19,9 @@ Dependencies point one way only, from top to bottom. `db` knows nothing about th
 - **`packages/auth`** exports `createAuth(env, db)` and the `Session` type. It reads the auth tables from `@visora/db/schema/auth`.
 - **`packages/api`** exports `publicProcedure` and `protectedProcedure` from `src/index.ts`, the `Context` type from `src/context.ts`, the Zod contracts from `src/contracts/`, and `appRouter`, `AppRouter` and `AppRouterClient` from `src/routers/index.ts`.
 - **`packages/jobs`** is the queue between the two apps (pg-boss, in the same Postgres, in its own `pgboss` schema that it creates and migrates itself). It exports `createRunQueue(env)` for the sender and `startRunWorker(env, handlers)` for the worker.
-- **`packages/agent`** runs the agent. It exports `createAgent({ db, model, definitions })`, `createAgentModel(env)` and the types to define a kind of **Agent run**.
+- **`packages/agent`** runs the agent. It exports `createAgent({ db, model, definitions })`, `createAgentModel(env)`, the types to define a kind of **Agent run**, and the kinds that exist: `createBrandKitRun({ storage })`.
 - **`packages/storage`** keeps files in S3-compatible object storage (ADR 0013). It exports `createStorage(config)`, `setUpBucket(config, origin)` and, for tests, `createMemoryStorage()` from `@visora/storage/memory`.
-- **`packages/imaging`** is all code that opens an image file (`sharp`). `readUpload(bytes, accepts)` checks an uploaded file and turns an SVG into a PNG. `prepareLogo` (`@visora/imaging/logo`) tells which background a logo suits and makes the one-colour version for the other, and `extractPalette` (`@visora/imaging/palette`) measures the main colours. Neither uses AI, and the same files always give the same result.
+- **`packages/imaging`** is all code that opens an image file (`sharp`). `readUpload(bytes, accepts)` checks an uploaded file and turns an SVG into a PNG. `prepareLogo` (`@visora/imaging/logo`) tells which background a logo suits and makes the one-colour version for the other, and `extractPalette` (`@visora/imaging/palette`) measures the main colours. Neither uses AI, and the same files always give the same result. `shrinkForModel` (`@visora/imaging/shrink`) makes the 1024 px copy a vision model gets.
 - **`packages/fonts`** is the font catalogue: `fonts`, `getFont(id)` and `fontIdSchema`, safe for the browser. `@visora/fonts/fonts.css` gives the fonts to a page, and `fontFiles(id)` from `@visora/fonts/files` gives the same files to a server process that draws text.
 - **`packages/ui`** exports components, hooks, lib helpers and `globals.css` through subpath exports, e.g. `@visora/ui/components/button`.
 - **`apps/web`** composes everything and holds no domain logic.
@@ -79,7 +80,10 @@ web:    approval.decide or agentRun.resume queues the next job
 - **Jobs of one run never overlap.** A worker that stops hands its jobs back at once. One that is killed is noticed after about 40 seconds. After four retries the run becomes `failed`.
 - **Errors:** a quota or credit refusal makes a **Paused run** (`provider_quota`). Other model errors make it `failed`, with the detail in the worker's log. A problem with our own database throws, and the queue retries.
 - **A tool that throws does not end the run.** The model reads the message and can correct itself, so write that message for the model.
+- **The history is JSON.** The loop turns the images of the first messages into base64 strings before the first call, because bytes would come back broken after an **Approval**.
 - **The history only grows.** Never edit, reorder or drop saved messages: Claude rejects a thinking block when anything before it changed.
+
+**The brand kit run** (`packages/agent/src/brand-kit.ts`) calls `prepare_logo`, `extract_palette`, `propose_brand_kit` and `request_approval`. The outputs of the first two stay on their **Agent steps**, in the shapes of `packages/db/src/values/agent.ts`: `brandKit.current` shows them while the agent still reads, and the measured percentages of later colour changes come from there. A proposal is refused, with the reason for the model, when it breaks the schema or when its headings are below 4.5:1 on the main background. The run ends when the user approves (`approval.endsRun`), without another model call. "Baca ulang" starts a new run, which is told what was rejected.
 
 To add a kind of run, write a `RunDefinition` (instructions, first messages, tools, what its **Approval** is about, `maxTurns`) and pass it to `createAgent` in `apps/worker/src/index.ts`. Test it with a scripted `MockLanguageModelV4`, as `packages/agent/tests/loop.test.ts` does; tests never call a real model.
 

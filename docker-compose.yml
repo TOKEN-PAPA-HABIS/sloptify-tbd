@@ -51,8 +51,15 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/visora
+      S3_ENDPOINT: http://rustfs:9000
+      # Not used by the worker, but part of the storage settings.
+      S3_PUBLIC_ENDPOINT: http://rustfs:9000
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-visora}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-visora-local-secret}
     depends_on:
       postgres:
+        condition: service_healthy
+      rustfs:
         condition: service_healthy
     # The worker waits up to 20 seconds for running jobs before it hands them back.
     stop_grace_period: 30s

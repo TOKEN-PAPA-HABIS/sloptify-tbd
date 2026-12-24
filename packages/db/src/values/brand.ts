@@ -45,7 +45,7 @@ export const hexColorSchema = z
 export const paletteColorSchema = z.object({
   hex: hexColorSchema,
   name: z.string().trim().min(1).max(40),
-  /** Percentage of the brand's files this colour covers; null for a colour the user chose. */
+  /** Percentage of the brand's files this colour covers; null for a colour that is not in them. */
   share: z.number().min(0).max(100).nullable(),
 });
 export type PaletteColor = z.infer<typeof paletteColorSchema>;
@@ -64,6 +64,35 @@ export type PaletteRole = z.infer<typeof paletteRoleSchema>;
 /** One colour per role; a record with enum keys requires every key. */
 export const paletteSchema = z.record(paletteRoleSchema, paletteColorSchema);
 export type Palette = z.infer<typeof paletteSchema>;
+
+/** A colour found in the brand's files. */
+export const measuredColorSchema = paletteColorSchema.pick({ hex: true }).extend({
+  /** Percentage of the brand's files this colour covers. */
+  share: z.number().min(0).max(100),
+});
+export type MeasuredColor = z.infer<typeof measuredColorSchema>;
+
+/** The colours someone chose, before the server adds each `share`. */
+export const paletteInputSchema = z.record(
+  paletteRoleSchema,
+  paletteColorSchema.omit({ share: true }),
+);
+export type PaletteInput = z.infer<typeof paletteInputSchema>;
+
+/** A `share` belongs to the colour, not to its role, so swapping two colours keeps both numbers. */
+export function withShares(input: PaletteInput, measured: MeasuredColor[]): Palette {
+  const color = (role: PaletteRole) => {
+    const { hex, name } = input[role];
+    return { hex, name, share: measured.find((found) => found.hex === hex)?.share ?? null };
+  };
+  return {
+    mainBackground: color("mainBackground"),
+    secondaryBackground: color("secondaryBackground"),
+    accent: color("accent"),
+    headingOnDark: color("headingOnDark"),
+    lightBackground: color("lightBackground"),
+  };
+}
 
 /** A font is null while a proposed kit still needs the user to choose it. */
 export const brandFontsSchema = z.object({

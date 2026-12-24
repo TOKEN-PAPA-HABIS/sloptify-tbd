@@ -13,6 +13,9 @@
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.127",
     "@visora/db": "workspace:*",
+    "@visora/fonts": "workspace:*",
+    "@visora/imaging": "workspace:*",
+    "@visora/storage": "workspace:*",
     "ai": "7.1.18",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"
@@ -20,6 +23,7 @@
   "devDependencies": {
     "@types/bun": "^1.4.5",
     "@visora/config": "workspace:*",
+    "sharp": "0.35.6",
     "typescript": "catalog:"
   }
 }

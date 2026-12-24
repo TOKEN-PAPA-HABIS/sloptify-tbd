@@ -49,7 +49,10 @@ export async function countMedia(
   return row!.count;
 }
 
-async function toMediaFile(storage: Storage, row: typeof media.$inferSelect): Promise<MediaFile> {
+export async function toMediaFile(
+  storage: Storage,
+  row: typeof media.$inferSelect,
+): Promise<MediaFile> {
   return { ...row, url: await storage.signDownload(row.storageKey) };
 }
 

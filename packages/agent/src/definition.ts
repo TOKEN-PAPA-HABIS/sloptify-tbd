@@ -46,5 +46,10 @@ export type RunDefinition = {
     description: string;
     /** Finds what the user should decide on. Throw when nothing is ready; the model is told why. */
     subject(context: RunContext): Promise<ApprovalSubject>;
+    /**
+     * True when nothing is left to do once the user approves: the run then ends without another
+     * model call. Ending without ever asking for the **Approval** makes such a run fail.
+     */
+    endsRun?: boolean;
   };
 };

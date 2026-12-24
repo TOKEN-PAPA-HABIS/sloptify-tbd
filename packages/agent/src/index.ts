@@ -12,10 +12,11 @@ import type {
   RunContext,
   RunDefinition,
 } from "./definition";
-import { answer, countTurns, openToolCalls, toolCalls } from "./history";
+import { answer, asStored, countTurns, openToolCalls, toolCalls } from "./history";
 import { providerOptions } from "./model";
 import { describeError, isQuotaError } from "./provider-error";
 
+export { createBrandKitRun } from "./brand-kit";
 export * from "./definition";
 export { type ModelConfig, createAgentModel } from "./model";
 
@@ -66,7 +67,7 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
 
     const context: RunContext = { db, run, signal };
     let messages = run.messages as ModelMessage[];
-    if (messages.length === 0) messages = await definition.firstMessages(context);
+    if (messages.length === 0) messages = asStored(await definition.firstMessages(context));
 
     const waiting = openToolCalls(messages);
     if (waiting.length > 0) {
@@ -77,6 +78,14 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
       const { decision, note, quickReasons } = decided;
       const value = { decision, note, quickReasons };
       messages = [...messages, answer(waiting, { type: "json", value })];
+
+      if (decision === "approved" && definition.approval.endsRun) {
+        await db
+          .update(agentRun)
+          .set({ messages, status: "done" })
+          .where(and(eq(agentRun.id, runId), eq(agentRun.status, "running")));
+        return;
+      }
     }
 
     const steps = await openStepLog(db, runId, messages);
@@ -114,7 +123,7 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
 
       const { finishReason, usage } = turn;
       log.info(
-        `[agent] run ${runId}: turn ${countTurns(messages) + 1} ${finishReason}, tokens in ${usage.inputTokens} (cached ${usage.inputTokenDetails.cacheReadTokens ?? 0}), out ${usage.outputTokens}`,
+        `[agent] run ${runId}: turn ${countTurns(messages) + 1} ${finishReason}, tokens in ${usage.inputTokens} (cache read ${usage.inputTokenDetails.cacheReadTokens ?? 0}, cache write ${usage.inputTokenDetails.cacheWriteTokens ?? 0}), out ${usage.outputTokens}`,
       );
       // Cut off or refused: its tools did not run, so the turn cannot be continued.
       if (finishReason !== "stop" && finishReason !== "tool-calls") {
@@ -136,17 +145,23 @@ export function createAgent({ db, model, definitions, log = console }: AgentDeps
           messages = [...messages, answer(asked, { type: "error-text", value: problem })];
         }
       }
+      const stopped = turn.toolCalls.length === 0;
+      // Nobody approved anything, so there is no result to call done.
+      const gaveUp = stopped && definition.approval.endsRun;
+      if (gaveUp) log.error(`[agent] run ${runId}: the model stopped before the approval`);
       const status = subject
         ? "waiting_approval"
-        : turn.toolCalls.length === 0
-          ? "done"
-          : "running";
+        : gaveUp
+          ? "failed"
+          : stopped
+            ? "done"
+            : "running";
 
       // One transaction: the history, its last steps and the Approval appear together or not at all.
       const saved = await db.transaction(async (tx) => {
         const rows = await tx
           .update(agentRun)
-          .set({ messages, status })
+          .set({ messages, status, error: gaveUp ? "unexpected" : null })
           .where(and(eq(agentRun.id, runId), eq(agentRun.status, "running")))
           .returning({ id: agentRun.id });
         if (rows.length === 0) return false;

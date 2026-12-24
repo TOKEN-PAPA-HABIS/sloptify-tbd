@@ -3,6 +3,18 @@ import type { ModelMessage, ToolResultPart } from "ai";
 // Helpers for `agent_run.messages`. The history only ever grows: Claude's thinking blocks are tied
 // to everything before them, so changing an earlier message breaks the run.
 
+/**
+ * The messages as Postgres gives them back, so the model gets the same history on every call. JSON
+ * cannot hold bytes, so an image becomes a base64 string.
+ */
+export function asStored(messages: ModelMessage[]): ModelMessage[] {
+  const json = JSON.stringify(messages, function (this: Record<string, unknown>, key, value) {
+    const original = this[key];
+    return original instanceof Uint8Array ? Buffer.from(original).toString("base64") : value;
+  });
+  return JSON.parse(json);
+}
+
 type ToolCall = { toolCallId: string; toolName: string };
 
 export const countTurns = (messages: ModelMessage[]) =>

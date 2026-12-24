@@ -8,10 +8,10 @@ Env is declared in a schema, validated, and typed by [Varlock](https://varlock.d
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `apps/web/.env.schema`                                      | **The** schema. Every variable except the worker's own is declared here with type and sensitivity decorators. Committed. |
 | `packages/db/.env.schema`                                   | Imports `NODE_ENV` and `DATABASE_*` from the web schema, for drizzle-kit. Committed.                                     |
-| `apps/worker/.env.schema`                                   | The same import, plus the variables only the worker may see: `AGENT_MODEL` and the model API keys. Committed.            |
+| `apps/worker/.env.schema`                                   | The same import plus `S3_*`, and the variables only the worker may see: `AGENT_MODEL` and the model API keys. Committed. |
 | `apps/web/.env.example`                                     | Local-development values to copy into `.env`. Not loaded by Varlock. Committed.                                          |
 | `apps/web/.env`                                             | Your local values. Git-ignored.                                                                                          |
-| `apps/worker/.env.example`, `apps/worker/.env`              | The same for the worker. `DATABASE_URL` still comes from `apps/web/.env`.                                                |
+| `apps/worker/.env.example`, `apps/worker/.env`              | The same for the worker. `DATABASE_URL` and `S3_*` still come from `apps/web/.env`.                                      |
 | `src/env.ts` in `apps/web`, `apps/worker` and `packages/db` | GENERATED typed `ENV` (`bun run env:generate`, also run on `postinstall`). Git-ignored.                                  |
 
 ## Reading env

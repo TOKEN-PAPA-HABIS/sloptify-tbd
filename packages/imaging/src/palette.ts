@@ -1,5 +1,8 @@
-import { converter, differenceEuclidean, formatHex } from "culori";
+import { converter, differenceEuclidean, formatHex, wcagContrast } from "culori";
 import sharp from "sharp";
+
+/** WCAG contrast of two colours: 1 (the same) to 21 (black on white). */
+export const contrast = (a: string, b: string) => wcagContrast(a, b);
 
 /** `share` is the percentage of the files this colour covers. */
 export type MeasuredColor = { hex: string; share: number };
