@@ -23,7 +23,7 @@ brand kit (palette, fonts, logos) ─┘
 
 `drawDesign(doc, { brand, imageFor })` from `@visora/design-doc/draw` turns a design into Konva nodes, one for each layer. Everything that shows a design goes through it:
 
-- **In the browser**: `components/design-canvas.tsx` in `apps/web` shows a design that cannot be edited. It loads the fonts and images first, because a canvas does not wait for them. Import `draw` with a dynamic `import()` in an effect, so that Konva stays out of the server's bundle.
+- **In the browser**: `components/design-canvas.tsx` in `apps/web` shows a design that cannot be edited. It loads the fonts and images first, because a canvas does not wait for them. Import `draw` with a dynamic `import()` in an effect, so that the server never loads Konva.
 - **On the server**: `renderPng(doc, { brand, readImage })` from `@visora/design-doc/png` gives the PNG, in about 0.1 s. It loads the native module `skia-canvas`, so use it in the worker only, never in code that Next.js bundles.
 
 The two differ only in the smoothing of edges, and in emoji: the server draws them with Noto, a browser with the emoji of the device.

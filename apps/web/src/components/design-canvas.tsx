@@ -28,7 +28,7 @@ export function DesignCanvas({ doc, brand, imageUrl, width, label, className }: 
     let cancelled = false;
 
     async function show() {
-      // Konva needs a browser, so it stays out of the server's bundle.
+      // Konva needs a browser, so the server must not load it.
       const { cssFont, drawDesign, Konva } = await import("@visora/design-doc/draw");
       const images = new Map<ImageSource, HTMLImageElement>();
       await Promise.all(
