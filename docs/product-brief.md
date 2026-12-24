@@ -440,8 +440,8 @@ packages/
   ui/                     shadcn/Base UI + globals.css (Figma tokens)
   agent/                  createAgent(deps): tool-use loop, run state machine;
                           Zod tool definitions, prompts, QC retry policy ✚
-  design-doc/ ✚           Zod "DesignDoc" (layered document), per-format Layouts,
-                          server PNG renderer (shared by editor and export)
+  design-doc/             Zod "DesignDoc" (layered document), per-format Layouts;
+                          drawing for the editor and the PNG ✚
   storage/                createStorage(config): S3-compatible client, presigned URLs
   imaging/                sharp: checks uploads, SVG to PNG; logo variants, palette ✚
   fonts/                  the font catalogue (30 fonts), for the browser and the renderer
@@ -454,7 +454,7 @@ Dependencies stay one-way:
 - `apps/web → api → {db, auth, jobs, storage, imaging}`
 - `apps/worker → {agent, jobs, db, storage}`
 - `agent → {db, design-doc, storage}`
-- `design-doc` depends on `fonts` only, and `db → fonts`; `fonts` depends on nothing internal.
+- `db → {design-doc, fonts}`; `design-doc` depends on `fonts` only, and `fonts` on nothing internal.
 
 Record any graph change in `docs/architecture.md` and an ADR.
 
@@ -497,6 +497,8 @@ Decided constraints [DECIDED, domain 2026-12-21]:
 
 - One layered document format is used by both the editor (react-konva) and the server PNG render, so what users edit is what they export.
 - Define our own Zod `DesignDoc` schema in `packages/design-doc` rather than storing raw Konva JSON, so the renderer can change without a data migration.
+- [DECIDED 2026-12-24] A design stores colours as palette roles, and its text sizes and line breaks (ADR 0014). A text that is too long gets smaller, down to 28 px at the least; if it still does not fit, the **Brand check** fails it and nothing is cut off.
+- [DECIDED 2026-12-24] Two **Layouts** per preset to begin with, one with a product photo and one without: 8 in total. Custom sizes wait until the four presets are stable.
 - The worker renders with `konva` on `skia-canvas`. Deployment is a Docker container on a VPS (section 9), so native libraries are available.
 
 ## 9. Infrastructure [DECIDED, grill 2026-12-16]

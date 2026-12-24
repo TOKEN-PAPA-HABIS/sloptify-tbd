@@ -104,7 +104,7 @@ Our own interface uses Geist. A seller's fonts come from the catalogue in `@viso
 
 - Import `@visora/fonts/fonts.css` in the component that shows them, and set `style={{ fontFamily: getFont(id).name }}`. The browser downloads a file only when text on the page uses it, so render the samples of a font picker only while it is open.
 - Use only the weights in the font's `weights`; another weight gives a fake bold.
-- To add a font: `bun add @fontsource/<id>` in `packages/fonts`, an entry in `src/index.ts` and its lines in `src/fonts.css`. The tests check the licence, the characters and that the digits do not hang below the line (as in Playfair Display and Raleway), which makes prices look broken.
+- To add a font: `bun add @fontsource/<id>` in `packages/fonts`, an entry in `src/index.ts`, its lines in `src/fonts.css`, then `bun run widths:generate`. The tests check the licence, the characters and that the digits do not hang below the line (as in Playfair Display and Raleway), which makes prices look broken.
 - Never rename or remove an id: saved **Brand kits** refer to it.
 
 ## Forms

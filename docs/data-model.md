@@ -208,6 +208,7 @@ erDiagram
 - **Plan items are `asset` rows** in `planned` status; there is no plan-item table. The **Plan** summary lives in `campaign.plan`.
 - `asset.current_version_id` is nullable (no version exists until the first render) and points at the latest `asset_version`.
 - `asset_version.render_media_id` is null until the PNG is stored, and the `qc_*` columns are null until the **Brand check** has run on that version. An in-place edit clears the `qc_*` columns until the check runs again.
+- `asset_version.design_doc` is a `DesignDoc` (`docs/layouts.md`). It keeps the text and photo it was made from, so an old version stays complete. `asset.copy` is the text the **Plan** asked for.
 - **Asset versions**: `initial` is the first render. Every **Auto-fix** (`auto_fix`) and **Revision** (`revision`) adds a version. A manual edit changes the latest version in place while it is unapproved; editing an **approved** version adds a new one (`edit`), so an approved version never changes. Only the latest version can be approved or exported, which is how an edit voids an **Approval**.
 - **Approval subjects** are three nullable foreign keys with a CHECK constraint: exactly the one matching `kind` is set (`brand_kit_id` for `brand_kit`, `campaign_id` for `plan`, `asset_version_id` for `asset`). Asset approvals point at the version the human saw.
 - `approval.decided_at` is set exactly when `decision` is no longer `pending` (CHECK constraint).
