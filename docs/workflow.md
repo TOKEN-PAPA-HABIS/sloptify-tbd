@@ -18,12 +18,22 @@ The team backlog (a team-internal Google Sheet) says **what, who and when**. Git
 1. The lead takes the next backlog rows, writes a short spec and splits it into issues (`to-spec`, `to-tickets`). Each issue names its backlog row ("Backlog row 12"; a bare `#12` would link to a GitHub issue), the Figma screen, the acceptance criteria and what is out of scope. Work with no backlog row, such as the worker, is tracked only as issues.
 2. **Contracts merge first.** The lead merges the Zod schemas and the oRPC procedures with placeholder data, so UI and logic can be built in parallel against the same types.
 3. A developer assigns themselves an issue labelled `ready-for-human` or `ready-for-agent` with no open blockers, builds it with their agent, runs `code-review`, and opens a PR that closes it.
-4. The two developers review each other's PRs. **The lead reviews** anything that touches `packages/db`, a contract, the agent or worker, authentication, deployment or an ADR.
+4. The PR is reviewed as described in "Who reviews a PR" below.
 5. After the merge, the product owner tries the feature and updates the row's status in the backlog.
 
 Authors must be able to explain every line they merge, whoever or whatever wrote it: the final includes a code-ownership Q&A.
 
 **When the backlog changes:** a row without an issue is just edited in the sheet. If it already has an issue, update the issue too and tell its assignee. Decisions about architecture, libraries or the data model go through the lead and an ADR, not the sheet.
+
+### Who reviews a PR
+
+These rules hold until the submission on 6 January 2027.
+
+| PR by                     | Reviewed by                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Anggara or Nawaf          | The lead approves it                                                                                                                  |
+| The lead                  | The lead runs `code-review`, writes its result in the PR body under Evidence, and may then merge without an approval once CI is green |
+| The lead, contract change | If it changes an API contract that Anggara's screens use, Anggara approves it first                                                   |
 
 ## Skill pipeline
 
@@ -69,7 +79,7 @@ GitHub enforces these through the `protect-main` ruleset (Settings → Rules):
 - Changes land only through a PR, with **1 approving review** from someone other than the author. A new push dismisses earlier approvals, and every review thread must be resolved before merging.
 - The CI job **`check`** (`.github/workflows/ci.yml`: oxlint, `oxfmt --check`, `check:gallery`, `check-types`, `bun run test`) must pass.
 - History stays linear. Force-pushes and deleting `main` are blocked.
-- Repo admins may merge their own PR without an approval (bypass is allowed through PRs only, never by direct push). Use this for solo maintenance, not for feature work.
+- Repo admins may merge their own PR without an approval (bypass is allowed through PRs only, never by direct push). The bypass also skips the CI check, so wait for `check` to pass. "Who reviews a PR" above says when the lead may use it.
 
 Local guards back this up:
 
