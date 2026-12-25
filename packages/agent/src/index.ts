@@ -20,6 +20,7 @@ import type { Transaction } from "./run-state";
 export { createBackgrounds } from "./background";
 export { createBrandKitRun } from "./brand-kit";
 export { campaignRun } from "./campaign";
+export { createCutouts } from "./cutout";
 export * from "./definition";
 export { type ImageConfig, createImageProvider } from "./image-provider";
 export { type ModelConfig, createAgentModel } from "./model";

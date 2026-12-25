@@ -1,0 +1,112 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cd34a97f-ff8a-4d37-9546-be5979f737da",
+  "prevIds": [
+    "2251a129-8d9d-418c-b6b6-7e228ee8622a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "media",
+        "cutout_width"
+      ],
+      "writes": [
+        "s|col|public.media.cutout_width",
+        "n|col|public.media.cutout_width",
+        "e|col|public.media.cutout_width"
+      ],
+      "reads": [
+        "n|tbl|public.media",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "media",
+        "cutout_height"
+      ],
+      "writes": [
+        "s|col|public.media.cutout_height",
+        "n|col|public.media.cutout_height",
+        "e|col|public.media.cutout_height"
+      ],
+      "reads": [
+        "n|tbl|public.media",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "media"
+      ],
+      "writes": [
+        "s|ck|public.media.media_cutout_has_size",
+        "n|ck|public.media.media_cutout_has_size",
+        "e|ck|public.media.media_cutout_has_size",
+        "n|con|public.media.media_cutout_has_size"
+      ],
+      "reads": [
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|col|public.media.cutout_key",
+        "n|col|public.media.cutout_width",
+        "n|col|public.media.cutout_height"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "cutout_width",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "cutout_height",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "media_cutout_has_size",
+        "value": "num_nulls(\"cutout_key\", \"cutout_width\", \"cutout_height\") in (0, 3)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
