@@ -35,7 +35,7 @@ const runQueueOptions = {
 };
 const photoQueueOptions = {
   ...sharedOptions,
-  // Photos are cut out one by one, so a job also waits for the photos before it.
+  // Photos are cut out one by one, so a job may first wait for another photo.
   expireInSeconds: 10 * 60,
   retryLimit: 3,
   deadLetter: LOST_PHOTO_QUEUE,

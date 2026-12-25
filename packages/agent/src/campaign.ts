@@ -41,7 +41,7 @@ Dates are optional. Only the seller's own words can bring in a date.
 Items
 - As many as the goal asks for, 4 when it does not say, and at most ${MAX_PLAN_ITEMS}. Each item has its own angle.
 - Formats: \`feed\` is a portrait Instagram post, \`story\` a full-screen Instagram story, \`listing\` a square picture for a shop page such as GoFood or Shopee, and \`banner\` a wide picture for a shop header or website. Prefer feed and story. Use listing for a single product.
-- Give an item the id of the one product it features, or null. When no product in the list matches the goal, use null and say so in \`assumptions\`: that image then has no product photo. The image of a product with "hasPhoto": false has no photo either: when the goal leaves the choice to you, prefer products with a photo, and when it asks for this product, use it and say in \`assumptions\` that a better photo is needed.
+- Give an item the id of the one product it features, or null. When no product in the list matches the goal, use null and say so in \`assumptions\`: that image then has no product photo. The image of a product with "hasUsablePhoto": false has no photo either: when the goal leaves the choice to you, prefer products with a photo, and when it asks for this product, use it and say in \`assumptions\` that a better photo is needed.
 
 Texts
 Follow the tone, the form of address, the emoji and the list of things to avoid from get_brand_kit. Write like a person who runs this shop: concrete, short, no worn-out advertising phrases.
@@ -297,7 +297,7 @@ export const campaignRun: RunDefinition = {
 
     get_products: defineTool({
       description:
-        "The products the seller has added. `priceIdr` is null when the price is not known. `hasPhoto` is false when the seller's photo is not good enough to use. An empty list is not an error.",
+        "The products the seller has added. `priceIdr` is null when the price is not known. `hasUsablePhoto` is false when the seller's photo is not good enough to use. An empty list is not an error.",
       inputSchema: z.object({}),
       async execute(_, context) {
         const { brand } = await findCampaign(context.db, context);
@@ -307,7 +307,7 @@ export const campaignRun: RunDefinition = {
             name,
             priceIdr,
             // A photo that is still being checked counts as usable.
-            hasPhoto: !photo.photoProblems?.length,
+            hasUsablePhoto: !photo.photoProblems?.length,
           })),
         };
       },

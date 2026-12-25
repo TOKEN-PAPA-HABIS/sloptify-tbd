@@ -12,7 +12,8 @@ const DARK = 90;
 export async function isTooDark(photo: Uint8Array): Promise<boolean> {
   const levels = await sharp(photo)
     .resize({ width: SAMPLE_PX, height: SAMPLE_PX, fit: "inside" })
-    .flatten({ background: "#000000" })
+    // Without its background, a dark product says nothing about the light.
+    .flatten({ background: "#ffffff" })
     .greyscale()
     .raw()
     .toBuffer();

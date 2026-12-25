@@ -9,7 +9,7 @@ Standing context for every agent (Claude Code, Codex, Cursor, Hermes) working in
 | Workspace             | Role                                                                                                         |
 | --------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `apps/web`            | Next.js 16 app. A thin shell for routing, pages, client components and wiring (`services.ts`, `context.ts`). |
-| `apps/worker`         | Bun process that runs queued **Agent runs**. Wiring only.                                                    |
+| `apps/worker`         | Bun process that runs queued **Agent runs** and **Photo checks**. Wiring only.                               |
 | `packages/api`        | oRPC router and procedures. **All business logic and DB access for the UI live here.**                       |
 | `packages/agent`      | The agent loop, its tools and prompts, and the model registry (AI SDK).                                      |
 | `packages/jobs`       | The pg-boss queue between the web app and the worker.                                                        |

@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { Context } from "../context";
 import { pickErrors } from "../contracts/errors";
 import { type Product, productInputSchema, productSchema } from "../contracts/product";
-import { UNIQUE_VIOLATION, hasDatabaseCode } from "../database-error";
+import { FOREIGN_KEY_VIOLATION, UNIQUE_VIOLATION, hasDatabaseCode } from "../database-error";
 import { protectedProcedure } from "../index";
 import { deleteFiles } from "./media";
 
@@ -54,15 +54,25 @@ function findPhoto(tx: Transaction, session: Session, mediaId: string) {
 }
 
 /**
- * Removes a photo that lost its **Product**, and returns the files to delete. Only a rejected one:
- * designs may show any other photo, so that stays in **Media**.
+ * Removes a photo that lost its **Product**, and returns the files to delete. Only when it did not
+ * pass its **Photo check**: a design may show one that did, so that stays in **Media**.
  */
-async function dropRejectedPhoto(tx: Transaction, mediaId: string) {
+async function dropUnusedPhoto(tx: Transaction, mediaId: string) {
   const [dropped] = await tx
     .delete(media)
-    .where(and(eq(media.id, mediaId), sql`jsonb_array_length(${media.photoProblems}) > 0`))
+    .where(and(eq(media.id, mediaId), sql`${media.photoProblems} is distinct from '[]'::jsonb`))
     .returning();
   return dropped ? [dropped.storageKey, dropped.cutoutKey] : [];
+}
+
+const withPhoto = protectedProcedure.errors(pickErrors("MEDIA_NOT_FOUND", "PHOTO_IN_USE"));
+type PhotoErrors = Parameters<Parameters<typeof withPhoto.handler>[0]>[0]["errors"];
+
+/** The database has the last word when two requests want or delete the same photo. */
+function toPhotoError(error: unknown, errors: PhotoErrors) {
+  if (hasDatabaseCode(error, UNIQUE_VIOLATION)) return errors.PHOTO_IN_USE();
+  if (hasDatabaseCode(error, FOREIGN_KEY_VIOLATION)) return errors.MEDIA_NOT_FOUND();
+  return error;
 }
 
 const productIdSchema = z.object({ productId: z.uuid() });
@@ -75,8 +85,7 @@ export const productRouter = {
   }),
 
   /** Upload the photo first, through `media.requestUpload` with the kind `product_photo`. */
-  create: protectedProcedure
-    .errors(pickErrors("MEDIA_NOT_FOUND", "PHOTO_IN_USE"))
+  create: withPhoto
     .input(productInputSchema)
     .output(productSchema)
     .handler(async ({ input, context, errors }) => {
@@ -91,16 +100,15 @@ export const productRouter = {
           return row!;
         })
         .catch((error: unknown) => {
-          if (hasDatabaseCode(error, UNIQUE_VIOLATION)) throw errors.PHOTO_IN_USE();
-          throw error;
+          throw toPhotoError(error, errors);
         });
       const [row] = await findProducts(context, created.id);
       return toProduct(context, row!);
     }),
 
-  /** Changes only what is given. After a new photo, the old one stays in **Media** unless it was rejected. */
-  update: protectedProcedure
-    .errors(pickErrors("PRODUCT_NOT_FOUND", "MEDIA_NOT_FOUND", "PHOTO_IN_USE"))
+  /** Changes only what is given. An old photo that passed its check stays in **Media**. */
+  update: withPhoto
+    .errors(pickErrors("PRODUCT_NOT_FOUND"))
     .input(productInputSchema.partial().extend(productIdSchema.shape))
     .output(productSchema)
     .handler(async ({ input: { productId, ...changes }, context, errors }) => {
@@ -120,11 +128,10 @@ export const productRouter = {
             .set({ ...changes, updatedAt: new Date() })
             .where(eq(product.id, productId));
           const replaced = photoMediaId && photoMediaId !== current.photoMediaId;
-          return replaced ? dropRejectedPhoto(tx, current.photoMediaId) : [];
+          return replaced ? dropUnusedPhoto(tx, current.photoMediaId) : [];
         })
         .catch((error: unknown) => {
-          if (hasDatabaseCode(error, UNIQUE_VIOLATION)) throw errors.PHOTO_IN_USE();
-          throw error;
+          throw toPhotoError(error, errors);
         });
       await deleteFiles(context.storage, files);
       const [row] = await findProducts(context, productId);
@@ -149,7 +156,7 @@ export const productRouter = {
           )
           .returning();
         if (!removed) throw errors.PRODUCT_NOT_FOUND();
-        return dropRejectedPhoto(tx, removed.photoMediaId);
+        return dropUnusedPhoto(tx, removed.photoMediaId);
       });
       await deleteFiles(context.storage, files);
     }),

@@ -44,7 +44,9 @@ const worker = await startWorker(ENV, {
 
 console.info(`[worker] ready, model ${ENV.AGENT_MODEL}, backgrounds from ${ENV.IMAGE_PROVIDER}`);
 if (!ENV.ANTHROPIC_API_KEY)
-  console.warn("[worker] ANTHROPIC_API_KEY is not set: runs will fail, photos pass unchecked");
+  console.warn(
+    "[worker] ANTHROPIC_API_KEY is not set: runs will fail, and photos are hardly checked",
+  );
 if (
   ENV.IMAGE_PROVIDER === "cloudflare" &&
   !(ENV.CLOUDFLARE_ACCOUNT_ID && ENV.CLOUDFLARE_API_TOKEN)

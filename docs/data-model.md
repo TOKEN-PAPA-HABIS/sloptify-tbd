@@ -10,7 +10,7 @@ The domain schema: what each table holds and how tables relate. Terms follow `GL
 - **Enums**: Postgres enums for closed sets (statuses, kinds). The values in the diagrams are the full sets.
 - **JSON**: `jsonb` only for values that are read and written as a whole and never joined on (palette, plan summary, design document, QC report, agent message history). Anything queried or referenced gets a column or a table. The Zod schemas for these values and for the enums are in `packages/db/src/values/`.
 - **Timestamps**: domain tables use `timestamp with time zone` (Better Auth's tables do not). Every table has `created_at`; mutable tables also have `updated_at`. The diagrams omit both. Use the helpers in `schema/columns.ts`.
-- **Deletes**: everything below `brand` cascades from it, and `brand` cascades from `user`. Assets are never deleted, only discarded. Deleting a product photo deletes its **Product**; deleting a logo that any **Brand kit** version uses is rejected.
+- **Deletes**: everything below `brand` cascades from it, and `brand` cascades from `user`. Assets are never deleted, only discarded. Deleting a product photo deletes its **Product**; a **Product** that is removed or gets another photo takes the old photo with it, unless that photo passed its **Photo check**; deleting a logo that any **Brand kit** version uses is rejected.
 
 ## Brand, Brand kit, Media, Product
 

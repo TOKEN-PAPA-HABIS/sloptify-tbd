@@ -7,6 +7,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
 
+import { MAX_PRODUCT_PHOTOS } from "../src/contracts/media";
 import { noQueue, signedInClient } from "./client";
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -99,6 +100,30 @@ test("a better photo replaces a rejected one, which is deleted", async () => {
   await client.product.remove({ productId });
   expect(await client.product.list()).toEqual([]);
   expect(await photos()).toEqual([better, best]);
+});
+
+test("a photo that is replaced before it was checked is deleted", async () => {
+  const { client, storage, upload, photos } = await seller();
+  const [first, second] = [await upload(), await upload()];
+  const { id: productId } = await client.product.create({
+    name: "Kopi Susu",
+    priceIdr: null,
+    photoMediaId: first,
+  });
+  await client.product.update({ productId, photoMediaId: second });
+  expect(await photos()).toEqual([second]);
+  await client.product.remove({ productId });
+  expect(storage.files.size).toBe(0);
+});
+
+test("a brand has a limited number of product photos", async () => {
+  const { client, upload } = await seller();
+  const id = await upload();
+  const { id: _, ...row } = (await db.query.media.findFirst({ where: { id } }))!;
+  await db.insert(media).values(Array.from({ length: MAX_PRODUCT_PHOTOS - 1 }, () => row));
+  await expect(upload()).rejects.toMatchObject({ code: "TOO_MANY_PRODUCT_PHOTOS" });
+  await client.media.remove({ mediaId: id });
+  await upload();
 });
 
 test("a photo belongs to one product", async () => {

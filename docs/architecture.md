@@ -11,7 +11,7 @@ apps/worker ──► @visora/agent, @visora/jobs
 @visora/auth, @visora/agent, @visora/jobs ──► @visora/db ──► @visora/design-doc ──► @visora/fonts
 ```
 
-The apps also import `auth`, `jobs` and `db` directly, only to wire them. `storage` and `imaging` depend on nothing internal, so both sides use them. `fonts` is a plain list that any package may import. Every workspace extends the tsconfig of `@visora/config`.
+The apps also import `auth`, `jobs`, `db`, `storage` and `imaging` directly, only to wire them. `storage` and `imaging` depend on nothing internal, so both sides use them. `fonts` is a plain list that any package may import. Every workspace extends the tsconfig of `@visora/config`.
 
 Dependencies point one way only, from top to bottom. `db` knows nothing about the packages above it (it uses `fonts` to accept only catalogue ids, and `design-doc` for the type of a stored design), and `ui` knows nothing about data. `api` and `agent` do not know each other: they meet in the database and the queue, so the web app never loads the AI SDK.
 

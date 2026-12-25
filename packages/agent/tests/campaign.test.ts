@@ -233,8 +233,8 @@ test("the agent is told which products have no usable photo", async () => {
   expect(run.steps[0]).toMatchObject({
     output: {
       products: [
-        { name: "Balado", priceIdr: 15_000, hasPhoto: false },
-        { name: "Pisang", priceIdr: null, hasPhoto: true },
+        { name: "Balado", priceIdr: 15_000, hasUsablePhoto: false },
+        { name: "Pisang", priceIdr: null, hasUsablePhoto: true },
       ],
     },
   });
