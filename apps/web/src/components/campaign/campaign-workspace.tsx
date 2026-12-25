@@ -16,7 +16,13 @@ const POLL_MS = 1500;
  * The page of one **Campaign**. It loads the campaign and follows the agent while it works; both
  * sides get the same data, so they can never disagree.
  */
-export function CampaignWorkspace({ campaignId }: { campaignId: string }) {
+export function CampaignWorkspace({
+  campaignId,
+  userName,
+}: {
+  campaignId: string;
+  userName: string;
+}) {
   const {
     data: campaign,
     error,
@@ -41,7 +47,7 @@ export function CampaignWorkspace({ campaignId }: { campaignId: string }) {
 
   return (
     <main className="flex flex-1 flex-col lg:h-[calc(100svh-2.75rem)] lg:flex-none lg:flex-row">
-      <AgentPanel campaign={campaign} />
+      <AgentPanel campaign={campaign} userName={userName} />
       <CampaignPlan campaign={campaign} />
     </main>
   );

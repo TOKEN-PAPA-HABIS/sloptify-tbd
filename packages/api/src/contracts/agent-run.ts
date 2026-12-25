@@ -27,3 +27,22 @@ export const agentRunProgressSchema = z.object({
   createdAt: z.date(),
 });
 export type AgentRunProgress = z.infer<typeof agentRunProgressSchema>;
+
+/** What a finished planning step found or made. */
+export const planStepResultSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("brand_kit"), version: z.int().positive() }),
+  z.object({ type: z.literal("products"), count: z.int().nonnegative() }),
+  z.object({
+    type: z.literal("plan"),
+    itemCount: z.int().positive(),
+    /** After a change request: one sentence from the agent about what it changed. */
+    reply: z.string().nullable(),
+  }),
+]);
+export type PlanStepResult = z.infer<typeof planStepResultSchema>;
+
+export const planStepSchema = agentStepSchema.extend({
+  /** Null while the step runs, when it failed, and for a tool that has nothing to show. */
+  result: planStepResultSchema.nullable(),
+});
+export type PlanStep = z.infer<typeof planStepSchema>;

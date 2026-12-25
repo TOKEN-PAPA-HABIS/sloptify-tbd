@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { z } from "zod";
 
 import { AgentIcon } from "@/components/agent-icon";
+import { isSubmitKey } from "@/lib/is-submit-key";
 import { orpc } from "@/utils/orpc";
 
 const FIELD = "goal";
@@ -103,10 +104,7 @@ export function GoalBox() {
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
                   onKeyDown={(event) => {
-                    // Enter also confirms a word in some keyboards; that must not start a campaign.
-                    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) {
-                      return;
-                    }
+                    if (!isSubmitKey(event)) return;
                     event.preventDefault();
                     if (!blocked && !starting) void form.handleSubmit();
                   }}

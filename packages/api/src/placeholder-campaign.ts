@@ -1,4 +1,4 @@
-import { type AgentRunProgress, planTools } from "./contracts/agent-run";
+import type { AgentRunProgress, PlanStep } from "./contracts/agent-run";
 import {
   type Campaign,
   MAX_PLAN_CHANGES,
@@ -107,65 +107,82 @@ const plan = (dated = true, planItems = items(dated)): Plan => ({
   items: planItems,
 });
 
-/** The status of each planning tool called so far, in order. */
-const steps: Record<AgentRunProgress["status"], AgentRunProgress["steps"][number]["status"][]> = {
-  queued: [],
-  running: ["ok", "ok", "running"],
-  paused: ["ok", "ok", "error"],
-  failed: ["ok", "ok", "error"],
-  waiting_approval: ["ok", "ok", "ok", "ok"],
-  done: ["ok", "ok", "ok", "ok"],
-};
+type Step = Pick<PlanStep, "tool" | "status" | "result">;
 
-function run(
+const done = (tool: Step["tool"], result: Step["result"] = null): Step => ({
+  tool,
+  status: "ok",
+  result,
+});
+const planned = (reply: string | null = null) => [
+  done("plan_campaign", { type: "plan", itemCount: 4, reply }),
+  done("request_approval"),
+];
+/** The agent made a mistake and corrects it. */
+const mistake: Step = { tool: "plan_campaign", status: "error", result: null };
+const read = [
+  done("get_brand_kit", { type: "brand_kit", version: 2 }),
+  done("get_products", { type: "products", count: products.length }),
+];
+
+/**
+ * The run and the change requests of a campaign. `story` tells what happened, oldest first: a step,
+ * or a note from the user. Everything is a second apart, so the times say the same.
+ */
+function progress(
   status: AgentRunProgress["status"],
+  story: (Step | string)[],
   error: AgentRunProgress["error"] = null,
-): AgentRunProgress {
-  return {
+) {
+  const startedAt = Date.now() - 60_000;
+  const timed = story.map((event, index) => ({
+    event,
+    createdAt: new Date(startedAt + (index + 1) * 1000),
+  }));
+  const steps = timed
+    .flatMap(({ event, createdAt }) => (typeof event === "string" ? [] : [{ ...event, createdAt }]))
+    .map((step, index) => ({ ...step, seq: index + 1, durationMs: 900 }));
+  const createdAt = new Date(startedAt);
+  const run: AgentRunProgress = {
     id: uuid(402),
     kind: "campaign",
     status,
     error,
-    steps: steps[status].map((stepStatus, index) => ({
-      seq: index + 1,
-      tool: planTools[index]!,
-      status: stepStatus,
-      durationMs: stepStatus === "running" ? null : 900,
-      createdAt: new Date(),
-    })),
-    createdAt: new Date(),
+    steps,
+    createdAt,
   };
+  const changeRequests = timed.flatMap(({ event, createdAt }) =>
+    typeof event === "string" ? [{ note: event, createdAt }] : [],
+  );
+  const changesLeft = MAX_PLAN_CHANGES - changeRequests.length;
+  return { run, steps, changeRequests, changesLeft, createdAt };
 }
 
-const note = (text: string) => ({ note: text, createdAt: new Date() });
+const EVENING = "Story-nya pindah ke malam aja, jam 19.00.";
 
 export function campaign(name: CampaignState): Campaign {
   const base = {
     id: CAMPAIGN_ID,
     goal: "Promo diskon 20% untuk semua kopi susu, 3 hari mulai akhir pekan",
     contentLanguage: "id" as const,
-    createdAt: new Date(),
-    changeRequests: [],
   };
-  const review = (proposed: Plan, changesLeft = MAX_PLAN_CHANGES) => ({
+  const review = (proposed: Plan) => ({
     ...base,
+    ...progress("waiting_approval", [...read, ...planned()]),
     state: "plan_review" as const,
-    run: run("waiting_approval"),
     plan: proposed,
     approvalId: PLAN_APPROVAL_ID,
-    changesLeft,
   });
 
   switch (name) {
     case "plan_making":
-      return { ...base, state: "planning", run: run("running"), plan: null };
+      return { ...base, ...progress("running", read), state: "planning", plan: null };
     case "plan_changing":
       return {
         ...base,
+        ...progress("running", [...read, ...planned(), EVENING, mistake]),
         state: "planning",
-        run: run("running"),
         plan: plan(),
-        changeRequests: [note("Story-nya pindah ke malam aja, jam 19.00.")],
       };
     case "plan_ready":
       return review(plan());
@@ -173,25 +190,49 @@ export function campaign(name: CampaignState): Campaign {
       return { ...review(plan(false)), goal: "Kenalkan kopi susu kami ke pelanggan baru" };
     case "plan_no_changes_left":
       return {
-        ...review(plan(), 0),
-        changeRequests: [note("Story-nya pindah ke malam."), note("Judulnya lebih pendek.")],
+        ...review(plan()),
+        ...progress("waiting_approval", [
+          ...read,
+          mistake,
+          ...planned(),
+          EVENING,
+          ...planned("“Menu andalan” saya pindahkan ke jam 19.00. Yang lain tetap."),
+          "Judulnya lebih pendek.",
+          mistake,
+          ...planned("Judul di keempat postingan sudah saya pendekkan. Jadwalnya tetap."),
+        ]),
       };
     case "plan_empty":
       return review(plan(true, []));
     case "plan_paused":
-      return { ...base, state: "paused", run: run("paused", "provider_quota"), plan: null };
+      return {
+        ...base,
+        ...progress("paused", read, "provider_quota"),
+        state: "paused",
+        plan: null,
+      };
     case "plan_failed":
-      return { ...base, state: "failed", run: run("failed", "unexpected"), plan: null };
+      return {
+        ...base,
+        ...progress("failed", [...read, mistake], "unexpected"),
+        state: "failed",
+        plan: null,
+      };
     case "plan_goal_declined":
       return {
         ...base,
+        ...progress("failed", [done("decline_goal")], "goal_declined"),
         goal: "Kerjakan PR matematika saya",
         state: "failed",
-        run: run("failed", "goal_declined"),
         plan: null,
       };
     case "plan_approved":
-      return { ...base, state: "plan_approved", run: run("done"), plan: plan() };
+      return {
+        ...base,
+        ...progress("done", [...read, ...planned()]),
+        state: "plan_approved",
+        plan: plan(),
+      };
   }
 }
 

@@ -174,12 +174,12 @@ export const catalog: { title: string; entries: CatalogEntry[] }[] = [
       {
         name: "message",
         title: "Message",
-        use: "One turn in the agent panel: the user at the end, the agent at the start with its star.",
+        use: "One turn in the agent panel: the user with their initials, the agent with its star.",
       },
       {
         name: "bubble",
         title: "Bubble",
-        use: "The text of a message. Use default for the user and muted for the agent.",
+        use: "The text of a message. Use muted for the user. What the agent says has no bubble.",
       },
       {
         name: "marker",
