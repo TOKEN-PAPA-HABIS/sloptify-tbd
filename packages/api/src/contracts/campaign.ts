@@ -5,7 +5,7 @@ import {
 } from "@visora/db/values/campaign";
 import { z } from "zod";
 
-import { agentRunProgressSchema } from "./agent-run";
+import { campaignRunProgressSchema } from "./agent-run";
 
 export * from "@visora/db/values/campaign";
 
@@ -59,7 +59,7 @@ const base = z.object({
   /** The notes the user sent the **Plan** back with, oldest first. */
   changeRequests: z.array(z.object({ note: z.string(), createdAt: z.date() })),
   /** The newest **Agent run**. */
-  run: agentRunProgressSchema,
+  run: campaignRunProgressSchema,
   /** Null until the agent has made one. It stays visible while the agent makes the next one. */
   plan: planSchema.nullable(),
 });

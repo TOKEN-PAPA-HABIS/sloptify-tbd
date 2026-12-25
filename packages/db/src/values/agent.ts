@@ -55,6 +55,15 @@ export const planTools = [
   "request_approval",
 ] as const;
 
+/** What the planning tools leave on their **Agent step**. The agent panel shows a part of it. */
+export const brandKitReadSchema = z.object({ version: z.int().positive() });
+export const productsReadSchema = z.object({ products: z.array(z.unknown()) });
+export const planSavedSchema = z.object({
+  items: z.int().positive(),
+  /** What the agent changed after a note, in its own words. */
+  reply: z.string().nullable(),
+});
+
 /** Every tool an Agent step can record. The tools that make the designs join when they are built. */
 export const agentTools = [
   ...brandKitTools,

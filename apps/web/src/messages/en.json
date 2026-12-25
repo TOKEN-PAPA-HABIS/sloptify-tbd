@@ -110,7 +110,60 @@
       "plan_approved": "Approved"
     },
     "agent": {
-      "title": "Visora agent"
+      "title": "Visora agent",
+      "conversation": "Conversation with the agent",
+      "latest": "Go to the latest message",
+      "you": "You",
+      "agent": "Agent",
+      "intro": "Sure, let me check your Brand Kit and product list first.",
+      "ready": "The plan is ready. Is there anything you want to change?",
+      "changed": "I changed the plan. Please check it again.",
+      "steps": {
+        "read": "Check the Brand Kit and products",
+        "brandKit": "{value, plural, =0 {Checked the Brand Kit} other {Checked Brand Kit v{value}}}",
+        "products": "{value, plural, =0 {No products in your list yet} one {Read # product} other {Read # products}}",
+        "plan": "{value, plural, =0 {Making the plan} one {Planned # post} other {Planned # posts}}",
+        "change": "{value, plural, =0 {Changing the plan} one {Changed the plan, now # post} other {Changed the plan, now # posts}}",
+        "correct": "Correcting the plan",
+        "approval": "Waiting for your approval",
+        "approved": "You approved the plan"
+      },
+      "stepStatus": {
+        "done": "Done",
+        "active": "In progress",
+        "waiting": "Not yet",
+        "corrected": "Corrected by the agent",
+        "paused": "Paused",
+        "failed": "Failed"
+      },
+      "reasons": {
+        "provider_quota": "AI credit has run out for now.",
+        "turn_limit": "The agent did not find a plan that fits.",
+        "unexpected": "Something went wrong on our side."
+      },
+      "paused": "Your request is saved. Continue in a little while; the agent goes on from its last step.",
+      "failed": "Your request is saved and your campaign quota is unchanged. Please try again.",
+      "declined": "I cannot work on this request. I make promotional content for your brand. For example: “20% off the whole menu, 3 days from Friday”.",
+      "resume": "Continue",
+      "retry": "Try again",
+      "actionFailed": "That did not work. Check your internet connection and try again.",
+      "limit": "You have used all {limit} campaigns of this month. You can make another one next month.",
+      "change": {
+        "label": "Changes to this plan",
+        "placeholder": "Write what to change in this plan…",
+        "left": "{left} of {limit} change requests left.",
+        "wait": "You can send a change when the plan is ready.",
+        "none": "You have used all change requests for this campaign."
+      },
+      "newGoal": {
+        "label": "Your new content request",
+        "placeholder": "What content do you want to make?",
+        "hint": "The agent makes a plan from your new request right away."
+      },
+      "composer": {
+        "send": "Send",
+        "tooShort": "Write at least 3 characters."
+      }
     },
     "plan": {
       "label": "Campaign plan",

@@ -60,6 +60,7 @@ const plan = (changes: object = {}) => ({
   period: null,
   discount: null,
   items: [item()],
+  reply: null,
   ...changes,
 });
 const proposes = (input: object) => uses(["plan_campaign", input], ["request_approval"]);
@@ -194,6 +195,12 @@ test("a goal without dates and products becomes a plan that waits for the approv
     "plan_campaign ok",
     "request_approval ok",
   ]);
+  // The agent panel shows these.
+  expect(run.steps.slice(0, 3)).toMatchObject([
+    { output: { version: 1 } },
+    { output: { products: [] } },
+    { output: { items: 2, reply: null } },
+  ]);
   expect(run).toMatchObject({ status: "waiting_approval", error: null });
   expect(run.approvals).toMatchObject([{ kind: "plan", campaignId, decision: "pending" }]);
   expect(await saved(campaignId)).toMatchObject({
@@ -318,6 +325,7 @@ test("after a note the model gets the plan as the seller left it", async () => {
   const changed = plan({
     discount: { percent: 10, goalSays: "diskon 10%" },
     items: [kept, item({ title: "Kedua", copy: { headline: "Diskon 10%, jadi Rp22.500" } })],
+    reply: "Diskon 10% sudah saya tambahkan di “Kedua”. Yang lain tetap.",
   });
   const again = await work(
     runId,
@@ -337,7 +345,9 @@ test("after a note the model gets the plan as the seller left it", async () => {
     "pending",
     "rejected",
   ]);
+  expect(again.run.steps.at(-2)!.output).toEqual({ items: 2, reply: changed.reply });
   const { assets, plan: summary } = await saved(campaignId);
+  expect(summary).not.toHaveProperty("reply");
   expect(summary!.discountPercent).toBe(10);
   expect(assets.map(({ copy }) => copy.headline)).toEqual([
     "Ngopi 18rb aja",

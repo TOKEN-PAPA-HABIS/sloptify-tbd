@@ -9,6 +9,12 @@ import { z } from "zod";
 
 import type { Context } from "../context";
 import {
+  type PlanStepResult,
+  brandKitReadSchema,
+  planSavedSchema,
+  productsReadSchema,
+} from "../contracts/agent-run";
+import {
   type Campaign,
   MAX_CAMPAIGNS_PER_MONTH,
   MAX_PLAN_CHANGES,
@@ -104,6 +110,27 @@ async function toPlan(context: Context, row: Row): Promise<Plan | null> {
   };
 }
 
+type StepRow = Row["agentRuns"][number]["steps"][number];
+
+function resultOf({ tool, status, output }: StepRow): PlanStepResult | null {
+  if (status !== "ok") return null;
+  switch (tool) {
+    case "get_brand_kit": {
+      const { data } = brandKitReadSchema.safeParse(output);
+      return data ? { type: "brand_kit", version: data.version } : null;
+    }
+    case "get_products": {
+      const { data } = productsReadSchema.safeParse(output);
+      return data ? { type: "products", count: data.products.length } : null;
+    }
+    case "plan_campaign": {
+      const { data } = planSavedSchema.safeParse(output);
+      return data ? { type: "plan", itemCount: data.items, reply: data.reply } : null;
+    }
+  }
+  return null;
+}
+
 async function toCampaign(context: Context, row: Row): Promise<Campaign> {
   const { id, goal, contentLanguage, createdAt } = row;
   const plan = await toPlan(context, row);
@@ -111,13 +138,17 @@ async function toCampaign(context: Context, row: Row): Promise<Campaign> {
   const changeRequests = row.planApprovals
     .filter((request) => request.decision === "rejected")
     .map(({ note, decidedAt }) => ({ note: note ?? "", createdAt: decidedAt! }));
-  const base = { id, goal, contentLanguage, createdAt, changeRequests, run: current.run, plan };
+  const run = {
+    ...current.run,
+    steps: current.run.steps.map((step) => ({ ...step, result: resultOf(step) })),
+  };
+  const base = { id, goal, contentLanguage, createdAt, changeRequests, run, plan };
 
   if (current.state === "plan_review" || current.state === "plan_approved") {
     if (!plan) throw new Error(`Campaign ${id} has an approval but no plan`);
     if (current.state === "plan_approved") return { ...base, state: current.state, plan };
     const changesLeft = Math.max(0, MAX_PLAN_CHANGES - row.replanCount);
-    return { ...base, ...current, plan, changesLeft };
+    return { ...base, state: current.state, approvalId: current.approvalId, plan, changesLeft };
   }
   return { ...base, state: current.state };
 }

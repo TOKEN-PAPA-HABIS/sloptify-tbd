@@ -1,5 +1,5 @@
 import type { Database } from "@visora/db";
-import { agentRun, approval } from "@visora/db/schema/agent";
+import { agentRun, agentStep, approval } from "@visora/db/schema/agent";
 import { brandKit, media, product } from "@visora/db/schema/brand";
 import { asset, campaign } from "@visora/db/schema/campaign";
 import { createTestDatabase } from "@visora/db/testing";
@@ -300,6 +300,38 @@ test("a plan goes back to the agent with a note, at most twice", async () => {
   expect(await client.campaign.get({ campaignId })).toMatchObject({ changesLeft: 0 });
   await expect(ask(third, "Sekali lagi")).rejects.toMatchObject({ code: "PLAN_CHANGE_LIMIT" });
   await client.approval.decide({ approvalId: third, decision: "approved" });
+});
+
+test("a finished step says what it found, and a failed one does not", async () => {
+  const { client, campaignId, runId } = await reviewing();
+  const step = (seq: number, tool: (typeof agentStep.$inferInsert)["tool"], output: unknown) => ({
+    runId,
+    seq,
+    tool,
+    output,
+    toolCallId: `call-${seq}`,
+    status: "ok" as const,
+  });
+  await db.insert(agentStep).values([
+    step(1, "get_brand_kit", { version: 2, tone: { tone: "Hangat" } }),
+    step(2, "get_products", { products: [{ name: "Es Kopi Susu" }, { name: "Es Kopi Pandan" }] }),
+    { ...step(3, "plan_campaign", { error: "The plan was not saved" }), status: "error" },
+    step(4, "plan_campaign", { items: 4, reply: "Story saya pindahkan ke malam." }),
+    step(5, "request_approval", null),
+    // Saved before the agent panel existed.
+    step(6, "get_brand_kit", { tone: { tone: "Hangat" } }),
+  ]);
+
+  const { run } = await client.campaign.get({ campaignId });
+  expect(run.steps.map(({ result }) => result)).toEqual([
+    { type: "brand_kit", version: 2 },
+    { type: "products", count: 2 },
+    null,
+    { type: "plan", itemCount: 4, reply: "Story saya pindahkan ke malam." },
+    null,
+    null,
+  ]);
+  expect(run.steps[2]).not.toHaveProperty("output");
 });
 
 test("nobody reaches another account's campaign", async () => {

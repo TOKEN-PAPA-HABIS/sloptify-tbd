@@ -5,6 +5,7 @@ import {
   planItemContentSchema,
   planSummarySchema,
 } from "@visora/db/values/campaign";
+import type { planSavedSchema } from "@visora/db/values/agent";
 import { formats } from "@visora/design-doc/formats";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -17,7 +18,7 @@ const instructions = `You are Visora's campaign planner. A small Indonesian sell
 
 Work in this order:
 1. Call get_brand_kit and get_products in the same turn.
-2. Call plan_campaign with the whole plan, and request_approval in the same turn. Write no message to the seller: they see the plan, not your text.
+2. Call plan_campaign with the whole plan, and request_approval in the same turn. Write no other message to the seller: they see the plan and \`reply\`, not your text.
 
 If a tool returns an error, correct your input and call it again, with request_approval.
 
@@ -57,7 +58,8 @@ When request_approval returns "rejected", the seller read the plan and wants som
 - Do what the note asks, in every item it concerns.
 - An item with "changedBySeller": true has the seller's own words. Copy its texts, caption, publish time, format and product exactly, unless the note asks to change them.
 - An item that is no longer there was removed by the seller. Leave it out.
-- Leave everything the note does not touch as it is.`;
+- Leave everything the note does not touch as it is.
+- Put one short sentence in \`reply\`, in \`sellerLanguage\`, as "I" to the seller: what you changed, by the title of the item, and that the rest is the same if it is. When you could not do a part of the note, say which part and why. Mention nothing that is not in the plan, and no ids or field names.`;
 
 const JAKARTA = "+07:00";
 /** Jakarta has no daylight saving time. */
@@ -102,6 +104,13 @@ const planInputSchema = planSummarySchema.omit({ discountPercent: true }).extend
     )
     .min(1)
     .max(MAX_PLAN_ITEMS),
+  reply: z
+    .string()
+    .trim()
+    .min(1)
+    .max(300)
+    .nullable()
+    .describe("After a change request: what you changed. Null for the first plan"),
 });
 type PlanInput = z.infer<typeof planInputSchema>;
 
@@ -276,7 +285,7 @@ export const campaignRun: RunDefinition = {
       inputSchema: z.object({}),
       async execute(_, context) {
         const { brandKit } = await findCampaign(context.db, context);
-        return { tone: brandKit.tone };
+        return { version: brandKit.version, tone: brandKit.tone };
       },
     }),
 
@@ -298,7 +307,7 @@ export const campaignRun: RunDefinition = {
       inputSchema: planInputSchema,
       async execute(input, context) {
         const { db, run } = context;
-        const { name, period, discount, items, ...summary } = input;
+        const { name, period, discount, items, reply, ...summary } = input;
         return db.transaction(async (tx) => {
           const id = run.campaignId!;
           await tx.select().from(campaign).where(eq(campaign.id, id)).for("update");
@@ -334,7 +343,7 @@ export const campaignRun: RunDefinition = {
               ),
             })),
           );
-          return { saved: true, items: items.length };
+          return { items: items.length, reply } satisfies z.infer<typeof planSavedSchema>;
         });
       },
     }),

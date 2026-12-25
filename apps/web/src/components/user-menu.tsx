@@ -1,6 +1,5 @@
 "use client";
 
-import { Avatar, AvatarFallback } from "@visora/ui/components/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,14 +16,7 @@ import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
 
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0))
-    .join("")
-    .toUpperCase();
-}
+import { UserAvatar } from "./user-avatar";
 
 export function UserMenu({ name, email }: { name: string; email: string }) {
   const t = useTranslations("account");
@@ -48,9 +40,7 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
         aria-label={t("menu")}
         className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <Avatar size="sm">
-          <AvatarFallback>{initials(name)}</AvatarFallback>
-        </Avatar>
+        <UserAvatar name={name} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-48">
         <DropdownMenuGroup>
