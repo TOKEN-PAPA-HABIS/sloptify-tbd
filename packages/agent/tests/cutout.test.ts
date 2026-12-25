@@ -5,6 +5,7 @@ import { createTestDatabase } from "@visora/db/testing";
 import type { StoredImage } from "@visora/imaging";
 import { createMemoryStorage } from "@visora/storage/memory";
 import { afterAll, beforeAll, expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
 
 import { createCutouts } from "../src/cutout";
 
@@ -47,20 +48,24 @@ async function newPhoto(answer: StoredImage | null = made) {
   const storage = createMemoryStorage();
   await storage.write(photo!.storageKey, new Uint8Array([1]), "image/jpeg");
   const asked: Uint8Array[] = [];
+  const during = { cutOut: async () => {} };
   const findCutout = createCutouts({
     db,
     storage,
     cutOut: async (bytes) => {
       asked.push(bytes);
+      await during.cutOut();
       return answer;
     },
   });
-  return { id: photo!.id, storage, asked, findCutout };
+  return { id: photo!.id, storage, asked, during, findCutout };
 }
 
 test("a photo is cut out once, and the result is kept with its own size", async () => {
   const { id, storage, asked, findCutout } = await newPhoto();
-  const first = await findCutout(id);
+  // Two designs of one product ask at the same time.
+  const [first, second] = await Promise.all([findCutout(id), findCutout(id)]);
+  expect(second).toEqual(first);
   expect(first).toMatchObject({ width: 300, height: 500 });
   expect(await storage.read(first!.storageKey)).toEqual(made.bytes);
 
@@ -75,9 +80,17 @@ test("a photo in which nothing stands out has no cut-out", async () => {
   expect(row!.cutoutKey).toBeNull();
 });
 
+test("a photo deleted in the meantime leaves no file behind", async () => {
+  const { id, storage, during, findCutout } = await newPhoto();
+  during.cutOut = async () => void (await db.delete(media).where(eq(media.id, id)));
+  await expect(findCutout(id)).rejects.toThrow("was deleted");
+  expect([...storage.files.keys()].filter((key) => key.includes("/cutout/"))).toEqual([]);
+});
+
 test("a lost file or an unknown photo is an error, not a photo without a product", async () => {
   const { id, storage, findCutout } = await newPhoto();
   storage.files.clear();
+  // One failure does not block the next photo.
   await expect(findCutout(id)).rejects.toThrow("is gone");
   await expect(findCutout(crypto.randomUUID())).rejects.toThrow("no such product photo");
 });

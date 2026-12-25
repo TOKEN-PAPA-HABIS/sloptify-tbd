@@ -3,6 +3,7 @@ import sharp from "sharp";
 
 import type { StoredImage } from "./index";
 import { cutoutModel } from "./cutout-model";
+import { type Pixels, readPixels } from "./pixels";
 
 /** The model looks at a square of this size. */
 const MODEL_PX = 1024;
@@ -24,35 +25,18 @@ const EDGE_PX = 6;
 /** A product covers at least this part of a photo; less is only noise. */
 const MIN_SHARE = 0.005;
 
-type Size = { width: number; height: number };
-
-let last: Promise<unknown> = Promise.resolve();
-
 /**
  * Cuts the product out of a photo and removes the empty space around it. The product's own pixels
  * stay as they are. Null when nothing in the photo stands out.
  *
- * For the worker only: it loads a native module and takes about 1 GB of memory while it runs, so the
- * photos of one process are cut out one by one (ADR 0012).
+ * For the worker only: it loads a native module and takes almost 1 GB of memory while it runs, so
+ * never cut out two photos at the same time (ADR 0012).
  */
-export function cutOut(photo: Uint8Array): Promise<StoredImage | null> {
-  const result = last.then(() => cutOutNow(photo));
-  last = result.catch(() => undefined);
-  return result;
-}
-
-async function cutOutNow(photo: Uint8Array): Promise<StoredImage | null> {
-  const { data: pixels, info } = await sharp(photo)
-    .autoOrient()
-    .resize({ width: MAX_PX, height: MAX_PX, fit: "inside", withoutEnlargement: true })
-    .toColourspace("srgb")
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const { width, height } = info;
-
-  const mask = await findProduct(pixels, { width, height });
-  const box = boxAround(mask, { width, height });
+export async function cutOut(photo: Uint8Array): Promise<StoredImage | null> {
+  const pixels = await readPixels(photo, MAX_PX);
+  const { data, width } = pixels;
+  const mask = await makeMask(pixels);
+  const box = boxAround(mask, pixels);
   if (!box) return null;
 
   // Joined here and not with sharp's `joinChannel`: sharp would crop the photo before it adds the mask.
@@ -61,15 +45,16 @@ async function cutOutNow(photo: Uint8Array): Promise<StoredImage | null> {
     for (let x = 0; x < box.width; x++) {
       const from = (box.top + y) * width + box.left + x;
       const to = (y * box.width + x) * 4;
-      pixels.copy(cutout, to, from * 3, from * 3 + 3);
-      cutout[to + 3] = mask[from]!;
+      cutout.set(data.subarray(from * 4, from * 4 + 3), to);
+      // What was transparent in the photo stays transparent.
+      cutout[to + 3] = Math.min(mask[from]!, data[from * 4 + 3]!);
     }
   }
-  const data = await sharp(cutout, { raw: { width: box.width, height: box.height, channels: 4 } })
-    .webp({ quality: 92, alphaQuality: 100 })
+  const bytes = await sharp(cutout, { raw: { width: box.width, height: box.height, channels: 4 } })
+    .webp({ quality: 95, alphaQuality: 100, smartSubsample: true })
     .toBuffer();
   return {
-    bytes: new Uint8Array(data),
+    bytes: new Uint8Array(bytes),
     mime: "image/webp",
     extension: "webp",
     width: box.width,
@@ -78,8 +63,10 @@ async function cutOutNow(photo: Uint8Array): Promise<StoredImage | null> {
 }
 
 /** One byte per pixel: 0 for the surroundings, 255 for the product. */
-async function findProduct(pixels: Buffer, { width, height }: Size) {
-  const square = await sharp(pixels, { raw: { width, height, channels: 3 } })
+async function makeMask({ data, width, height }: Pixels) {
+  const square = await sharp(data, { raw: { width, height, channels: 4 } })
+    // The model sees no transparency. On grey, both a black and a white product stand out.
+    .flatten({ background: "#808080" })
     .resize(MODEL_PX, MODEL_PX, { fit: "fill" })
     .raw()
     .toBuffer();
@@ -165,7 +152,7 @@ function neighbours(pixel: number) {
   return found;
 }
 
-function boxAround(mask: Buffer, { width, height }: Size) {
+function boxAround(mask: Buffer, { width, height }: Pixels) {
   let [left, top, right, bottom, covered] = [width, height, -1, -1, 0];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {

@@ -1,6 +1,7 @@
 import sharp from "sharp";
 
 import type { StoredImage } from "./index";
+import { type Pixels, readPixels } from "./pixels";
 
 export type Background = "dark" | "light";
 
@@ -33,24 +34,11 @@ const linear = Float64Array.from({ length: 256 }, (_, value) => {
   return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
 });
 
-type Pixels = { data: Uint8Array; width: number; height: number };
-
 /** CIE lightness of the pixel at `i`, 0 to 100. Equal steps look equally large. */
 function lightnessAt(data: Uint8Array, i: number): number {
   const y =
     0.2126 * linear[data[i]!]! + 0.7152 * linear[data[i + 1]!]! + 0.0722 * linear[data[i + 2]!]!;
   return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y;
-}
-
-async function readPixels(bytes: Uint8Array, maxPx: number): Promise<Pixels> {
-  const { data, info } = await sharp(bytes)
-    .autoOrient()
-    .resize({ width: maxPx, height: maxPx, fit: "inside", withoutEnlargement: true })
-    .toColourspace("srgb")
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  return { data, width: info.width, height: info.height };
 }
 
 /**

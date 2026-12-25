@@ -2,7 +2,7 @@ import type { Database } from "@visora/db";
 import { media } from "@visora/db/schema/brand";
 import type { StoredImage } from "@visora/imaging";
 import type { Storage } from "@visora/storage";
-import { and, eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 type CutoutDeps = {
   db: Database;
@@ -15,10 +15,13 @@ export type Cutout = { storageKey: string; width: number; height: number };
 
 /**
  * Finds the cut-out of a product photo, and makes it the first time. Null when nothing in the photo
- * stands out; the photo is then shown whole.
+ * stands out. Create it once per process: it cuts out one photo at a time, for the memory that takes.
  */
 export function createCutouts({ db, storage, cutOut }: CutoutDeps) {
-  return async function findCutout(mediaId: string): Promise<Cutout | null> {
+  const making = new Map<string, Promise<Cutout | null>>();
+  let last: Promise<unknown> = Promise.resolve();
+
+  async function make(mediaId: string): Promise<Cutout | null> {
     const photo = await db.query.media.findFirst({
       where: { id: mediaId, kind: "product_photo" },
     });
@@ -31,15 +34,28 @@ export function createCutouts({ db, storage, cutOut }: CutoutDeps) {
     const made = await cutOut(bytes);
     if (!made) return null;
 
-    // The same photo gives the same cut-out, so two runs at once may both write it.
     const storageKey = `brands/${photo.brandId}/cutout/${mediaId}.${made.extension}`;
     const { width, height } = made;
     await storage.write(storageKey, made.bytes, made.mime);
-    await db
+    const updated = await db
       .update(media)
       .set({ cutoutKey: storageKey, cutoutWidth: width, cutoutHeight: height })
-      .where(and(eq(media.id, mediaId), isNull(media.cutoutKey)));
+      .where(eq(media.id, mediaId))
+      .returning({ id: media.id });
+    if (updated.length === 0) {
+      await storage.delete(storageKey);
+      throw new Error("The product photo was deleted");
+    }
     return { storageKey, width, height };
+  }
+
+  return function findCutout(mediaId: string): Promise<Cutout | null> {
+    const busy = making.get(mediaId);
+    if (busy) return busy;
+    const result = last.then(() => make(mediaId)).finally(() => making.delete(mediaId));
+    making.set(mediaId, result);
+    last = result.catch(() => undefined);
+    return result;
   };
 }
 

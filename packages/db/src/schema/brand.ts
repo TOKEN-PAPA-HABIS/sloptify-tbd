@@ -52,7 +52,7 @@ export const media = pgTable(
       .references(() => brand.id, { onDelete: "cascade" }),
     kind: mediaKind("kind").notNull(),
     storageKey: text("storage_key").notNull(),
-    // The product without its surroundings, made by the worker the first time a design needs it.
+    // The product without its surroundings, made by the worker.
     cutoutKey: text("cutout_key"),
     cutoutWidth: integer("cutout_width"),
     cutoutHeight: integer("cutout_height"),

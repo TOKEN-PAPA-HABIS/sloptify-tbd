@@ -98,7 +98,7 @@ web:    approval.decide or agentRun.resume queues the next job
 
 **Backgrounds** (`packages/agent/src/background.ts`): `createBackgrounds({ db, storage, provider })` turns a scene and the brand palette into a picture. It adds the colours and the rule against text to the prompt itself, and never pays twice for the same request. `createImageProvider(env)` chooses between `stub` and `cloudflare` (ADR 0004). Providers may round the size to a multiple of 16, so a **Layout** scales the picture to cover its box. No run uses it yet: the `generate_background` tool comes with the designs.
 
-**Cut-outs** (`packages/agent/src/cutout.ts`): `createCutouts({ db, storage, cutOut })` finds the cut-out of a product photo, and makes it the first time a design needs it. The model file is not in git: `bun run dev` and `bun run test` download it once to `packages/imaging/models`, and the worker image gets it while it is built. No run uses it yet either.
+**Cut-outs** (`packages/agent/src/cutout.ts`): `createCutouts({ db, storage, cutOut })` finds the cut-out of a product photo, or makes it. It cuts out one photo at a time, so create it once per process. The model file is not in git: `bun run dev` and `bun run test` download it once to `packages/imaging/models`, and the worker image gets it while it is built. No run uses it yet either.
 
 To add a kind of run, write a `RunDefinition` (instructions, first messages, tools, what its **Approval** is about, `maxTurns`) and pass it to `createAgent` in `apps/worker/src/index.ts`. Test it with a scripted `MockLanguageModelV4`, as `packages/agent/tests/loop.test.ts` does; tests never call a real model.
 
