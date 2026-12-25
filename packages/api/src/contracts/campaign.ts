@@ -5,7 +5,7 @@ import {
 } from "@visora/db/values/campaign";
 import { z } from "zod";
 
-import { campaignRunProgressSchema } from "./agent-run";
+import { agentRunErrorSchema, agentRunProgressSchema, planStepSchema } from "./agent-run";
 
 export * from "@visora/db/values/campaign";
 
@@ -59,7 +59,13 @@ const base = z.object({
   /** The notes the user sent the **Plan** back with, oldest first. */
   changeRequests: z.array(z.object({ note: z.string(), createdAt: z.date() })),
   /** The newest **Agent run**. */
-  run: campaignRunProgressSchema,
+  run: agentRunProgressSchema,
+  /**
+   * What the agent did, oldest first: every step of the newest run, and those of earlier runs up to
+   * the last **Plan** the user saw. What came after it failed and was done again.
+   */
+  steps: z.array(planStepSchema),
+  changesLeft: z.int().min(0).max(MAX_PLAN_CHANGES),
   /** Null until the agent has made one. It stays visible while the agent makes the next one. */
   plan: planSchema.nullable(),
 });
@@ -80,7 +86,6 @@ export const campaignSchema = z.discriminatedUnion("state", [
     state: z.literal("plan_review"),
     plan: planSchema,
     approvalId: z.uuid(),
-    changesLeft: z.int().min(0).max(MAX_PLAN_CHANGES),
   }),
   base.extend({ state: z.literal("plan_approved"), plan: planSchema }),
 ]);
@@ -95,6 +100,8 @@ export const campaignListSchema = z.object({
       /** Null until there is a plan. */
       name: z.string().nullable(),
       state: z.enum(campaignSchema.options.map((option) => option.shape.state.value)),
+      /** Why the newest run is paused or failed. */
+      error: agentRunErrorSchema.nullable(),
       itemCount: z.int().nonnegative(),
       period: planSchema.shape.period,
       updatedAt: z.date(),

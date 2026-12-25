@@ -59,7 +59,7 @@ export const planTools = [
 export const brandKitReadSchema = z.object({ version: z.int().positive() });
 export const productsReadSchema = z.object({ products: z.array(z.unknown()) });
 export const planSavedSchema = z.object({
-  items: z.int().positive(),
+  itemCount: z.int().positive(),
   /** What the agent changed after a note, in its own words. */
   reply: z.string().nullable(),
 });

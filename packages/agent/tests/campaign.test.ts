@@ -199,7 +199,7 @@ test("a goal without dates and products becomes a plan that waits for the approv
   expect(run.steps.slice(0, 3)).toMatchObject([
     { output: { version: 1 } },
     { output: { products: [] } },
-    { output: { items: 2, reply: null } },
+    { output: { itemCount: 2, reply: null } },
   ]);
   expect(run).toMatchObject({ status: "waiting_approval", error: null });
   expect(run.approvals).toMatchObject([{ kind: "plan", campaignId, decision: "pending" }]);
@@ -345,7 +345,7 @@ test("after a note the model gets the plan as the seller left it", async () => {
     "pending",
     "rejected",
   ]);
-  expect(again.run.steps.at(-2)!.output).toEqual({ items: 2, reply: changed.reply });
+  expect(again.run.steps.at(-2)!.output).toEqual({ itemCount: 2, reply: changed.reply });
   const { assets, plan: summary } = await saved(campaignId);
   expect(summary).not.toHaveProperty("reply");
   expect(summary!.discountPercent).toBe(10);
@@ -359,7 +359,13 @@ test("after a note the model gets the plan as the seller left it", async () => {
   await decide(runId, "rejected", "diskonnya 20% saja");
   const last = await work(
     runId,
-    proposes(plan({ discount: { percent: 20, goalSays: "20% saja" }, items: [kept] })),
+    proposes(
+      plan({
+        discount: { percent: 20, goalSays: "20% saja" },
+        items: [kept],
+        reply: "Diskonnya sekarang 20%.",
+      }),
+    ),
   );
   expect(last.heard(0).match(/"changedBySeller":true/g)).toHaveLength(1);
   expect(last.steps.at(-1)).toBe("request_approval ok");
@@ -378,9 +384,13 @@ test("a price from the old discount does not survive a new one", async () => {
   const { heard } = await work(
     runId,
     proposes(plan({ discount, items: cheap })),
-    proposes(plan({ discount })),
+    proposes(plan({ discount, reply: "Harganya jadi Rp15.000." })),
+    proposes(plan({ discount, reply: "Harganya jadi Rp22.500." })),
   );
   expect(heard(1)).toContain("Rp20.000 is not a known amount");
+  // The seller also hears what changed, and that has to be true as well.
+  expect(heard(1)).toContain("reply: the seller asked for a change");
+  expect(heard(2)).toContain("reply: Rp15.000 is not a known amount");
 });
 
 test("a goal that does not fit ends the run without a plan", async () => {
@@ -401,7 +411,7 @@ test("a new run after a failure continues with the plan and the notes there are"
   const { heard, run } = await work(
     await queueRun(brandId, campaignId),
     uses(["decline_goal", { reason: "Not funny" }]),
-    proposes(plan()),
+    proposes(plan({ reply: "Semua judul saya buat lebih lucu." })),
   );
   expect(heard(0)).toContain("Rencana pertama");
   expect(heard(0)).toContain("Lebih lucu");

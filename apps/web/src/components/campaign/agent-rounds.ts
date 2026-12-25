@@ -1,3 +1,4 @@
+import type { PlanStep } from "@visora/api/contracts/agent-run";
 import type { Campaign } from "@visora/api/contracts/campaign";
 
 /** `corrected`: the agent made a mistake here and solved it alone, so it is no error to the user. */
@@ -21,10 +22,8 @@ export type Round = {
   answer: { reply: string | null } | null;
 };
 
-type Step = Campaign["run"]["steps"][number];
-
-function toLine({ seq, tool, status, result }: Step, first: boolean): Line | null {
-  const key = String(seq);
+function toLine({ tool, status, result, createdAt }: PlanStep, first: boolean): Line | null {
+  const key = `${tool} ${createdAt.getTime()}`;
   if (status === "error") {
     // The other tools have nothing to correct that the user would understand.
     return tool === "plan_campaign" ? { key, status: "corrected", text: "correct" } : null;
@@ -59,7 +58,7 @@ function toLine({ seq, tool, status, result }: Step, first: boolean): Line | nul
 }
 
 /** The lines of one request. Several mistakes in a row show as one. */
-function toLines(steps: Step[], first: boolean) {
+function toLines(steps: PlanStep[], first: boolean) {
   const lines: Line[] = [];
   for (const step of steps) {
     const line = toLine(step, first);
@@ -98,19 +97,19 @@ function withEnding({ state, run }: Campaign, { lines, answer }: Round, first: b
  * step belongs to the last request before it.
  */
 export function toRounds(campaign: Campaign): Round[] {
-  const { goal, changeRequests, run } = campaign;
+  const { goal, changeRequests } = campaign;
   const requests = [
     { text: goal, from: 0 },
     ...changeRequests.map(({ note, createdAt }) => ({ text: note, from: createdAt.getTime() })),
   ];
   return requests.map(({ text, from }, index) => {
     const until = requests[index + 1]?.from ?? Infinity;
-    const steps = run.steps.filter(({ createdAt }) => {
+    const steps = campaign.steps.filter(({ createdAt }) => {
       const time = createdAt.getTime();
       return time >= from && time < until;
     });
     const first = index === 0;
-    const latest = (tool: Step["tool"]) =>
+    const latest = (tool: PlanStep["tool"]) =>
       steps.findLast((step) => step.tool === tool && step.status === "ok");
     const result = latest("plan_campaign")?.result;
     const round: Round = {

@@ -107,7 +107,8 @@
       "paused": "Paused",
       "failed": "Failed",
       "plan_review": "Plan ready",
-      "plan_approved": "Approved"
+      "plan_approved": "Approved",
+      "declined": "Needs another request"
     },
     "agent": {
       "title": "Visora agent",
@@ -141,13 +142,12 @@
         "turn_limit": "The agent did not find a plan that fits.",
         "unexpected": "Something went wrong on our side."
       },
-      "paused": "Your request is saved. Continue in a little while; the agent goes on from its last step.",
-      "failed": "Your request is saved and your campaign quota is unchanged. Please try again.",
+      "paused": "Your request is saved. Click Continue in a little while, and I go on from my last step.",
+      "failed": "Your request is saved. Please try again.",
       "declined": "I cannot work on this request. I make promotional content for your brand. For example: “20% off the whole menu, 3 days from Friday”.",
       "resume": "Continue",
       "retry": "Try again",
       "actionFailed": "That did not work. Check your internet connection and try again.",
-      "limit": "You have used all {limit} campaigns of this month. You can make another one next month.",
       "change": {
         "label": "Changes to this plan",
         "placeholder": "Write what to change in this plan…",
@@ -162,8 +162,9 @@
       },
       "composer": {
         "send": "Send",
-        "tooShort": "Write at least 3 characters."
-      }
+        "tooShort": "Write at least {min} characters."
+      },
+      "stale": "This campaign has just changed. Check it first, then try again if you still need to."
     },
     "plan": {
       "label": "Campaign plan",

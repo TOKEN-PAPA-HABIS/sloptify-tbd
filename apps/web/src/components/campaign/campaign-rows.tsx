@@ -47,14 +47,14 @@ export function CampaignRows() {
   }
   return (
     <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-      {data.campaigns.map(({ id, name, goal, state }) => (
+      {data.campaigns.map(({ id, name, goal, state, error }) => (
         <li key={id}>
           <Link
             href={`/campaigns/${id}`}
             className="flex h-8 items-center gap-3 px-3.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
             <span className="min-w-0 flex-1 truncate font-medium">{name ?? goal}</span>
-            <CampaignStatus state={state} />
+            <CampaignStatus state={state} error={error} />
           </Link>
         </li>
       ))}

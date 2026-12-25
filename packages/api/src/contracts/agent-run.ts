@@ -41,12 +41,8 @@ export const planStepResultSchema = z.discriminatedUnion("type", [
 ]);
 export type PlanStepResult = z.infer<typeof planStepResultSchema>;
 
-export const campaignRunProgressSchema = agentRunProgressSchema.extend({
-  steps: z.array(
-    agentStepSchema.extend({
-      /** Null while the step runs, when it failed, and for a tool that has nothing to show. */
-      result: planStepResultSchema.nullable(),
-    }),
-  ),
+export const planStepSchema = agentStepSchema.extend({
+  /** Null while the step runs, when it failed, and for a tool that has nothing to show. */
+  result: planStepResultSchema.nullable(),
 });
-export type CampaignRunProgress = z.infer<typeof campaignRunProgressSchema>;
+export type PlanStep = z.infer<typeof planStepSchema>;

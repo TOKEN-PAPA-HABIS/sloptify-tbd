@@ -38,7 +38,7 @@ Our names are shadcn's, and two of them collide with Figma's. **Figma `text/mute
 | `success/*`, `warning/*`, `danger/*`, …     | `bg-success`, `border-success-border`, `text-success-foreground`, … | A status; `bg-success-solid` for dots and bars         |
 
 - `danger` is a **status** (a failed check). `destructive` is an **action** that deletes something.
-- `bg-agent-gradient` and `AgentIcon` (the star) appear only on what the agent is or does. `bg-brand-gradient` appears only on the brand panel, the one place for `text-white`.
+- `bg-agent-gradient` and `AgentIcon` (the star) appear only on what the agent is or does. `bg-brand-gradient` appears only on the brand panel. `text-white` is only for text and icons on these two gradients.
 - Brand kit colours are user data. Pass them through `style`, never as a token.
 
 ### Type, radius, size and shadow

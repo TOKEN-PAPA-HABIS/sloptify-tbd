@@ -107,7 +107,8 @@
       "paused": "Dijeda",
       "failed": "Gagal",
       "plan_review": "Rencana siap",
-      "plan_approved": "Disetujui"
+      "plan_approved": "Disetujui",
+      "declined": "Perlu permintaan lain"
     },
     "agent": {
       "title": "Agen Visora",
@@ -126,7 +127,7 @@
         "change": "{value, plural, =0 {Mengubah rencana} other {Mengubah rencana, sekarang {value} postingan}}",
         "correct": "Memperbaiki rencana",
         "approval": "Menunggu persetujuan Anda",
-        "approved": "Rencana Anda setujui"
+        "approved": "Anda menyetujui rencana"
       },
       "stepStatus": {
         "done": "Selesai",
@@ -141,13 +142,12 @@
         "turn_limit": "Agen belum menemukan rencana yang pas.",
         "unexpected": "Ada gangguan di sistem kami."
       },
-      "paused": "Permintaan Anda tersimpan. Lanjutkan beberapa saat lagi; agen meneruskan dari langkah terakhir.",
-      "failed": "Permintaan Anda tersimpan dan jatah kampanye tidak berkurang. Coba lagi, ya.",
+      "paused": "Permintaan Anda tersimpan. Klik Lanjutkan beberapa saat lagi, dan saya teruskan dari langkah terakhir.",
+      "failed": "Permintaan Anda tersimpan. Coba lagi, ya.",
       "declined": "Permintaan ini belum bisa saya kerjakan. Saya membuat konten promosi untuk brand Anda. Contoh: “Diskon 20% semua menu, 3 hari mulai Jumat”.",
       "resume": "Lanjutkan",
       "retry": "Coba lagi",
       "actionFailed": "Belum berhasil. Periksa koneksi internet, lalu coba lagi.",
-      "limit": "Jatah {limit} kampanye bulan ini sudah terpakai. Anda bisa membuat kampanye lagi bulan depan.",
       "change": {
         "label": "Perubahan untuk rencana ini",
         "placeholder": "Tulis perubahan untuk rencana ini…",
@@ -162,8 +162,9 @@
       },
       "composer": {
         "send": "Kirim",
-        "tooShort": "Tulis dulu, minimal 3 huruf."
-      }
+        "tooShort": "Tulis dulu, minimal {min} karakter."
+      },
+      "stale": "Kampanye ini baru saja berubah. Periksa dulu, lalu coba lagi bila masih perlu."
     },
     "plan": {
       "label": "Rencana kampanye",

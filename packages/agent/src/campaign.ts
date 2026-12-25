@@ -228,6 +228,10 @@ function findProblems(input: PlanInput, current: Campaign): string[] {
 
   const all = [...products.values()];
   checkNumbers("name and summary", [input.name, input.keyMessage, input.cta].join("\n"), all);
+  checkNumbers("reply", input.reply ?? "", all);
+  if (!input.reply && notesOf(current).length > 0) {
+    problems.push("reply: the seller asked for a change. Say what you changed");
+  }
   for (const [index, item] of items.entries()) {
     const where = `items[${index}]`;
     const featured = item.productId ? products.get(item.productId) : undefined;
@@ -343,7 +347,7 @@ export const campaignRun: RunDefinition = {
               ),
             })),
           );
-          return { items: items.length, reply } satisfies z.infer<typeof planSavedSchema>;
+          return { itemCount: items.length, reply } satisfies z.infer<typeof planSavedSchema>;
         });
       },
     }),

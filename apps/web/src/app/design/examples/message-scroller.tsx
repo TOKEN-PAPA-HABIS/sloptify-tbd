@@ -30,9 +30,9 @@ export default function MessageScrollerExample() {
 
                 return (
                   <MessageScrollerItem key={text} messageId={text} scrollAnchor={fromUser}>
-                    <Message align={fromUser ? "end" : "start"}>
+                    <Message>
                       <MessageContent>
-                        <Bubble variant={fromUser ? "default" : "muted"}>
+                        <Bubble variant={fromUser ? "muted" : "ghost"}>
                           <BubbleContent>{text}</BubbleContent>
                         </Bubble>
                       </MessageContent>

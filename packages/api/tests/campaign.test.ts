@@ -316,14 +316,14 @@ test("a finished step says what it found, and a failed one does not", async () =
     step(1, "get_brand_kit", { version: 2, tone: { tone: "Hangat" } }),
     step(2, "get_products", { products: [{ name: "Es Kopi Susu" }, { name: "Es Kopi Pandan" }] }),
     { ...step(3, "plan_campaign", { error: "The plan was not saved" }), status: "error" },
-    step(4, "plan_campaign", { items: 4, reply: "Story saya pindahkan ke malam." }),
+    step(4, "plan_campaign", { itemCount: 4, reply: "Story saya pindahkan ke malam." }),
     step(5, "request_approval", null),
     // Saved before the agent panel existed.
     step(6, "get_brand_kit", { tone: { tone: "Hangat" } }),
   ]);
 
-  const { run } = await client.campaign.get({ campaignId });
-  expect(run.steps.map(({ result }) => result)).toEqual([
+  const { steps } = await client.campaign.get({ campaignId });
+  expect(steps.map(({ result }) => result)).toEqual([
     { type: "brand_kit", version: 2 },
     { type: "products", count: 2 },
     null,
@@ -331,7 +331,41 @@ test("a finished step says what it found, and a failed one does not", async () =
     null,
     null,
   ]);
-  expect(run.steps[2]).not.toHaveProperty("output");
+  expect(steps[2]).not.toHaveProperty("output");
+});
+
+test("after a retry the steps up to the last plan the user saw are still there", async () => {
+  const { client, campaignId, approvalId, runId } = await reviewing();
+  const tools = async (id: string, ...names: (typeof agentStep.$inferInsert)["tool"][]) => {
+    for (const [index, tool] of names.entries()) {
+      const seq = (await db.$count(agentStep, eq(agentStep.runId, id))) + 1;
+      await db
+        .insert(agentStep)
+        .values({ runId: id, seq, tool, toolCallId: `call-${index}`, status: "ok" });
+    }
+  };
+  await tools(runId, "get_products", "plan_campaign", "request_approval");
+  await client.approval.decide({ approvalId, decision: "rejected", note: "Lebih lucu" });
+  // The next plan was saved, but the run failed before the user saw it.
+  await tools(runId, "plan_campaign");
+  await db
+    .update(agentRun)
+    .set({ status: "failed", error: "unexpected" })
+    .where(eq(agentRun.id, runId));
+  expect(await client.campaign.get({ campaignId })).toMatchObject({ changesLeft: 1 });
+  expect((await client.campaign.list()).campaigns).toMatchObject([{ error: "unexpected" }]);
+
+  await client.campaign.retry({ campaignId });
+  const retried = await client.campaign.get({ campaignId });
+  expect(retried.run.steps).toEqual([]);
+  await tools(retried.run.id, "get_brand_kit");
+  const { steps } = await client.campaign.get({ campaignId });
+  expect(steps.map(({ tool }) => tool)).toEqual([
+    "get_products",
+    "plan_campaign",
+    "request_approval",
+    "get_brand_kit",
+  ]);
 });
 
 test("nobody reaches another account's campaign", async () => {

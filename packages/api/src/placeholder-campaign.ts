@@ -1,4 +1,4 @@
-import type { CampaignRunProgress } from "./contracts/agent-run";
+import type { AgentRunProgress, PlanStep } from "./contracts/agent-run";
 import {
   type Campaign,
   MAX_PLAN_CHANGES,
@@ -107,10 +107,9 @@ const plan = (dated = true, planItems = items(dated)): Plan => ({
   items: planItems,
 });
 
-type Step = CampaignRunProgress["steps"][number];
-type PlanStep = Pick<Step, "tool" | "status" | "result">;
+type Step = Pick<PlanStep, "tool" | "status" | "result">;
 
-const done = (tool: Step["tool"], result: Step["result"] = null): PlanStep => ({
+const done = (tool: Step["tool"], result: Step["result"] = null): Step => ({
   tool,
   status: "ok",
   result,
@@ -120,7 +119,7 @@ const planned = (reply: string | null = null) => [
   done("request_approval"),
 ];
 /** The agent made a mistake and corrects it. */
-const mistake: PlanStep = { tool: "plan_campaign", status: "error", result: null };
+const mistake: Step = { tool: "plan_campaign", status: "error", result: null };
 const read = [
   done("get_brand_kit", { type: "brand_kit", version: 2 }),
   done("get_products", { type: "products", count: products.length }),
@@ -131,31 +130,32 @@ const read = [
  * or a note from the user. Everything is a second apart, so the times say the same.
  */
 function progress(
-  status: CampaignRunProgress["status"],
-  story: (PlanStep | string)[],
-  error: CampaignRunProgress["error"] = null,
+  status: AgentRunProgress["status"],
+  story: (Step | string)[],
+  error: AgentRunProgress["error"] = null,
 ) {
   const startedAt = Date.now() - 60_000;
   const timed = story.map((event, index) => ({
     event,
     createdAt: new Date(startedAt + (index + 1) * 1000),
   }));
-  const steps = timed.flatMap(({ event, createdAt }) =>
-    typeof event === "string" ? [] : [{ ...event, createdAt, durationMs: 900 }],
-  );
+  const steps = timed
+    .flatMap(({ event, createdAt }) => (typeof event === "string" ? [] : [{ ...event, createdAt }]))
+    .map((step, index) => ({ ...step, seq: index + 1, durationMs: 900 }));
   const createdAt = new Date(startedAt);
-  const run: CampaignRunProgress = {
+  const run: AgentRunProgress = {
     id: uuid(402),
     kind: "campaign",
     status,
     error,
-    steps: steps.map((step, index) => ({ ...step, seq: index + 1 })),
+    steps,
     createdAt,
   };
   const changeRequests = timed.flatMap(({ event, createdAt }) =>
     typeof event === "string" ? [{ note: event, createdAt }] : [],
   );
-  return { run, changeRequests, createdAt };
+  const changesLeft = MAX_PLAN_CHANGES - changeRequests.length;
+  return { run, steps, changeRequests, changesLeft, createdAt };
 }
 
 const EVENING = "Story-nya pindah ke malam aja, jam 19.00.";
@@ -172,7 +172,6 @@ export function campaign(name: CampaignState): Campaign {
     state: "plan_review" as const,
     plan: proposed,
     approvalId: PLAN_APPROVAL_ID,
-    changesLeft: MAX_PLAN_CHANGES,
   });
 
   switch (name) {
@@ -202,7 +201,6 @@ export function campaign(name: CampaignState): Campaign {
           mistake,
           ...planned("Judul di keempat postingan sudah saya pendekkan. Jadwalnya tetap."),
         ]),
-        changesLeft: 0,
       };
     case "plan_empty":
       return review(plan(true, []));

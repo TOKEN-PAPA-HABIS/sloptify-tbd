@@ -1,6 +1,7 @@
 "use client";
 
 import { revalidateLogic, useForm } from "@tanstack/react-form";
+import { Alert, AlertTitle } from "@visora/ui/components/alert";
 import { FieldError } from "@visora/ui/components/field";
 import {
   InputGroup,
@@ -8,11 +9,14 @@ import {
   InputGroupButton,
   InputGroupTextarea,
 } from "@visora/ui/components/input-group";
-import { SendIcon } from "lucide-react";
+import { CircleAlertIcon, SendIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useRef } from "react";
 import { z } from "zod";
 
 import { isSubmitKey } from "@/lib/is-submit-key";
+
+import { useKeepFocus } from "./use-keep-focus";
 
 const FIELD = "agent-message";
 const MESSAGE = "agent-message-hint";
@@ -41,16 +45,25 @@ export function AgentComposer({
   onSend,
 }: Props) {
   const t = useTranslations("campaign.agent.composer");
+  const ref = useRef<HTMLFormElement>(null);
+  useKeepFocus(ref);
   const form = useForm({
     defaultValues: { text: "" },
     validationLogic: revalidateLogic(),
     validators: {
       onDynamic: z.object({
         // The box cannot hold a text that is too long, so an invalid one is too short.
-        text: z.string().refine((text) => schema.safeParse(text).success, t("tooShort")),
+        text: z
+          .string()
+          .refine(
+            (text) => schema.safeParse(text).success,
+            t("tooShort", { min: schema.minLength ?? 1 }),
+          ),
       }),
     },
     onSubmit: async ({ value, formApi }) => {
+      // The button is about to be off, and a disabled button loses the focus.
+      document.getElementById(FIELD)?.focus();
       try {
         await onSend(value.text);
         formApi.reset();
@@ -63,6 +76,7 @@ export function AgentComposer({
 
   return (
     <form
+      ref={ref}
       noValidate
       className="flex shrink-0 flex-col gap-1.5 border-t px-3 py-2.5"
       onSubmit={(event) => {
@@ -77,6 +91,12 @@ export function AgentComposer({
               const invalid = field.state.meta.errors.length > 0;
               return (
                 <>
+                  {error && !sending && (
+                    <Alert variant="danger">
+                      <CircleAlertIcon />
+                      <AlertTitle className="font-normal">{error}</AlertTitle>
+                    </Alert>
+                  )}
                   <InputGroup className="items-end">
                     <InputGroupTextarea
                       id={FIELD}
@@ -112,8 +132,6 @@ export function AgentComposer({
                   </InputGroup>
                   {invalid ? (
                     <FieldError id={MESSAGE} errors={field.state.meta.errors.slice(0, 1)} />
-                  ) : error && !sending ? (
-                    <FieldError id={MESSAGE}>{error}</FieldError>
                   ) : (
                     <p id={MESSAGE} className="text-2xs text-muted-foreground">
                       {hint}

@@ -20,6 +20,7 @@ import { AgentLines } from "./agent-lines";
 import { AgentMessage } from "./agent-message";
 import { type Round, toRounds } from "./agent-rounds";
 import { CampaignStatus } from "./campaign-status";
+import { CONVERSATION } from "./use-keep-focus";
 
 type Props = {
   /** Undefined while the page loads. */
@@ -45,7 +46,9 @@ export function AgentPanel({ campaign, userName }: Props) {
           {t("title")}
         </h2>
         {/* Tells a screen reader when the agent is done. */}
-        <div role="status">{campaign && <CampaignStatus state={campaign.state} />}</div>
+        <div role="status">
+          {campaign && <CampaignStatus state={campaign.state} error={campaign.run.error} />}
+        </div>
       </header>
       {campaign ? (
         <>
@@ -70,7 +73,7 @@ function Conversation({ campaign, userName }: { campaign: Campaign; userName: st
     <MessageScrollerProvider autoScroll defaultScrollPosition="end">
       {/* On a small screen the plan has to stay within reach below a long conversation. */}
       <MessageScroller className="h-auto max-h-[60svh] lg:max-h-none lg:flex-1">
-        <MessageScrollerViewport aria-label={t("conversation")}>
+        <MessageScrollerViewport id={CONVERSATION} aria-label={t("conversation")}>
           <MessageScrollerContent className="gap-3.5 px-4 py-2">
             {rounds.map((round, index) => (
               <RoundMessages
