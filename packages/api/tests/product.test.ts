@@ -97,6 +97,7 @@ test("a better photo replaces a rejected one, which is deleted", async () => {
   expect(await client.product.list()).toMatchObject([{ priceIdr: 18_000 }]);
   expect(await client.product.update({ productId })).toMatchObject({ name: "Kopi Susu" });
 
+  await checked(best, []);
   await client.product.remove({ productId });
   expect(await client.product.list()).toEqual([]);
   expect(await photos()).toEqual([better, best]);
