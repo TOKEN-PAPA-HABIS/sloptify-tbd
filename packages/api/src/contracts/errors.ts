@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { brandKitPartSchema, requiredFileSchema } from "./brand-kit";
 import { MAX_PLAN_ITEMS } from "./campaign";
-import { MAX_PAST_POSTS, MAX_UPLOAD_BYTES } from "./media";
+import { MAX_PAST_POSTS, MAX_PRODUCT_PHOTOS, MAX_UPLOAD_BYTES } from "./media";
 
 /**
  * The error codes a screen can react to. A procedure lists the ones it throws with `.errors()`.
@@ -15,6 +15,10 @@ export const errors = {
   FILE_TOO_BIG: { status: 413, message: `A file can be at most ${MAX_UPLOAD_BYTES} bytes` },
   UNSUPPORTED_FILE: { status: 415, message: "Not an image type this upload accepts" },
   TOO_MANY_PAST_POSTS: { status: 409, message: `A brand has at most ${MAX_PAST_POSTS} past posts` },
+  TOO_MANY_PRODUCT_PHOTOS: {
+    status: 409,
+    message: `A brand has at most ${MAX_PRODUCT_PHOTOS} product photos`,
+  },
   UPLOAD_NOT_FOUND: { status: 404, message: "The upload expired or no file was sent" },
   MEDIA_NOT_FOUND: { status: 404, message: "No such file in this brand" },
   MEDIA_IN_USE: { status: 409, message: "A brand kit version uses this file" },
@@ -45,6 +49,7 @@ export const errors = {
   PLAN_EMPTY: { status: 409, message: "A plan needs at least one item" },
   PLAN_CHANGE_LIMIT: { status: 429, message: "No change requests left for this plan" },
   PRODUCT_NOT_FOUND: { status: 404, message: "No such product in this brand" },
+  PHOTO_IN_USE: { status: 409, message: "Another product already has this photo" },
   PUBLISH_TIME_PAST: { status: 400, message: "The publish time is in the past" },
 
   APPROVAL_NOT_FOUND: { status: 404, message: "No such approval in this brand" },

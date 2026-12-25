@@ -23,7 +23,8 @@ export { campaignRun } from "./campaign";
 export { createCutouts } from "./cutout";
 export * from "./definition";
 export { type ImageConfig, createImageProvider } from "./image-provider";
-export { type ModelConfig, createAgentModel } from "./model";
+export { type ModelConfig, createModels } from "./model";
+export { createPhotoCheck } from "./photo-check";
 
 const MAX_OUTPUT_TOKENS = 16_000;
 

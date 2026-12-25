@@ -7,6 +7,7 @@ import { brandRouter } from "./brand";
 import { brandKitRouter } from "./brand-kit";
 import { campaignRouter } from "./campaign";
 import { mediaRouter } from "./media";
+import { productRouter } from "./product";
 
 export const appRouter = {
   healthCheck: publicProcedure.handler(() => {
@@ -20,6 +21,7 @@ export const appRouter = {
   }),
   brand: brandRouter,
   media: mediaRouter,
+  product: productRouter,
   brandKit: brandKitRouter,
   campaign: campaignRouter,
   approval: approvalRouter,

@@ -6,12 +6,12 @@ The rules for production are in `docs/product-brief.md` 9 and ADR 0001. Producti
 
 `https://visora-staging.rugefx.dev` is a preview for the team, on the owner's VPS. It runs the production build with its own database, and it is the only production build that shows the `/design` gallery. One shared username and password protect the whole site; ask the lead for them.
 
-| Part          | Where                                                                                                                                                                                                             |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Checkout      | `/opt/apps/visora-staging`, separate from any development checkout                                                                                                                                                |
-| Containers    | `docker-compose.staging.yml`: `web` on `127.0.0.1:3101`, `worker`, `migrate` (one-shot: migrations and storage bucket), `postgres`, `rustfs` on `127.0.0.1:3102`                                                  |
-| Settings      | `.env` (`POSTGRES_PASSWORD`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`), `apps/web/.env` and `apps/worker/.env` (`ANTHROPIC_API_KEY`, `AGENT_MODEL`, `CLOUDFLARE_*`; optional) in that checkout, all git-ignored |
-| HTTPS, access | In `/etc/caddy/Caddyfile`: `visora-staging.rugefx.dev`, with `basic_auth`, and `visora-staging-files.rugefx.dev` for the files, without it. Cloudflare proxies both                                               |
+| Part          | Where                                                                                                                                                                                                                         |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Checkout      | `/opt/apps/visora-staging`, separate from any development checkout                                                                                                                                                            |
+| Containers    | `docker-compose.staging.yml`: `web` on `127.0.0.1:3101`, `worker`, `migrate` (one-shot: migrations and storage bucket), `postgres`, `rustfs` on `127.0.0.1:3102`                                                              |
+| Settings      | `.env` (`POSTGRES_PASSWORD`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`), `apps/web/.env` and `apps/worker/.env` (`ANTHROPIC_API_KEY`, `AGENT_MODEL`, `QC_MODEL`, `CLOUDFLARE_*`; optional) in that checkout, all git-ignored |
+| HTTPS, access | In `/etc/caddy/Caddyfile`: `visora-staging.rugefx.dev`, with `basic_auth`, and `visora-staging-files.rugefx.dev` for the files, without it. Cloudflare proxies both                                                           |
 
 ### Update it
 

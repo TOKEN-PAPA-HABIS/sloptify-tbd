@@ -110,12 +110,12 @@ async function countRereadsLeft(db: Database | Transaction, brandId: string) {
   return Math.min(MAX_REREADS_PER_DAY, Math.max(0, MAX_REREADS_PER_DAY - rereads));
 }
 
-async function startRun({ runs }: Pick<Context, "runs">, tx: Transaction, brandId: string) {
+async function startRun({ jobs }: Pick<Context, "jobs">, tx: Transaction, brandId: string) {
   const [run] = await tx
     .insert(agentRun)
     .values({ brandId, kind: "brand_kit" })
     .returning({ id: agentRun.id });
-  await runs.enqueue(tx, run!.id);
+  await jobs.enqueueRun(tx, run!.id);
   return { runId: run!.id };
 }
 

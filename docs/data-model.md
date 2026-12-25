@@ -57,6 +57,7 @@ erDiagram
     text cutout_key "product_photo only"
     int cutout_width
     int cutout_height
+    jsonb photo_problems "product_photo only"
     text mime
     int width
     int height
@@ -78,6 +79,7 @@ erDiagram
 - `logo` is the one file the seller uploaded for the agent to read. `logo_variant` is a logo made or uploaded for one background only. A kit's two logos can be of either kind. A new `logo` replaces the old one; an old one that a kit version uses becomes a `logo_variant`, so a brand always has at most one `logo`.
 - `brand_kit.logo_on_dark_media_id` is the logo to put **on a dark background**, and `logo_on_light_media_id` the one for a light background. The names are about the design, not the colour of the logo or the app theme.
 - `media` holds uploads and the PNG render of every **Asset version** (`kind = asset_render`), because the Media page lists both. `cutout_key` is the product photo with its background removed and the empty space around it cut away, so it has its own size. The worker makes it (ADR 0012).
+- `media.photo_problems` is the result of the **Photo check**: null before it has run, an empty list for a photo that passed, and otherwise the reasons why it was rejected (`photoProblems` in `values/brand.ts`).
 - A **Product** is a product photo plus a name and an optional price, so `product.photo_media_id` is unique.
 - `user.display_language` and `user.content_language` are Better Auth `additionalFields`, read with the session. There is no preference table. They are declared in `createAuth`; both default to `id`.
 

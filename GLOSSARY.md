@@ -22,6 +22,10 @@ _Avoid_: Reference image, inspiration, old content
 Something the **Brand** sells, recorded as a product photo in **Media** with a name and an optional price.
 _Avoid_: Catalogue item, SKU, menu item
 
+**Photo check**:
+The automatic inspection of a product photo right after its upload. A photo that would spoil an **Asset** is rejected with the reasons, and the **Product** has no usable photo until it gets another one.
+_Avoid_: Photo QC, validation, moderation
+
 **Media**:
 The **Brand**'s file library: uploads (logos, product photos, place photos, **Past posts**) and the images of its **Assets**.
 _Avoid_: Assets (for uploads), gallery, files

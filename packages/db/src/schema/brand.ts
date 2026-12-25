@@ -15,6 +15,7 @@ import {
   type BrandFonts,
   type BrandTone,
   type Palette,
+  type PhotoProblem,
   brandCategories,
   brandKitSources,
   brandKitStatuses,
@@ -56,6 +57,8 @@ export const media = pgTable(
     cutoutKey: text("cutout_key"),
     cutoutWidth: integer("cutout_width"),
     cutoutHeight: integer("cutout_height"),
+    // What the Photo check found: null before it has run, an empty list when the photo passed.
+    photoProblems: jsonb("photo_problems").$type<PhotoProblem[]>(),
     mime: text("mime").notNull(),
     width: integer("width").notNull(),
     height: integer("height").notNull(),
@@ -67,7 +70,7 @@ export const media = pgTable(
     index("media_brand_id_kind_idx").on(table.brandId, table.kind),
     check(
       "media_cutout_product_photo_only",
-      sql`${table.cutoutKey} is null or ${table.kind} = 'product_photo'`,
+      sql`num_nonnulls(${table.cutoutKey}, ${table.photoProblems}) = 0 or ${table.kind} = 'product_photo'`,
     ),
     check(
       "media_cutout_has_size",

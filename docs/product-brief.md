@@ -145,7 +145,7 @@ Online sellers who make their own content need regular promotional material in m
 | Tool                  | Purpose                                                                                                                 | Action type         |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | `get_brand_kit`       | Read the brand kit version pinned to the campaign                                                                       | DB query            |
-| `get_products`        | Read the brand's products (named product photos, optional prices)                                                       | DB query            |
+| `get_products`        | Read the brand's products: names, optional prices, and whether the photo can be used                                    | DB query            |
 | `prepare_logo`        | Make the logo variants for dark and light backgrounds (onboarding)                                                      | File write          |
 | `extract_palette`     | Read the main colours from the logo and past posts (onboarding)                                                         | Local compute       |
 | `propose_brand_kit`   | Save the proposed brand kit: palette roles, fonts and tone (onboarding)                                                 | DB write            |
@@ -204,11 +204,11 @@ The UI shows five campaign stages [DECIDED]: **Tujuan → Rencana → Desain →
 
 Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_MODEL`), so dev and prod can use different models. `AGENT_MODEL` and `QC_MODEL` are `vendor:model` strings, e.g. `anthropic:claude-opus-5-5` (ADR 0010).
 
-| Role                      | Prod / demo                              | Dev                    |
-| ------------------------- | ---------------------------------------- | ---------------------- |
-| Agent brain               | Claude Opus 5.5 (`claude-opus-5-5`)      | A cheaper Claude model |
-| QC (spelling, stray text) | Claude Haiku 5.5 (`claude-haiku-5-5`)    | Same                   |
-| Backgrounds               | Cloudflare Workers AI, `flux-2-klein-4b` | `stub` or Cloudflare   |
+| Role                              | Prod / demo                              | Dev                    |
+| --------------------------------- | ---------------------------------------- | ---------------------- |
+| Agent brain                       | Claude Opus 5.5 (`claude-opus-5-5`)      | A cheaper Claude model |
+| QC (photos, spelling, stray text) | Claude Haiku 5.5 (`claude-haiku-5-5`)    | Same                   |
+| Backgrounds                       | Cloudflare Workers AI, `flux-2-klein-4b` | `stub` or Cloudflare   |
 
 - **Agent loop**: a **hand-written tool-use loop** (no agent framework), so it can stop at gates and be explained to judges. Each turn is one AI SDK `generateText` call, so the vendor can change without touching the loop (ADR 0002, ADR 0010).
 - **Image provider**: one `ImageProvider` interface with three adapters, chosen by `IMAGE_PROVIDER`:
@@ -222,9 +222,13 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
 - **Making a background fit the product photo [DECIDED 2026-12-24, to be checked with more photos]**. Tried with two real photos of drinks: the camera angle decides whether the product looks pasted on. A glass photographed from above seems to float in a scene photographed from the front.
   - The default behind a product photo is a background **without a surface**: blurred light, a plain studio wall, a soft texture. It fits a photo from any angle.
   - A scene with a table or podium is only for a photo taken at eye level. The agent looks at the photo before it chooses, and the app draws a shadow under the product.
-  - A photo that cannot be cut out well (a hand holding the product, a see-through bag) is shown whole, in a frame.
   - The upload screen asks for a photo at eye level, not held in a hand, with the whole product visible.
   - Letting the image model redraw photo and scene together looked the most natural, but it changed the product (another straw, a darker layer of coffee), so ADR 0003 stands.
+- **Photo check [DECIDED 2026-12-26]**: a product photo that would spoil a design is rejected right after the upload, with the reasons, and the seller takes another one. This replaces the earlier rule to show such a photo whole, in a frame.
+  - Reasons to reject: a hand or other body part touches the product; a large part of the product is outside the photo; it is blurry; it is too dark; nothing for sale stands out; the cut-out lost a large part of the product or kept a large part of something else.
+  - Clear plastic bags, glasses, bottles, jars, plates and cutlery are fine: many small sellers pack snacks in clear plastic. In 21 test photos, three snacks in clear plastic were cut out well, and the hands in five others were not.
+  - The **Product** stays saved with its name and price. Until its photo is replaced, its designs use a **Layout** without a photo: background, texts and logo. The planner prefers products with a usable photo.
+  - The app measures the light itself. `QC_MODEL` judges the rest from the photo and its cut-out, for about $0.0005 per photo. When it cannot be reached, a photo that was cut out passes, so a seller is never stuck.
 - **Quality spike [DONE 2026-12-24]**: three scenes (café table, studio podium, playful pink) with each model. None drew stray text. **Klein 4B is the default**: good enough for an advert, about 4 seconds, 145 Neurons for a feed post. Klein 9B is slightly richer at ten times the cost (1,435), so the free tier gives only about 7 a day. `flux-1-schnell` costs more than Klein 4B (173) and followed the colours less well, so there is no adapter for it.
 - **Credentials and budget**: Anthropic usage runs on the monthly API credits of the owner's Claude Max plan, claimed into one team Console organisation with `prod` and `dev` workspaces, each with its own spend limit and API key (e.g. $60 / $40). Subscription OAuth tokens are never used in the app.
 
@@ -251,7 +255,7 @@ Model names come from env (`AGENT_MODEL`, `QC_MODEL`, `IMAGE_PROVIDER`, `IMAGE_M
 - **An unclear goal** ("promo kopi") still gives a sensible plan; the agent asks no questions. It lists what it assumed, so the user can correct it. A goal that has nothing to do with promotional content is declined with an example of a goal that works.
 - **Facts are never invented.** A price comes from the product list and a discount only from the user: the goal, a note or their own edit. The app checks the amounts and percentages in the text when the agent saves the plan, and returns a wrong one to the agent before the user sees it. A claim the user makes ("paling laris se-Bogor") is used, and the assumptions ask them to be sure of it.
 - **Items**: as many as the goal asks for, 4 when it does not say, at most 6. The agent uses only the four preset **Formats**. Figma's "Feed 1:1" is the `listing` format.
-- **Products**: an item can feature one product from the list, and the user can change it. Without a matching product the item gets a **Layout** without a photo, and the plan says so.
+- **Products**: an item can feature one product from the list, and the user can change it. Without a matching product, or with a rejected photo, the item gets a **Layout** without a photo, and the plan says so.
 - **Captions** are written with the plan. The user sees and edits one when editing an item.
 - **Changing the plan**: editing, adding or removing an item is saved at once, without AI and without a limit. The chat box and "Minta ubah" do the same thing: they reject the plan with a note, and the agent makes a new one that keeps the user's own edits. At most 2 per campaign (5.6).
 - **Quota**: a campaign counts from its first plan. One that never got a plan does not count.
@@ -462,7 +466,7 @@ packages/
   storage/                createStorage(config): S3-compatible client, presigned URLs
   imaging/                sharp: checks uploads, SVG to PNG; logo variants, palette ✚
   fonts/                  the font catalogue (30 fonts), for the browser and the renderer
-  jobs/                   createRunQueue(env), startRunWorker(env, handlers) (pg-boss)
+  jobs/                   createJobQueue(env), startWorker(env, handlers) (pg-boss)
 docker-compose.yml        web, worker, postgres, rustfs
 ```
 
@@ -609,12 +613,12 @@ The team backlog (Google Sheets) groups work by week; `docs/workflow.md` explain
 
 ## 12. Still open
 
-| Item                    | Note                                                                                                                                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                                                                                                                                        |
-| Re-read limit           | Is 3 "Baca ulang" per day right? Decide from measured cost per read, and whether it should count towards the quota                                                                           |
-| Cut-out quality         | Two drinks in clear glasses came out clean, two bags of food held in a hand did not (2026-12-24). Still to test: food on a plate, a labelled package, a photo from straight above (ADR 0012) |
-| Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)                                                                                                           |
+| Item                    | Note                                                                                                                                                                                                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prod domain             | Pick it, then set up the Caddy subdomains (section 9)                                                                                                                                                                                                                             |
+| Re-read limit           | Is 3 "Baca ulang" per day right? Decide from measured cost per read, and whether it should count towards the quota                                                                                                                                                                |
+| Cut-out quality         | Two drinks in clear glasses came out clean, two bags of food held in a hand did not (2026-12-24). Food on plates and in bowls did, also from above (2026-12-26). The **Photo check** rejects the rest. Still to test: a labelled package, more snacks in clear plastic (ADR 0012) |
+| Problem validation data | Interview 5 to 10 online sellers (optional, strengthens the 20% problem criterion)                                                                                                                                                                                                |
 
 ## 13. Links
 

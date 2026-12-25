@@ -68,7 +68,7 @@ Reading real files needs the worker (`bun run dev` starts it) and a key in `apps
 
 - `createTestDatabase()` from `@visora/db/testing` makes a migrated database for one test file and drops it afterwards. Your development data is never touched.
 - `signedInClient(db)` from `packages/api/tests/client.ts` signs up a new user and returns a client for that user. Call it twice to test that one user cannot reach another's data.
-- A procedure that queues an **Agent run** needs a queue: `signedInClient(db, { runs })`, as in `packages/api/tests/agent-run.test.ts`. No worker runs in tests, so the job stays queued.
+- A procedure that queues an **Agent run** or a **Photo check** needs a queue: `signedInClient(db, { jobs })`, as in `packages/api/tests/agent-run.test.ts`. No worker runs in tests, so the job stays queued.
 - Files go to `createMemoryStorage()` from `@visora/storage/memory`. Pass your own as `signedInClient(db, { storage })` to upload a file or look at what is stored, as in `packages/api/tests/media.test.ts`.
 - `toMatchObject` with `expect.any(…)` writes the matcher into the object it checks (Bun 1.4). Read what you still need from the object first.
 - Check what a caller can see: returned data and error codes, not SQL or internal functions.
