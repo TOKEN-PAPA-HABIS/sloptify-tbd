@@ -7,7 +7,7 @@ export const storyText = {
   description:
     "Centered typographic vertical story without a product photo. Logo and accent bar sit at the top safe area, bold centered headline and subline command the middle, and a call-to-action button sits above the bottom safe area. Suits announcements, reminders, and text-only promos.",
   arrange({ canvas, safe, background, fill, logo, text, button, stack }) {
-    const logoLayers = logo("dark", { ...safe, width: 280, height: 80 }, "center");
+    const logoLayers = logo("dark", { ...safe, height: 80 }, "center");
     const logoBottom =
       logoLayers.length > 0
         ? Math.max(...logoLayers.map((layer) => layer.y + layer.height))
@@ -47,7 +47,10 @@ export const storyText = {
 
     return [
       ...background("mainBackground"),
-      ...fill(canvas, "mainBackground", { opacity: 0.88 }),
+      ...fill({ ...canvas, height: Math.min(copy.bottom + 240, canvas.height) }, "mainBackground", {
+        opacity: 0.88,
+        fade: { to: "bottom", length: 240 },
+      }),
       ...logoLayers,
       ...accentBar,
       ...copy.layers,

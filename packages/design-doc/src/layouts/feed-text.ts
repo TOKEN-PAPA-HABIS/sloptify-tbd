@@ -43,7 +43,10 @@ export const feedText = {
 
     return [
       ...background("mainBackground"),
-      ...fill(canvas, "mainBackground", { opacity: 0.88 }),
+      ...fill({ ...canvas, height: Math.min(copy.bottom + 240, canvas.height) }, "mainBackground", {
+        opacity: 0.88,
+        fade: { to: "bottom", length: 240 },
+      }),
       ...logoLayers,
       ...accentBar,
       ...copy.layers,

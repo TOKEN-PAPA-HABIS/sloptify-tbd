@@ -9,7 +9,7 @@ export const storyPhoto = {
   arrange({ canvas, safe, background, fill, logo, text, button, photo, stack }) {
     const top = stack(
       [
-        logo("dark", { ...safe, width: 280, height: 76 }, "center"),
+        logo("dark", { ...safe, height: 76 }, "center"),
         text("headline", {
           ...safe,
           height: 260,
