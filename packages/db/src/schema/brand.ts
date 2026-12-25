@@ -52,7 +52,10 @@ export const media = pgTable(
       .references(() => brand.id, { onDelete: "cascade" }),
     kind: mediaKind("kind").notNull(),
     storageKey: text("storage_key").notNull(),
+    // The product without its surroundings, made by the worker.
     cutoutKey: text("cutout_key"),
+    cutoutWidth: integer("cutout_width"),
+    cutoutHeight: integer("cutout_height"),
     mime: text("mime").notNull(),
     width: integer("width").notNull(),
     height: integer("height").notNull(),
@@ -65,6 +68,10 @@ export const media = pgTable(
     check(
       "media_cutout_product_photo_only",
       sql`${table.cutoutKey} is null or ${table.kind} = 'product_photo'`,
+    ),
+    check(
+      "media_cutout_has_size",
+      sql`num_nulls(${table.cutoutKey}, ${table.cutoutWidth}, ${table.cutoutHeight}) in (0, 3)`,
     ),
   ],
 );

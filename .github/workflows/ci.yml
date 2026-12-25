@@ -50,6 +50,11 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      # The tests of packages/imaging download it when it is missing.
+      - uses: actions/cache@v4
+        with:
+          path: packages/imaging/models
+          key: cutout-model-${{ hashFiles('packages/imaging/src/cutout-model.ts') }}
       - name: Lint
         run: bun x oxlint
       - name: Format

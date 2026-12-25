@@ -4,7 +4,16 @@ COPY --from=oven/bun:1.4.5 /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 
 COPY . .
-RUN --mount=type=secret,id=web_env,target=/app/apps/web/.env.local --mount=type=cache,target=/root/.bun/install/cache bun install
+RUN --mount=type=secret,id=web_env,target=/app/apps/web/.env.local --mount=type=cache,target=/root/.bun/install/cache bun install \
+  # Files for macOS and Windows, 220 MB in both images.
+  && rm -rf node_modules/.bun/onnxruntime-node*/node_modules/onnxruntime-node/bin/*/darwin node_modules/.bun/onnxruntime-node*/node_modules/onnxruntime-node/bin/*/win32
+
+# Its own stage, so the 170 MB are downloaded again only when these files change.
+FROM oven/bun:1.4.5-slim AS cutout-model
+WORKDIR /imaging
+COPY packages/imaging/src/cutout-model.ts src/
+COPY packages/imaging/scripts/download-model.ts scripts/
+RUN bun scripts/download-model.ts
 
 # The worker runs from source, so it needs no build.
 FROM oven/bun:1.4.5-slim AS worker
@@ -13,6 +22,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends fontconfig-conf
 WORKDIR /app/apps/worker
 ENV NODE_ENV=production
 COPY --from=install /app /app
+COPY --from=cutout-model /imaging/models /app/packages/imaging/models
 USER bun
 CMD ["bun", "src/index.ts"]
 

@@ -8,10 +8,12 @@
   "scripts": {
     "build": "tsc -b",
     "check-types": "tsc -b",
-    "test": "bun test"
+    "model:download": "bun scripts/download-model.ts",
+    "test": "bun run model:download && bun test"
   },
   "dependencies": {
     "culori": "^4.0.2",
+    "onnxruntime-node": "1.31.1",
     "sharp": "0.35.6"
   },
   "devDependencies": {
