@@ -219,6 +219,27 @@ test("a goal without dates and products becomes a plan that waits for the approv
   expect((await work(runId)).run).toMatchObject({ status: "done", error: null });
 });
 
+test("the agent is told which products have no usable photo", async () => {
+  const { runId, products } = await newCampaign("Promo keripik", { Balado: 15_000, Pisang: null });
+  const { photoMediaId } = (await db.query.product.findFirst({
+    where: { id: products["Balado"] },
+  }))!;
+  await db
+    .update(media)
+    .set({ photoProblems: ["hand"] })
+    .where(eq(media.id, photoMediaId));
+
+  const { run } = await work(runId, uses(["get_products"]), proposes(plan()));
+  expect(run.steps[0]).toMatchObject({
+    output: {
+      products: [
+        { name: "Balado", priceIdr: 15_000, hasUsablePhoto: false },
+        { name: "Pisang", priceIdr: null, hasUsablePhoto: true },
+      ],
+    },
+  });
+});
+
 test("dates in the goal become a period and publish times in Jakarta", async () => {
   const { campaignId, runId, products } = await newCampaign(
     "Diskon 20% kopi susu mulai  Jumat, 3 hari",

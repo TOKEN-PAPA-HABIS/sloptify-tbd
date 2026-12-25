@@ -7,7 +7,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 
 import type { PlanItemInput } from "../src/contracts/campaign";
-import { signedInClient } from "./client";
+import { noQueue, signedInClient } from "./client";
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let db: Database;
@@ -22,7 +22,7 @@ const GOAL = "Diskon 20% semua kopi susu";
 async function seller({ approvedKit = true } = {}) {
   const queued: string[] = [];
   const client = await signedInClient(db, {
-    runs: { enqueue: async (_, runId) => void queued.push(runId) },
+    jobs: { ...noQueue, enqueueRun: async (_, runId) => void queued.push(runId) },
   });
   const { id: brandId } = await client.brand.save({
     name: "Kopi Senja",

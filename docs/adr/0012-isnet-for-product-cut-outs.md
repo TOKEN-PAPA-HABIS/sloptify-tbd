@@ -29,6 +29,7 @@ Spikes on a server without a GPU (6 cores, 11 GB RAM), one 1080×1080 photo of a
 - The worker needs roughly 1.6 GB of RAM while the model is loaded, so cut-outs run one at a time.
 - **Measured on 2026-12-25**, in the worker image: about 4 s per photo and under 1 GB. The model is loaded for each photo without the memory arena of the runtime, and released after it, so an idle worker needs none of that. The code around it is about 200 lines, because it also removes small pieces of other things on the table.
 - **Checked on 2026-12-24** with four real phone photos: two drinks in clear glasses came out clean. Two see-through bags of food held in a hand did not: parts of the hand stayed or left holes. Such a photo is shown whole, in a frame.
+- **Changed on 2026-12-26:** such a photo is now rejected after the upload, by the **Photo check** (`docs/product-brief.md` 5.7), so nothing is shown in a frame. It was the hands that spoiled the cut-outs: three snacks in clear plastic without a hand came out clean, and so did food on plates and in bowls, also from above. Of the list below, only a labelled package is left.
 - **Still to check:** food on a plate, a labelled package, and a photo from straight above. If the results are poor, a new ADR replaces this one.
 
 ## Alternatives considered

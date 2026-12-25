@@ -20,6 +20,11 @@ const SOLID = 0.86;
 const PIECE = 64;
 /** A separate piece smaller than this part of the largest one is something else on the table. */
 const MIN_PIECE = 0.01;
+/**
+ * A separate piece with a lower average than this, out of 255, is the ghost of something else, such
+ * as a glass behind a plate. Real pieces are above 170.
+ */
+const FAINT = 128;
 /** How far a soft edge can reach outside its piece, in pixels of the model's square. */
 const EDGE_PX = 6;
 /** A product covers at least this part of a photo; less is only noise. */
@@ -108,8 +113,8 @@ async function runModel(input: Float32Array) {
 }
 
 /**
- * Clears small pieces that are not connected to the product, such as the corner of a menu beside a
- * glass. Several products in one photo all stay.
+ * Clears small or faint pieces that are not connected to the product, such as the corner of a menu
+ * beside a glass. Several products in one photo all stay.
  */
 function removeCrumbs(mask: Buffer) {
   const seen = new Uint8Array(mask.length);
@@ -130,7 +135,13 @@ function removeCrumbs(mask: Buffer) {
   }
 
   const largest = Math.max(0, ...pieces.map((piece) => piece.length));
-  let edge = pieces.filter((piece) => piece.length >= largest * MIN_PIECE).flat();
+  const solid = (piece: number[]) =>
+    piece.reduce((sum, pixel) => sum + mask[pixel]!, 0) >= piece.length * FAINT;
+  let edge = pieces
+    .filter(
+      (piece) => piece.length === largest || (piece.length >= largest * MIN_PIECE && solid(piece)),
+    )
+    .flat();
   const keep = new Uint8Array(mask.length);
   for (const pixel of edge) keep[pixel] = 1;
   for (let step = 0; step < EDGE_PX; step++) {

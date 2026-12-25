@@ -9,14 +9,15 @@ import { appRouter } from "../src/routers/index";
 const BETTER_AUTH_URL = "http://localhost:3001";
 
 /** For tests that queue nothing. */
-const noQueue: Context["runs"] = {
-  enqueue: () => Promise.reject(new Error("This test has no queue; pass `runs`")),
+export const noQueue: Context["jobs"] = {
+  enqueueRun: () => Promise.reject(new Error("This test has no queue; pass `jobs`")),
+  enqueuePhotoCheck: () => Promise.reject(new Error("This test has no queue; pass `jobs`")),
 };
 
 /** Signs up a new user and returns a client that calls the procedures as that user. */
 export async function signedInClient(
   db: Database,
-  context: Partial<Pick<Context, "placeholder" | "runs" | "storage">> = {},
+  context: Partial<Pick<Context, "placeholder" | "jobs" | "storage">> = {},
 ) {
   const auth = createAuth(
     { BETTER_AUTH_URL, BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret" },
@@ -38,12 +39,12 @@ export async function signedInClient(
   if (!session) throw new Error("The test user has no session");
 
   return createRouterClient(appRouter, {
-    context: { db, session, runs: noQueue, storage: createMemoryStorage(), ...context },
+    context: { db, session, jobs: noQueue, storage: createMemoryStorage(), ...context },
   });
 }
 
 export function signedOutClient(db: Database) {
   return createRouterClient(appRouter, {
-    context: { db, session: null, runs: noQueue, storage: createMemoryStorage() },
+    context: { db, session: null, jobs: noQueue, storage: createMemoryStorage() },
   });
 }

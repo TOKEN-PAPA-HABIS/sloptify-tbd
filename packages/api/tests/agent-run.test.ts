@@ -2,7 +2,7 @@ import type { Database } from "@visora/db";
 import { agentRun, agentStep, approval } from "@visora/db/schema/agent";
 import { brandKit, media } from "@visora/db/schema/brand";
 import { createTestDatabase } from "@visora/db/testing";
-import { type RunQueue, createRunQueue } from "@visora/jobs";
+import { type JobQueue, createJobQueue } from "@visora/jobs";
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { sql } from "drizzle-orm";
 
@@ -10,19 +10,19 @@ import { signedInClient } from "./client";
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let db: Database;
-let runs: RunQueue;
+let jobs: JobQueue;
 beforeAll(async () => {
   database = await createTestDatabase();
   db = database.db;
-  runs = createRunQueue({ DATABASE_URL: database.url });
+  jobs = createJobQueue({ DATABASE_URL: database.url });
 });
 afterAll(async () => {
-  await runs.stop();
+  await jobs.stop();
   await database.drop();
 });
 
 async function seller() {
-  const client = await signedInClient(db, { runs });
+  const client = await signedInClient(db, { jobs });
   const brand = await client.brand.save({
     name: "Kopi Senja",
     category: "food_drink",

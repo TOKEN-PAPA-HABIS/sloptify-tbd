@@ -26,7 +26,7 @@ function findRun({ db, session }: { db: Database; session: Session }, runId: str
  * there, e.g. because a second click already continued it.
  */
 export async function continueRun(
-  { runs }: Pick<Context, "runs">,
+  { jobs }: Pick<Context, "jobs">,
   tx: Parameters<Parameters<Database["transaction"]>[0]>[0],
   runId: string,
   from: "paused" | "waiting_approval",
@@ -37,7 +37,7 @@ export async function continueRun(
     .where(and(eq(agentRun.id, runId), eq(agentRun.status, from)))
     .returning({ id: agentRun.id });
   if (queued.length === 0) return false;
-  await runs.enqueue(tx, runId);
+  await jobs.enqueueRun(tx, runId);
   return true;
 }
 

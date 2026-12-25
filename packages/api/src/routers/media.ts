@@ -2,13 +2,14 @@ import type { Database } from "@visora/db";
 import { brand, media } from "@visora/db/schema/brand";
 import { readUpload } from "@visora/imaging";
 import { type Storage, TEMPORARY_PREFIX } from "@visora/storage";
-import { DrizzleQueryError, and, count, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { mediaKindSchema } from "../contracts/brand";
 import { pickErrors } from "../contracts/errors";
 import {
   MAX_PAST_POSTS,
+  MAX_PRODUCT_PHOTOS,
   MAX_UPLOAD_BYTES,
   type MediaFile,
   type UploadKind,
@@ -19,6 +20,7 @@ import {
   uploadTypes,
 } from "../contracts/media";
 import { protectedProcedure } from "../index";
+import { FOREIGN_KEY_VIOLATION, hasDatabaseCode } from "../database-error";
 import { findBrand } from "./brand";
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -31,6 +33,19 @@ const uploadIdSchema = z.tuple([uploadKindSchema, z.uuid()]);
 function parseUploadId(uploadId: string): Upload | null {
   const parsed = uploadIdSchema.safeParse(uploadId.split(":"));
   return parsed.success ? { kind: parsed.data[0], id: parsed.data[1] } : null;
+}
+
+/** The most files of a kind that a **Brand** can have, and the error for one more. */
+const limits = {
+  past_post: { max: MAX_PAST_POSTS, code: "TOO_MANY_PAST_POSTS" },
+  product_photo: { max: MAX_PRODUCT_PHOTOS, code: "TOO_MANY_PRODUCT_PHOTOS" },
+} as const;
+
+/** The limit the brand has reached, or null when one more file of this kind fits. */
+async function reachedLimit(db: Pick<Database, "select">, brandId: string, kind: UploadKind) {
+  if (!(kind in limits)) return null;
+  const limit = limits[kind as keyof typeof limits];
+  return (await countMedia(db, brandId, kind)) >= limit.max ? limit.code : null;
 }
 
 /** Holds the brand's id, so an upload can only be completed by the brand that requested it. */
@@ -57,9 +72,9 @@ export async function toMediaFile(
 }
 
 /** The **Media** is already correct at this point, so a file left behind is only worth a log line. */
-async function deleteFiles(storage: Storage, keys: string[]) {
+export async function deleteFiles(storage: Storage, keys: (string | null)[]) {
   try {
-    await storage.delete(...keys);
+    await storage.delete(...keys.filter((key) => key !== null));
   } catch (error) {
     console.error("[media] files left in storage:", error);
   }
@@ -92,7 +107,15 @@ async function retireLogo(tx: Transaction, brandId: string) {
 export const mediaRouter = {
   /** Step 1 of an upload: where the browser sends the file. */
   requestUpload: protectedProcedure
-    .errors(pickErrors("BRAND_REQUIRED", "FILE_TOO_BIG", "UNSUPPORTED_FILE", "TOO_MANY_PAST_POSTS"))
+    .errors(
+      pickErrors(
+        "BRAND_REQUIRED",
+        "FILE_TOO_BIG",
+        "UNSUPPORTED_FILE",
+        "TOO_MANY_PAST_POSTS",
+        "TOO_MANY_PRODUCT_PHOTOS",
+      ),
+    )
     .input(uploadRequestSchema)
     .output(uploadTargetSchema)
     .handler(async ({ input, context, errors }) => {
@@ -101,10 +124,8 @@ export const mediaRouter = {
       if (!owner) throw errors.BRAND_REQUIRED();
       if (sizeBytes > MAX_UPLOAD_BYTES) throw errors.FILE_TOO_BIG();
       if (!uploadTypes[kind].includes(mime)) throw errors.UNSUPPORTED_FILE();
-      if (kind === "past_post") {
-        const posts = await countMedia(context.db, owner.id, kind);
-        if (posts >= MAX_PAST_POSTS) throw errors.TOO_MANY_PAST_POSTS();
-      }
+      const reached = await reachedLimit(context.db, owner.id, kind);
+      if (reached) throw errors[reached]();
       const upload = { kind, id: crypto.randomUUID() };
       const target = await context.storage.signUpload(temporaryKey(owner.id, upload), {
         mime,
@@ -114,12 +135,19 @@ export const mediaRouter = {
     }),
 
   /**
-   * Step 2: checks the uploaded file and adds it to **Media**. A new `logo` replaces the old one.
-   * Calling it again for the same upload returns the same file.
+   * Step 2: checks the uploaded file and adds it to **Media**. A new `logo` replaces the old one, and
+   * a `product_photo` goes to the worker for its **Photo check**. Calling it again for the same upload
+   * returns the same file.
    */
   completeUpload: protectedProcedure
     .errors(
-      pickErrors("UPLOAD_NOT_FOUND", "FILE_TOO_BIG", "UNSUPPORTED_FILE", "TOO_MANY_PAST_POSTS"),
+      pickErrors(
+        "UPLOAD_NOT_FOUND",
+        "FILE_TOO_BIG",
+        "UNSUPPORTED_FILE",
+        "TOO_MANY_PAST_POSTS",
+        "TOO_MANY_PRODUCT_PHOTOS",
+      ),
     )
     .input(z.object({ uploadId: z.string().max(200) }))
     .output(mediaFileSchema)
@@ -157,9 +185,8 @@ export const mediaRouter = {
         const completed = await tx.query.media.findFirst({ where: { id, brandId: owner.id } });
         if (completed) return { file: completed, obsolete: [] };
 
-        if (kind === "past_post" && (await countMedia(tx, owner.id, kind)) >= MAX_PAST_POSTS) {
-          return { file: null, obsolete: [storageKey] };
-        }
+        const reached = await reachedLimit(tx, owner.id, kind);
+        if (reached) return { reached, obsolete: [storageKey] };
         const obsolete = kind === "logo" ? await retireLogo(tx, owner.id) : [];
         const [file] = await tx
           .insert(media)
@@ -174,10 +201,11 @@ export const mediaRouter = {
             sizeBytes: image.bytes.byteLength,
           })
           .returning();
+        if (kind === "product_photo") await context.jobs.enqueuePhotoCheck(tx, id);
         return { file: file!, obsolete };
       });
       await deleteFiles(storage, [uploadKey, ...result.obsolete]);
-      if (!result.file) throw errors.TOO_MANY_PAST_POSTS();
+      if (!result.file) throw errors[result.reached]();
       return toMediaFile(storage, result.file);
     }),
 
@@ -206,22 +234,10 @@ export const mediaRouter = {
           .where(and(eq(media.id, input.mediaId), eq(media.brandId, owner.id)))
           .returning();
         if (!removed) throw errors.MEDIA_NOT_FOUND();
-        await deleteFiles(
-          context.storage,
-          [removed.storageKey, removed.cutoutKey].filter((key) => key !== null),
-        );
+        await deleteFiles(context.storage, [removed.storageKey, removed.cutoutKey]);
       } catch (error) {
-        if (isForeignKeyViolation(error)) throw errors.MEDIA_IN_USE();
+        if (hasDatabaseCode(error, FOREIGN_KEY_VIOLATION)) throw errors.MEDIA_IN_USE();
         throw error;
       }
     }),
 };
-
-function isForeignKeyViolation(error: unknown) {
-  return (
-    error instanceof DrizzleQueryError &&
-    error.cause !== undefined &&
-    "code" in error.cause &&
-    error.cause.code === "23503"
-  );
-}

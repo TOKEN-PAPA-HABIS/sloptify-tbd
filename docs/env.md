@@ -4,15 +4,15 @@ Env is declared in a schema, validated, and typed by [Varlock](https://varlock.d
 
 ## Files
 
-| File                                                        | Purpose                                                                                                                        |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/web/.env.schema`                                      | **The** schema. Every variable except the worker's own is declared here with type and sensitivity decorators. Committed.       |
-| `packages/db/.env.schema`                                   | Imports `NODE_ENV` and `DATABASE_*` from the web schema, for drizzle-kit. Committed.                                           |
-| `apps/worker/.env.schema`                                   | The same import plus `S3_*`, and the variables only the worker may see: `AGENT_MODEL`, `IMAGE_*`, and the API keys. Committed. |
-| `apps/web/.env.example`                                     | Local-development values to copy into `.env`. Not loaded by Varlock. Committed.                                                |
-| `apps/web/.env`                                             | Your local values. Git-ignored.                                                                                                |
-| `apps/worker/.env.example`, `apps/worker/.env`              | The same for the worker. `DATABASE_URL` and `S3_*` still come from `apps/web/.env`.                                            |
-| `src/env.ts` in `apps/web`, `apps/worker` and `packages/db` | GENERATED typed `ENV` (`bun run env:generate`, also run on `postinstall`). Git-ignored.                                        |
+| File                                                        | Purpose                                                                                                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/web/.env.schema`                                      | **The** schema. Every variable except the worker's own is declared here with type and sensitivity decorators. Committed.                   |
+| `packages/db/.env.schema`                                   | Imports `NODE_ENV` and `DATABASE_*` from the web schema, for drizzle-kit. Committed.                                                       |
+| `apps/worker/.env.schema`                                   | The same import plus `S3_*`, and the variables only the worker may see: `AGENT_MODEL`, `QC_MODEL`, `IMAGE_*`, and the API keys. Committed. |
+| `apps/web/.env.example`                                     | Local-development values to copy into `.env`. Not loaded by Varlock. Committed.                                                            |
+| `apps/web/.env`                                             | Your local values. Git-ignored.                                                                                                            |
+| `apps/worker/.env.example`, `apps/worker/.env`              | The same for the worker. `DATABASE_URL` and `S3_*` still come from `apps/web/.env`.                                                        |
+| `src/env.ts` in `apps/web`, `apps/worker` and `packages/db` | GENERATED typed `ENV` (`bun run env:generate`, also run on `postinstall`). Git-ignored.                                                    |
 
 ## Reading env
 
@@ -35,4 +35,4 @@ Run `cp apps/web/.env.example apps/web/.env`, then set `BETTER_AUTH_SECRET` (at 
 
 The `S3_*` values match the compose RustFS (`bun run storage:start`). When you open the dev server from another machine, that browser needs port 9000 too, because it uploads and loads images straight from `S3_PUBLIC_ENDPOINT`.
 
-The worker starts without any setup, but its **Agent runs** then fail. To run the agent with a real model, `cp apps/worker/.env.example apps/worker/.env` and set `ANTHROPIC_API_KEY` to a key from the team's dev workspace; ask the lead. Always use an API key, never a Claude subscription token. `IMAGE_PROVIDER=stub` draws plain gradients as backgrounds, free and offline. For real ones set it to `cloudflare`, with `CLOUDFLARE_ACCOUNT_ID` and a `CLOUDFLARE_API_TOKEN` that may only use Workers AI. All environments on one account share its free daily allowance. Production keys exist only in the production `.env` on the VPS.
+The worker starts without any setup, but its **Agent runs** then fail, and the **Photo check** passes, after some tries, every photo that has enough light and could be cut out. To run the agent with a real model, `cp apps/worker/.env.example apps/worker/.env` and set `ANTHROPIC_API_KEY` to a key from the team's dev workspace; ask the lead. Always use an API key, never a Claude subscription token. `IMAGE_PROVIDER=stub` draws plain gradients as backgrounds, free and offline. For real ones set it to `cloudflare`, with `CLOUDFLARE_ACCOUNT_ID` and a `CLOUDFLARE_API_TOKEN` that may only use Workers AI. All environments on one account share its free daily allowance. Production keys exist only in the production `.env` on the VPS.

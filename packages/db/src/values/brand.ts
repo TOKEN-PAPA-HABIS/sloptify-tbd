@@ -38,6 +38,22 @@ export const mediaKinds = [
 export const mediaKindSchema = z.enum(mediaKinds);
 export type MediaKind = z.infer<typeof mediaKindSchema>;
 
+/** Why the **Photo check** rejected a product photo. The UI translates the code. */
+export const photoProblems = [
+  /** A hand or another body part touches or covers the product. */
+  "hand",
+  /** A large part of the product is outside the photo. */
+  "cut_off",
+  "blurry",
+  "too_dark",
+  /** Nothing for sale stands out. */
+  "no_product",
+  /** Cutting out lost a large part of the product, or kept a large part of something else. */
+  "bad_cutout",
+] as const;
+export const photoProblemSchema = z.enum(photoProblems);
+export type PhotoProblem = z.infer<typeof photoProblemSchema>;
+
 export const hexColorSchema = z
   .string()
   .regex(/^#[0-9a-f]{6}$/i)

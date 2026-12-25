@@ -2,7 +2,7 @@ import type { Database } from "@visora/db";
 import { agentRun, agentStep, approval } from "@visora/db/schema/agent";
 import { brandKit, media } from "@visora/db/schema/brand";
 import { createTestDatabase } from "@visora/db/testing";
-import { type RunQueue, createRunQueue } from "@visora/jobs";
+import { type JobQueue, createJobQueue } from "@visora/jobs";
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 
@@ -11,14 +11,14 @@ import { signedInClient } from "./client";
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let db: Database;
-let runs: RunQueue;
+let jobs: JobQueue;
 beforeAll(async () => {
   database = await createTestDatabase();
   db = database.db;
-  runs = createRunQueue({ DATABASE_URL: database.url });
+  jobs = createJobQueue({ DATABASE_URL: database.url });
 });
 afterAll(async () => {
-  await runs.stop();
+  await jobs.stop();
   await database.drop();
 });
 
@@ -53,7 +53,7 @@ async function addMedia(brandId: string, kind: MediaKind) {
 }
 
 async function seller({ pastPosts = 3 } = {}) {
-  const client = await signedInClient(db, { runs });
+  const client = await signedInClient(db, { jobs });
   const { id: brandId } = await client.brand.save({
     name: "Kopi Senja",
     category: "food_drink",
@@ -128,7 +128,7 @@ async function review(client: Seller["client"]) {
 const shares = (palette: Palette) => Object.values(palette).map(({ share }) => share);
 
 test("reading needs a brand, a logo and three past posts, and starts once", async () => {
-  const stranger = await signedInClient(db, { runs });
+  const stranger = await signedInClient(db, { jobs });
   await expect(stranger.brandKit.startReading()).rejects.toMatchObject({ code: "BRAND_REQUIRED" });
 
   const { client, brandId } = await seller({ pastPosts: 2 });

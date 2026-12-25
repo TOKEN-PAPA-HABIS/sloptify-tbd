@@ -1,0 +1,2 @@
+ALTER TABLE "media" ADD COLUMN "photo_problems" jsonb;--> statement-breakpoint
+ALTER TABLE "media" DROP CONSTRAINT "media_cutout_product_photo_only", ADD CONSTRAINT "media_cutout_product_photo_only" CHECK (num_nonnulls("cutout_key", "photo_problems") = 0 or "kind" = 'product_photo');

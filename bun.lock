@@ -69,6 +69,7 @@
       "dependencies": {
         "@visora/agent": "workspace:*",
         "@visora/db": "workspace:*",
+        "@visora/imaging": "workspace:*",
         "@visora/jobs": "workspace:*",
         "@visora/storage": "workspace:*",
         "varlock": "catalog:",

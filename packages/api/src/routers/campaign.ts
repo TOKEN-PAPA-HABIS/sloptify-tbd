@@ -190,7 +190,7 @@ async function countCampaigns(db: Database | Transaction, brandId: string) {
 }
 
 async function startRun(
-  { runs }: Pick<Context, "runs">,
+  { jobs }: Pick<Context, "jobs">,
   tx: Transaction,
   values: { brandId: string; campaignId: string },
 ) {
@@ -198,7 +198,7 @@ async function startRun(
     .insert(agentRun)
     .values({ ...values, kind: "campaign" })
     .returning({ id: agentRun.id });
-  await runs.enqueue(tx, run!.id);
+  await jobs.enqueueRun(tx, run!.id);
 }
 
 /**

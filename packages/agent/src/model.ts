@@ -4,15 +4,18 @@ import { type LanguageModel, createProviderRegistry } from "ai";
 export type ModelConfig = {
   /** `vendor:model`, e.g. "anthropic:claude-opus-5-5". */
   AGENT_MODEL: string;
+  /** The cheap model that checks photos and designs, in the same form. */
+  QC_MODEL: string;
   ANTHROPIC_API_KEY?: string;
 };
 
 /** To add a vendor, register its adapter here and declare its key in apps/worker/.env.schema. */
-export function createAgentModel(env: ModelConfig): LanguageModel {
+export function createModels(env: ModelConfig): Record<"agent" | "qc", LanguageModel> {
   const registry = createProviderRegistry({
     anthropic: createAnthropic({ apiKey: env.ANTHROPIC_API_KEY }),
   });
-  return registry.languageModel(env.AGENT_MODEL as `anthropic:${string}`);
+  const model = (name: string) => registry.languageModel(name as `anthropic:${string}`);
+  return { agent: model(env.AGENT_MODEL), qc: model(env.QC_MODEL) };
 }
 
 /** Per vendor; the AI SDK ignores the options of vendors that are not in use. */

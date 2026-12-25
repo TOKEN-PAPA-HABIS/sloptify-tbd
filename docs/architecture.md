@@ -11,17 +11,17 @@ apps/worker ──► @visora/agent, @visora/jobs
 @visora/auth, @visora/agent, @visora/jobs ──► @visora/db ──► @visora/design-doc ──► @visora/fonts
 ```
 
-The apps also import `auth`, `jobs` and `db` directly, only to wire them. `storage` and `imaging` depend on nothing internal, so both sides use them. `fonts` is a plain list that any package may import. Every workspace extends the tsconfig of `@visora/config`.
+The apps also import `auth`, `jobs`, `db`, `storage` and `imaging` directly, only to wire them. `storage` and `imaging` depend on nothing internal, so both sides use them. `fonts` is a plain list that any package may import. Every workspace extends the tsconfig of `@visora/config`.
 
 Dependencies point one way only, from top to bottom. `db` knows nothing about the packages above it (it uses `fonts` to accept only catalogue ids, and `design-doc` for the type of a stored design), and `ui` knows nothing about data. `api` and `agent` do not know each other: they meet in the database and the queue, so the web app never loads the AI SDK.
 
 - **`packages/db`** owns the Drizzle schema (`src/schema/`), relations (`src/relations.ts`) and migrations (`src/migrations/`). It exports `createDb(env)`, the `Database` type and, for tests, `createTestDatabase()`. `src/values/` holds the Zod schemas of enums and JSON columns. It imports no Drizzle, because the browser loads it through the API contracts.
 - **`packages/auth`** exports `createAuth(env, db)` and the `Session` type. It reads the auth tables from `@visora/db/schema/auth`.
 - **`packages/api`** exports `publicProcedure` and `protectedProcedure` from `src/index.ts`, the `Context` type from `src/context.ts`, the Zod contracts from `src/contracts/`, and `appRouter`, `AppRouter` and `AppRouterClient` from `src/routers/index.ts`.
-- **`packages/jobs`** is the queue between the two apps (pg-boss, in the same Postgres, in its own `pgboss` schema that it creates and migrates itself). It exports `createRunQueue(env)` for the sender and `startRunWorker(env, handlers)` for the worker.
-- **`packages/agent`** runs the agent. It exports `createAgent({ db, model, definitions })`, `createAgentModel(env)`, the types to define a kind of **Agent run**, and the kinds that exist: `createBrandKitRun({ storage })`.
+- **`packages/jobs`** is the queue between the two apps (pg-boss, in the same Postgres, in its own `pgboss` schema that it creates and migrates itself). It carries **Agent runs** and **Photo checks**. It exports `createJobQueue(env)` for the sender and `startWorker(env, handlers)` for the worker.
+- **`packages/agent`** runs the agent. It exports `createAgent({ db, model, definitions })`, `createModels(env)`, `createPhotoCheck({ db, storage, findCutout, model })`, the types to define a kind of **Agent run**, and the kinds that exist: `createBrandKitRun({ storage })`.
 - **`packages/storage`** keeps files in S3-compatible object storage (ADR 0013). It exports `createStorage(config)`, `setUpBucket(config, origin)` and, for tests, `createMemoryStorage()` from `@visora/storage/memory`.
-- **`packages/imaging`** is all code that opens an image file (`sharp`). `readUpload(bytes, accepts)` checks an uploaded file and turns an SVG into a PNG. `prepareLogo` (`@visora/imaging/logo`) tells which background a logo suits and makes the one-colour version for the other, and `extractPalette` (`@visora/imaging/palette`) measures the main colours. Neither uses AI, and the same files always give the same result. `shrinkForModel` (`@visora/imaging/shrink`) makes the 1024 px copy a vision model gets. `drawPlaceholder` (`@visora/imaging/placeholder`) draws the background of the `stub` image provider. `cutOut` (`@visora/imaging/cutout`) removes the surroundings of a product with a local AI model (ADR 0012). It loads a native module and needs about 1 GB of memory, so use it in the worker only.
+- **`packages/imaging`** is all code that opens an image file (`sharp`). `readUpload(bytes, accepts)` checks an uploaded file and turns an SVG into a PNG. `prepareLogo` (`@visora/imaging/logo`) tells which background a logo suits and makes the one-colour version for the other, and `extractPalette` (`@visora/imaging/palette`) measures the main colours. `isTooDark` (`@visora/imaging/light`) finds photos without enough light. None of them uses AI, and the same files always give the same result. `shrinkForModel` (`@visora/imaging/shrink`) makes the 1024 px copy a vision model gets. `drawPlaceholder` (`@visora/imaging/placeholder`) draws the background of the `stub` image provider. `cutOut` (`@visora/imaging/cutout`) removes the surroundings of a product with a local AI model (ADR 0012). It loads a native module and needs about 1 GB of memory, so use it in the worker only.
 - **`packages/design-doc`** is the format of one design (`DesignDoc`), the **Format** presets and the **Layouts**: `createDesign({ layoutKey, content, brand })`. It is plain computation, so the browser, the API and the worker all get the same design. `@visora/design-doc/draw` draws one with Konva, and `@visora/design-doc/png` makes the PNG in the worker. See `docs/layouts.md`.
 - **`packages/fonts`** is the font catalogue: `fonts`, `getFont(id)` and `fontIdSchema`, safe for the browser. `textWidth` from `@visora/fonts/text-width` tells how wide a text is without drawing it. `@visora/fonts/fonts.css` gives the fonts to a page, and `fontFiles(id)` from `@visora/fonts/files` gives the same files to a server process that draws text.
 - **`packages/ui`** exports components, hooks, lib helpers and `globals.css` through subpath exports, e.g. `@visora/ui/components/button`.
@@ -32,9 +32,9 @@ Dependencies point one way only, from top to bottom. `db` knows nothing about th
 
 Shared packages never read env or create singletons. The app owns configuration and wiring:
 
-1. `apps/web/src/services.ts` builds the singletons: `db = createDb(ENV)`, `auth = createAuth(ENV, db)`, `runs = createRunQueue(ENV)`, `storage = createStorage(ENV)`. `apps/worker/src/index.ts` does the same for the worker.
-2. `apps/web/src/context.ts` builds the oRPC `Context` for each request: `{ db, session, runs, storage }`.
-3. Procedures in `packages/api` receive `db`, `session`, `runs` and `storage` only through `context`.
+1. `apps/web/src/services.ts` builds the singletons: `db = createDb(ENV)`, `auth = createAuth(ENV, db)`, `jobs = createJobQueue(ENV)`, `storage = createStorage(ENV)`. `apps/worker/src/index.ts` does the same for the worker.
+2. `apps/web/src/context.ts` builds the oRPC `Context` for each request: `{ db, session, jobs, storage }`.
+3. Procedures in `packages/api` receive `db`, `session`, `jobs` and `storage` only through `context`.
 
 New packages follow the same shape. Export a `createX(config, deps)` factory plus a narrow config type (for example `DatabaseConfig` or `AuthConfig`), and wire it in the app that needs it.
 
@@ -67,7 +67,7 @@ media.completeUpload  → check the real content, write brands/<brand>/<kind>/<i
 The reasons are in ADR 0002 and ADR 0010. The loop is `packages/agent/src/index.ts`.
 
 ```
-web:    change agent_run to "queued" and call runs.enqueue(tx, runId)   one transaction
+web:    change agent_run to "queued" and call jobs.enqueueRun(tx, runId)   one transaction
 worker: job → continueRun(runId)
           delete the steps of a turn that was never saved
           repeat: one model call → its tools run, each writes an agent_step
@@ -77,7 +77,7 @@ web:    approval.decide or agentRun.resume queues the next job
 ```
 
 - **All state is in Postgres.** A job can stop anywhere, and the next one continues after the last saved turn. A turn that was not saved runs again, so **running a tool twice must give the same outcome as running it once**.
-- **Queue a run only through `enqueue(tx, …)`**, in the transaction that sets it to `queued`. Otherwise a crash in between leaves a run that nobody picks up.
+- **Queue a run only through `enqueueRun(tx, …)`**, in the transaction that sets it to `queued`. Otherwise a crash in between leaves a run that nobody picks up.
 - **Jobs of one run never overlap.** A worker that stops hands its jobs back at once. One that is killed is noticed after about 40 seconds. After four retries the run becomes `failed`.
 - **Errors:** a quota or credit refusal makes a **Paused run** (`provider_quota`). Other model errors make it `failed`, with the detail in the worker's log. A problem with our own database throws, and the queue retries.
 - **A tool that throws does not end the run.** The model reads the message and can correct itself, so write that message for the model. The exception is an error that `isQuotaError` recognises: it makes a **Paused run**, and the turn runs again on resume.
@@ -98,7 +98,9 @@ web:    approval.decide or agentRun.resume queues the next job
 
 **Backgrounds** (`packages/agent/src/background.ts`): `createBackgrounds({ db, storage, provider })` turns a scene and the brand palette into a picture. It adds the colours and the rule against text to the prompt itself, and never pays twice for the same request. `createImageProvider(env)` chooses between `stub` and `cloudflare` (ADR 0004). Providers may round the size to a multiple of 16, so a **Layout** scales the picture to cover its box. No run uses it yet: the `generate_background` tool comes with the designs.
 
-**Cut-outs** (`packages/agent/src/cutout.ts`): `createCutouts({ db, storage, cutOut })` finds the cut-out of a product photo, or makes it. It cuts out one photo at a time, so create it once per process. The model file is not in git: `bun run dev` and `bun run test` download it once to `packages/imaging/models`, and the worker image gets it while it is built. No run uses it yet either.
+**Cut-outs** (`packages/agent/src/cutout.ts`): `createCutouts({ db, storage, cutOut })` finds the cut-out of a product photo, or makes it. It cuts out one photo at a time, so create it once per process. The model file is not in git: `bun run dev` and `bun run test` download it once to `packages/imaging/models`, and the worker image gets it while it is built.
+
+**Photo check** (`packages/agent/src/photo-check.ts`): `media.completeUpload` queues a job for every `product_photo`. The worker measures the light, cuts the product out and shows the photo and the cut-out to `QC_MODEL`. The result is `media.photo_problems`, which `product.list` returns as `checking`, `passed` or `rejected`. It is not an **Agent run**: nobody follows its steps. A failed check is tried three more times. After that a photo that was cut out passes, so an empty credit balance never blocks a seller.
 
 To add a kind of run, write a `RunDefinition` (instructions, first messages, tools, what its **Approval** is about, `maxTurns`) and pass it to `createAgent` in `apps/worker/src/index.ts`. Test it with a scripted `MockLanguageModelV4`, as `packages/agent/tests/loop.test.ts` does; tests never call a real model.
 

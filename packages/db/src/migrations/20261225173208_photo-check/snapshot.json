@@ -1,0 +1,75 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "09fe2f71-bea2-4632-ad3a-d29ae41a45b7",
+  "prevIds": [
+    "cd34a97f-ff8a-4d37-9546-be5979f737da"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "media",
+        "photo_problems"
+      ],
+      "writes": [
+        "s|col|public.media.photo_problems",
+        "n|col|public.media.photo_problems",
+        "e|col|public.media.photo_problems"
+      ],
+      "reads": [
+        "n|tbl|public.media",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "media"
+      ],
+      "writes": [
+        "s|ck|public.media.media_cutout_product_photo_only"
+      ],
+      "reads": [
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|col|public.media.cutout_key",
+        "n|col|public.media.photo_problems",
+        "n|col|public.media.kind",
+        "e|col|public.media.cutout_key",
+        "e|col|public.media.kind"
+      ],
+      "sqlHash": "c335684f249461bc"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "media",
+        "name": "photo_problems",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"media\",\"media_cutout_product_photo_only\"]",
+      "set": {
+        "value": "num_nonnulls(\"cutout_key\", \"photo_problems\") = 0 or \"kind\" = 'product_photo'"
+      }
+    }
+  ]
+}

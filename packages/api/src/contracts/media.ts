@@ -4,18 +4,25 @@ import { z } from "zod";
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const MIN_PAST_POSTS = 3;
 export const MAX_PAST_POSTS = 10;
+export const MAX_PRODUCT_PHOTOS = 60;
 
 const imageTypes = ["image/png", "image/jpeg", "image/webp"];
 const logoTypes = [...imageTypes, "image/svg+xml"];
 
-/** What a user can upload during onboarding, with the file types each kind accepts. */
+/** What a user can upload, with the file types each kind accepts. */
 export const uploadTypes = {
   logo: logoTypes,
   logo_variant: logoTypes,
   past_post: imageTypes,
+  product_photo: imageTypes,
 } as const;
 
-export const uploadKindSchema = mediaKindSchema.extract(["logo", "logo_variant", "past_post"]);
+export const uploadKindSchema = mediaKindSchema.extract([
+  "logo",
+  "logo_variant",
+  "past_post",
+  "product_photo",
+]);
 export type UploadKind = z.infer<typeof uploadKindSchema>;
 
 /** `mime` and `sizeBytes` are what the browser reports; completing the upload checks the real file. */
