@@ -191,5 +191,100 @@
     "title": "This could not be loaded",
     "text": "Check your internet connection, then try again.",
     "retry": "Try again"
+  },
+  "products": {
+    "title": "Products",
+    "subtitle": "Upload product photos so the agent can feature them in campaign designs.",
+    "subtitleWithCount": "{count} of {max} product photos. The agent uses photos that pass in campaign designs.",
+    "noPrice": "No price",
+    "checkingHint": "Checking photo. Status updates automatically.",
+    "actions": {
+      "add": "Add product",
+      "addFirst": "Add first product",
+      "edit": "Edit",
+      "remove": "Remove"
+    },
+    "empty": {
+      "title": "No products yet",
+      "description": "Add your products with a photo so they can appear in your campaign designs."
+    },
+    "status": {
+      "checking": "Checking…",
+      "passed": "Passed",
+      "rejected": "Needs another photo"
+    },
+    "rejected": {
+      "title": "Photo did not pass the check",
+      "excludedNote": "Designs will leave this photo out until you replace it with one that passes.",
+      "replaceAction": "Choose another photo"
+    },
+    "problems": {
+      "hand": "There is a hand in the photo. Place the product on a table and take the photo again.",
+      "cut_off": "Part of the product is cut off. Step back slightly so the whole product is visible.",
+      "blurry": "The photo is blurry. Hold your phone steady and tap the product to focus.",
+      "too_dark": "The photo is too dark. Take it near a window or in a bright spot.",
+      "no_product": "The product is not clearly visible. Photograph one product at a time, close and centered.",
+      "bad_cutout": "The product is hard to separate from the background. Use a plain background and move other objects away."
+    },
+    "tips": {
+      "title": "How to take a good product photo",
+      "eyeLevel": "Shoot at eye level with the product, not steeply from above.",
+      "goodLight": "Use enough light, such as near a window.",
+      "wholeProduct": "Keep the whole product visible in the frame.",
+      "noHand": "Place it on a table, not held in a hand.",
+      "clearPlastic": "Clear plastic packaging is fine."
+    },
+    "form": {
+      "createTitle": "Add product",
+      "createDescription": "Upload a product photo, then enter its name and price.",
+      "editTitle": "Edit product",
+      "editDescription": "Update this product's photo, name or price.",
+      "replaceTitle": "Choose another photo",
+      "replaceDescription": "Upload a new photo following the tips below so it passes the check.",
+      "photoLabel": "Product photo",
+      "photoPreviewAlt": "Product photo preview",
+      "choosePhoto": "Choose photo",
+      "changePhoto": "Change photo",
+      "photoHint": "PNG, JPG or WebP, up to 10 MB.",
+      "nameLabel": "Product name",
+      "namePlaceholder": "Example: Iced Palm Sugar Latte",
+      "priceLabel": "Price (optional)",
+      "pricePlaceholder": "25000",
+      "priceHint": "Enter whole rupiah, or leave blank if there is no price.",
+      "cancel": "Cancel",
+      "saveCreate": "Save product",
+      "saveEdit": "Save changes",
+      "errors": {
+        "photoRequired": "Choose a product photo first.",
+        "nameRequired": "Enter a product name.",
+        "nameTooLong": "Use at most {max} characters.",
+        "priceInvalid": "Enter a whole number greater than 0.",
+        "priceTooHigh": "Price can be at most {max}."
+      }
+    },
+    "remove": {
+      "title": "Remove product?",
+      "description": "“{name}” will be removed from your product list.",
+      "cancel": "Cancel",
+      "confirm": "Remove product"
+    },
+    "dialog": {
+      "close": "Close"
+    },
+    "toast": {
+      "created": "Product added. Checking its photo.",
+      "updated": "Product changes saved.",
+      "removed": "Product removed."
+    },
+    "errors": {
+      "FILE_TOO_BIG": "File is too large. Maximum size is 10 MB.",
+      "UNSUPPORTED_FILE": "Unsupported file type. Use a PNG, JPG or WebP image.",
+      "TOO_MANY_PRODUCT_PHOTOS": "You have reached the limit of {max} product photos. Remove an existing product first to add another.",
+      "BRAND_REQUIRED": "Save your brand profile first before uploading product photos.",
+      "UPLOAD_NOT_FOUND": "The upload expired or did not finish. Choose the photo and try again.",
+      "PHOTO_IN_USE": "Another product already uses this photo. Choose a different photo.",
+      "PRODUCT_NOT_FOUND": "This product could not be found. Refresh the page and try again.",
+      "unknown": "We could not save your changes. Check your internet connection and try again."
+    }
   }
 }

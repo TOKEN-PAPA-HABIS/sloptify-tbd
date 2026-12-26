@@ -191,5 +191,100 @@
     "title": "Data belum bisa dimuat",
     "text": "Periksa koneksi internet Anda, lalu coba lagi.",
     "retry": "Coba lagi"
+  },
+  "products": {
+    "title": "Produk",
+    "subtitle": "Unggah foto produk agar agen bisa memakainya di desain kampanye.",
+    "subtitleWithCount": "{count} dari {max} foto produk. Agen memakai foto yang lolos untuk desain kampanye.",
+    "noPrice": "Tanpa harga",
+    "checkingHint": "Foto sedang dicek. Status akan diperbarui otomatis.",
+    "actions": {
+      "add": "Tambah produk",
+      "addFirst": "Tambah produk pertama",
+      "edit": "Ubah",
+      "remove": "Hapus"
+    },
+    "empty": {
+      "title": "Belum ada produk",
+      "description": "Tambahkan produk beserta fotonya agar bisa langsung ditampilkan di desain kampanye Anda."
+    },
+    "status": {
+      "checking": "Sedang dicek…",
+      "passed": "Lolos",
+      "rejected": "Perlu diganti"
+    },
+    "rejected": {
+      "title": "Foto belum lolos pengecekan",
+      "excludedNote": "Desain tidak akan menampilkan foto ini sampai diganti dengan foto yang lolos.",
+      "replaceAction": "Pilih foto lain"
+    },
+    "problems": {
+      "hand": "Ada tangan di foto. Letakkan produk di meja, lalu foto lagi.",
+      "cut_off": "Sebagian produk terpotong. Mundur sedikit sampai seluruh produk terlihat.",
+      "blurry": "Foto buram. Tahan HP dengan stabil dan ketuk produknya agar fokus.",
+      "too_dark": "Foto terlalu gelap. Foto di dekat jendela atau di tempat yang terang.",
+      "no_product": "Produk tidak terlihat jelas. Foto satu produk saja, dekat dan di tengah.",
+      "bad_cutout": "Produk sulit dipisahkan dari latarnya. Pakai latar polos dan jauhkan benda lain."
+    },
+    "tips": {
+      "title": "Tips foto produk yang bagus",
+      "eyeLevel": "Foto sejajar dengan produk (setinggi mata), bukan dari atas sekali.",
+      "goodLight": "Pastikan cahaya cukup, misalnya di dekat jendela.",
+      "wholeProduct": "Seluruh bagian produk terlihat utuh, tidak terpotong.",
+      "noHand": "Letakkan di meja atau permukaan rata, jangan dipegang tangan.",
+      "clearPlastic": "Kemasan plastik bening tidak masalah."
+    },
+    "form": {
+      "createTitle": "Tambah produk",
+      "createDescription": "Unggah foto produk, lalu isi nama dan harganya.",
+      "editTitle": "Ubah produk",
+      "editDescription": "Perbarui foto, nama, atau harga produk ini.",
+      "replaceTitle": "Pilih foto lain",
+      "replaceDescription": "Unggah foto baru mengikuti panduan di bawah agar lolos pengecekan.",
+      "photoLabel": "Foto produk",
+      "photoPreviewAlt": "Pratinjau foto produk",
+      "choosePhoto": "Pilih foto",
+      "changePhoto": "Ganti foto",
+      "photoHint": "Format PNG, JPG, atau WebP, maksimal 10 MB.",
+      "nameLabel": "Nama produk",
+      "namePlaceholder": "Contoh: Es Kopi Susu Gula Aren",
+      "priceLabel": "Harga (opsional)",
+      "pricePlaceholder": "25000",
+      "priceHint": "Tulis angka dalam rupiah, atau kosongkan jika tanpa harga.",
+      "cancel": "Batal",
+      "saveCreate": "Simpan produk",
+      "saveEdit": "Simpan perubahan",
+      "errors": {
+        "photoRequired": "Pilih foto produk dulu.",
+        "nameRequired": "Nama produk belum diisi.",
+        "nameTooLong": "Nama produk maksimal {max} karakter.",
+        "priceInvalid": "Harga harus berupa angka lebih dari 0.",
+        "priceTooHigh": "Harga maksimal {max}."
+      }
+    },
+    "remove": {
+      "title": "Hapus produk?",
+      "description": "Produk “{name}” akan dihapus dari daftar produk Anda.",
+      "cancel": "Batal",
+      "confirm": "Hapus produk"
+    },
+    "dialog": {
+      "close": "Tutup"
+    },
+    "toast": {
+      "created": "Produk ditambahkan. Foto sedang dicek.",
+      "updated": "Perubahan produk disimpan.",
+      "removed": "Produk dihapus."
+    },
+    "errors": {
+      "FILE_TOO_BIG": "Ukuran file terlalu besar. Maksimal 10 MB.",
+      "UNSUPPORTED_FILE": "Format file tidak didukung. Gunakan foto PNG, JPG, atau WebP.",
+      "TOO_MANY_PRODUCT_PHOTOS": "Batas maksimal {max} foto produk sudah tercapai. Hapus produk lama dulu jika ingin menambah lagi.",
+      "BRAND_REQUIRED": "Lengkapi profil brand Anda dulu sebelum mengunggah foto produk.",
+      "UPLOAD_NOT_FOUND": "Unggahan foto kedaluwarsa atau belum selesai. Pilih foto lalu coba lagi.",
+      "PHOTO_IN_USE": "Foto ini sudah dipakai produk lain. Pilih foto yang berbeda.",
+      "PRODUCT_NOT_FOUND": "Produk tidak ditemukan. Muat ulang halaman lalu coba lagi.",
+      "unknown": "Kami tidak bisa menyimpan perubahan. Periksa koneksi internet, lalu coba lagi."
+    }
   }
 }
